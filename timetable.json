@@ -1,5 +1,5 @@
 {
- "updated": "Mon 30 Nov, 4:35pm",
+ "updated": "Mon 30 Nov, 5:05pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -20,9 +20,9 @@
    "class": "Strength",
    "program": "Gym S&F Classes",
    "coach": "Jack",
-   "booked": 1,
+   "booked": 2,
    "capacity": 20,
-   "spots_left": 19
+   "spots_left": 18
   },
   {
    "date": "2026-11-30",
