@@ -1,5 +1,5 @@
 {
- "updated": "Mon 30 Nov, 2:35pm",
+ "updated": "Mon 30 Nov, 3:05pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -31,9 +31,9 @@
    "class": "(3-6) Kids BJJ",
    "program": "Kids BJJ",
    "coach": "Julian",
-   "booked": 2,
+   "booked": 1,
    "capacity": 20,
-   "spots_left": 18
+   "spots_left": 19
   },
   {
    "date": "2026-11-30",
@@ -922,9 +922,9 @@
    "class": "(3-6) Kids BJJ",
    "program": "Kids BJJ",
    "coach": "Julian",
-   "booked": 0,
+   "booked": 1,
    "capacity": 20,
-   "spots_left": 20
+   "spots_left": 19
   },
   {
    "date": "2026-12-07",
