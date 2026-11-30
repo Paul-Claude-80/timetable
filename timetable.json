@@ -1,5 +1,5 @@
 {
- "updated": "Mon 30 Nov, 1:35pm",
+ "updated": "Mon 30 Nov, 2:05pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -141,9 +141,9 @@
    "class": "BJJ No-Gi Beginner",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 1,
+   "booked": 0,
    "capacity": 70,
-   "spots_left": 69
+   "spots_left": 70
   },
   {
    "date": "2026-12-01",
@@ -295,9 +295,9 @@
    "class": "BJJ No-Gi All Levels",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 0,
+   "booked": 1,
    "capacity": 70,
-   "spots_left": 70
+   "spots_left": 69
   },
   {
    "date": "2026-12-01",
