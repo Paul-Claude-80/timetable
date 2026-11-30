@@ -1,5 +1,5 @@
 {
- "updated": "Mon 30 Nov, 1:05pm",
+ "updated": "Mon 30 Nov, 1:35pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -196,9 +196,9 @@
    "class": "(3-6) Kids Muay Thai",
    "program": "Kids Muay Thai",
    "coach": "Andrei",
-   "booked": 1,
+   "booked": 2,
    "capacity": 20,
-   "spots_left": 19
+   "spots_left": 18
   },
   {
    "date": "2026-12-01",
