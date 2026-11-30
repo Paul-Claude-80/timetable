@@ -1,29 +1,7 @@
 {
- "updated": "Mon 30 Nov, 5:05pm",
+ "updated": "Mon 30 Nov, 5:35pm",
  "timezone": "Australia/Melbourne",
  "classes": [
-  {
-   "date": "2026-11-30",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "(7-12) Kids Muay Thai - BEGINNER",
-   "program": "Kids Muay Thai",
-   "coach": "Kru",
-   "booked": 1,
-   "capacity": 50,
-   "spots_left": 49
-  },
-  {
-   "date": "2026-11-30",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "Strength",
-   "program": "Gym S&F Classes",
-   "coach": "Jack",
-   "booked": 2,
-   "capacity": 20,
-   "spots_left": 18
-  },
   {
    "date": "2026-11-30",
    "start": "18:00",
@@ -31,9 +9,9 @@
    "class": "Muay Thai Beginner",
    "program": "Adults MMA",
    "coach": "Kru",
-   "booked": 3,
+   "booked": 7,
    "capacity": 50,
-   "spots_left": 47
+   "spots_left": 43
   },
   {
    "date": "2026-11-30",
@@ -42,9 +20,9 @@
    "class": "Strength",
    "program": "Gym S&F Classes",
    "coach": "Jack",
-   "booked": 0,
+   "booked": 1,
    "capacity": 20,
-   "spots_left": 20
+   "spots_left": 19
   },
   {
    "date": "2026-11-30",
@@ -53,9 +31,9 @@
    "class": "BJJ No-Gi Advanced",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 0,
+   "booked": 1,
    "capacity": 50,
-   "spots_left": 50
+   "spots_left": 49
   },
   {
    "date": "2026-11-30",
