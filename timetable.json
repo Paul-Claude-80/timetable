@@ -1,40 +1,7 @@
 {
- "updated": "Tue 1 Dec, 5:06pm",
+ "updated": "Tue 1 Dec, 5:36pm",
  "timezone": "Australia/Melbourne",
  "classes": [
-  {
-   "date": "2026-12-01",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "(7-12) Kids Muay Thai - ADVANCED",
-   "program": "Kids Muay Thai",
-   "coach": "Kru",
-   "booked": 4,
-   "capacity": 40,
-   "spots_left": 36
-  },
-  {
-   "date": "2026-12-01",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "Kids Wrestling - ADVANCED",
-   "program": "Kids Wrestling",
-   "coach": "Amir",
-   "booked": 7,
-   "capacity": 50,
-   "spots_left": 43
-  },
-  {
-   "date": "2026-12-01",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "(7-12) Kids BJJ - BEGINNER",
-   "program": "Kids BJJ",
-   "coach": "Belal",
-   "booked": 5,
-   "capacity": 50,
-   "spots_left": 45
-  },
   {
    "date": "2026-12-01",
    "start": "18:00",
@@ -53,9 +20,9 @@
    "class": "Wrestling",
    "program": "Adults MMA",
    "coach": "Kostya",
-   "booked": 1,
+   "booked": 2,
    "capacity": 40,
-   "spots_left": 39
+   "spots_left": 38
   },
   {
    "date": "2026-12-01",
@@ -295,9 +262,9 @@
    "class": "Muay Thai All Levels",
    "program": "Adults MMA",
    "coach": "Andrei",
-   "booked": 0,
+   "booked": 1,
    "capacity": 30,
-   "spots_left": 30
+   "spots_left": 29
   },
   {
    "date": "2026-12-03",
