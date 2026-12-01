@@ -1,5 +1,5 @@
 {
- "updated": "Tue 1 Dec, 6:06pm",
+ "updated": "Tue 1 Dec, 6:36pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -9,9 +9,9 @@
    "class": "BJJ No-Gi All Levels",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 2,
+   "booked": 4,
    "capacity": 70,
-   "spots_left": 68
+   "spots_left": 66
   },
   {
    "date": "2026-12-01",
@@ -20,9 +20,9 @@
    "class": "Muay Thai Beginner",
    "program": "Adults MMA",
    "coach": "Kru",
-   "booked": 3,
+   "booked": 4,
    "capacity": 50,
-   "spots_left": 47
+   "spots_left": 46
   },
   {
    "date": "2026-12-02",
