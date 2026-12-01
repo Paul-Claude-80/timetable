@@ -1,5 +1,5 @@
 {
- "updated": "Tue 1 Dec, 4:36pm",
+ "updated": "Tue 1 Dec, 5:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -20,9 +20,9 @@
    "class": "Kids Wrestling - ADVANCED",
    "program": "Kids Wrestling",
    "coach": "Amir",
-   "booked": 6,
+   "booked": 7,
    "capacity": 50,
-   "spots_left": 44
+   "spots_left": 43
   },
   {
    "date": "2026-12-01",
@@ -31,9 +31,9 @@
    "class": "(7-12) Kids BJJ - BEGINNER",
    "program": "Kids BJJ",
    "coach": "Belal",
-   "booked": 4,
+   "booked": 5,
    "capacity": 50,
-   "spots_left": 46
+   "spots_left": 45
   },
   {
    "date": "2026-12-01",
