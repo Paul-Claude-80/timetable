@@ -1,40 +1,7 @@
 {
- "updated": "Tue 1 Dec, 5:36pm",
+ "updated": "Tue 1 Dec, 6:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
-  {
-   "date": "2026-12-01",
-   "start": "18:00",
-   "end": "19:30",
-   "class": "Muay Thai Advanced",
-   "program": "Adults MMA",
-   "coach": "Kru",
-   "booked": 0,
-   "capacity": 40,
-   "spots_left": 40
-  },
-  {
-   "date": "2026-12-01",
-   "start": "18:00",
-   "end": "19:30",
-   "class": "Wrestling",
-   "program": "Adults MMA",
-   "coach": "Kostya",
-   "booked": 2,
-   "capacity": 40,
-   "spots_left": 38
-  },
-  {
-   "date": "2026-12-01",
-   "start": "18:00",
-   "end": "19:00",
-   "class": "BJJ All Levels",
-   "program": "Adults BJJ",
-   "coach": "Belal",
-   "booked": 0,
-   "capacity": 50,
-   "spots_left": 50
-  },
   {
    "date": "2026-12-01",
    "start": "19:00",
@@ -42,9 +9,9 @@
    "class": "BJJ No-Gi All Levels",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 1,
+   "booked": 2,
    "capacity": 70,
-   "spots_left": 69
+   "spots_left": 68
   },
   {
    "date": "2026-12-01",
@@ -53,9 +20,9 @@
    "class": "Muay Thai Beginner",
    "program": "Adults MMA",
    "coach": "Kru",
-   "booked": 1,
+   "booked": 3,
    "capacity": 50,
-   "spots_left": 49
+   "spots_left": 47
   },
   {
    "date": "2026-12-02",
