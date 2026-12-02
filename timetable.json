@@ -1,51 +1,7 @@
 {
- "updated": "Wed 2 Dec, 5:05pm",
+ "updated": "Wed 2 Dec, 5:35pm",
  "timezone": "Australia/Melbourne",
  "classes": [
-  {
-   "date": "2026-12-02",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "(7-12) Kids Muay Thai - ADVANCED",
-   "program": "Kids Muay Thai",
-   "coach": "Kru",
-   "booked": 0,
-   "capacity": 50,
-   "spots_left": 50
-  },
-  {
-   "date": "2026-12-02",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "Strength",
-   "program": "Gym S&F Classes",
-   "coach": "Jack",
-   "booked": 2,
-   "capacity": 30,
-   "spots_left": 28
-  },
-  {
-   "date": "2026-12-02",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "(7-12) Kids BJJ - BEGINNER",
-   "program": "Kids BJJ",
-   "coach": "Belal",
-   "booked": 2,
-   "capacity": 50,
-   "spots_left": 48
-  },
-  {
-   "date": "2026-12-02",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "Kids Wrestling - ADVANCED",
-   "program": "Kids Wrestling",
-   "coach": "Amir",
-   "booked": 7,
-   "capacity": 40,
-   "spots_left": 33
-  },
   {
    "date": "2026-12-02",
    "start": "18:00",
