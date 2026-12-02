@@ -1,5 +1,5 @@
 {
- "updated": "Wed 2 Dec, 3:35pm",
+ "updated": "Wed 2 Dec, 4:05pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -42,9 +42,9 @@
    "class": "Kids BJJ - COMP (invite only)",
    "program": "Kids BJJ",
    "coach": "Belal",
-   "booked": 0,
+   "booked": 1,
    "capacity": 50,
-   "spots_left": 50
+   "spots_left": 49
   },
   {
    "date": "2026-12-02",
@@ -130,9 +130,9 @@
    "class": "BJJ No-Gi Advanced",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 0,
+   "booked": 1,
    "capacity": 50,
-   "spots_left": 50
+   "spots_left": 49
   },
   {
    "date": "2026-12-02",
@@ -691,9 +691,9 @@
    "class": "BJJ No-Gi Beginner",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 0,
+   "booked": 1,
    "capacity": 70,
-   "spots_left": 70
+   "spots_left": 69
   },
   {
    "date": "2026-12-08",
