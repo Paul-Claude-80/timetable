@@ -1,5 +1,5 @@
 {
- "updated": "Wed 2 Dec, 2:35pm",
+ "updated": "Wed 2 Dec, 3:05pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -636,9 +636,9 @@
    "class": "Muay Thai Beginner",
    "program": "Adults MMA",
    "coach": "Kru",
-   "booked": 0,
+   "booked": 1,
    "capacity": 50,
-   "spots_left": 50
+   "spots_left": 49
   },
   {
    "date": "2026-12-07",
@@ -922,9 +922,9 @@
    "class": "(3-6) Kids BJJ",
    "program": "Kids BJJ",
    "coach": "Julian",
-   "booked": 0,
+   "booked": 2,
    "capacity": 20,
-   "spots_left": 20
+   "spots_left": 18
   },
   {
    "date": "2026-12-09",
