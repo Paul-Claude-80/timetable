@@ -1,5 +1,5 @@
 {
- "updated": "Thu 3 Dec, 4:36pm",
+ "updated": "Thu 3 Dec, 5:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -20,9 +20,9 @@
    "class": "(7-12) Kids BJJ - BEGINNER",
    "program": "Kids BJJ",
    "coach": "Jeshua",
-   "booked": 1,
+   "booked": 3,
    "capacity": 50,
-   "spots_left": 49
+   "spots_left": 47
   },
   {
    "date": "2026-12-03",
