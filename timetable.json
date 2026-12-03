@@ -1,5 +1,5 @@
 {
- "updated": "Thu 3 Dec, 1:36pm",
+ "updated": "Thu 3 Dec, 2:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -570,9 +570,9 @@
    "class": "Kids Wrestling - BEGINNER",
    "program": "Kids Wrestling",
    "coach": "Amir",
-   "booked": 0,
+   "booked": 2,
    "capacity": 40,
-   "spots_left": 40
+   "spots_left": 38
   },
   {
    "date": "2026-12-08",
