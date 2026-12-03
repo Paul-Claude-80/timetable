@@ -1,40 +1,7 @@
 {
- "updated": "Thu 3 Dec, 5:06pm",
+ "updated": "Thu 3 Dec, 5:36pm",
  "timezone": "Australia/Melbourne",
  "classes": [
-  {
-   "date": "2026-12-03",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "(7-12) Kids Muay Thai - ADVANCED",
-   "program": "Kids Muay Thai",
-   "coach": "Kru",
-   "booked": 0,
-   "capacity": 40,
-   "spots_left": 40
-  },
-  {
-   "date": "2026-12-03",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "(7-12) Kids BJJ - BEGINNER",
-   "program": "Kids BJJ",
-   "coach": "Jeshua",
-   "booked": 3,
-   "capacity": 50,
-   "spots_left": 47
-  },
-  {
-   "date": "2026-12-03",
-   "start": "17:15",
-   "end": "18:00",
-   "class": "Kids BJJ - COMP (invite only)",
-   "program": "Kids BJJ",
-   "coach": "Belal",
-   "booked": 18,
-   "capacity": 50,
-   "spots_left": 32
-  },
   {
    "date": "2026-12-03",
    "start": "18:00",
@@ -42,9 +9,9 @@
    "class": "Muay Thai Advanced",
    "program": "Adults MMA",
    "coach": "Kru",
-   "booked": 0,
+   "booked": 2,
    "capacity": 40,
-   "spots_left": 40
+   "spots_left": 38
   },
   {
    "date": "2026-12-03",
@@ -53,9 +20,9 @@
    "class": "Wrestling",
    "program": "Adults MMA",
    "coach": "Kostya",
-   "booked": 0,
+   "booked": 2,
    "capacity": 40,
-   "spots_left": 40
+   "spots_left": 38
   },
   {
    "date": "2026-12-03",
@@ -64,9 +31,9 @@
    "class": "BJJ No-Gi All Levels",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 1,
+   "booked": 2,
    "capacity": 70,
-   "spots_left": 69
+   "spots_left": 68
   },
   {
    "date": "2026-12-03",
@@ -625,9 +592,9 @@
    "class": "Muay Thai Beginner",
    "program": "Adults MMA",
    "coach": "Kru",
-   "booked": 2,
+   "booked": 3,
    "capacity": 50,
-   "spots_left": 48
+   "spots_left": 47
   },
   {
    "date": "2026-12-09",
@@ -691,9 +658,9 @@
    "class": "(3-6) Kids BJJ",
    "program": "Kids BJJ",
    "coach": "Julian",
-   "booked": 2,
+   "booked": 3,
    "capacity": 20,
-   "spots_left": 18
+   "spots_left": 17
   },
   {
    "date": "2026-12-09",
