@@ -1,5 +1,5 @@
 {
- "updated": "Fri 4 Dec, 1:36pm",
+ "updated": "Fri 4 Dec, 2:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -658,9 +658,9 @@
    "class": "Wrestling",
    "program": "Adults MMA",
    "coach": "Kostya",
-   "booked": 0,
+   "booked": 1,
    "capacity": 40,
-   "spots_left": 40
+   "spots_left": 39
   },
   {
    "date": "2026-12-09",
