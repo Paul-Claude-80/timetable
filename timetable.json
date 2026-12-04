@@ -1,5 +1,5 @@
 {
- "updated": "Fri 4 Dec, 4:36pm",
+ "updated": "Fri 4 Dec, 5:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -9,9 +9,9 @@
    "class": "Strength",
    "program": "Gym S&F Classes",
    "coach": "Jack",
-   "booked": 2,
+   "booked": 3,
    "capacity": 20,
-   "spots_left": 18
+   "spots_left": 17
   },
   {
    "date": "2026-12-04",
@@ -20,9 +20,9 @@
    "class": "(7-12) Kids BJJ No-Gi",
    "program": "Kids BJJ",
    "coach": "Belal",
-   "booked": 3,
+   "booked": 4,
    "capacity": 50,
-   "spots_left": 47
+   "spots_left": 46
   },
   {
    "date": "2026-12-04",
@@ -75,9 +75,9 @@
    "class": "BJJ No-Gi All Levels",
    "program": "Adults BJJ",
    "coach": "Belal",
-   "booked": 0,
+   "booked": 1,
    "capacity": 50,
-   "spots_left": 50
+   "spots_left": 49
   },
   {
    "date": "2026-12-04",
@@ -207,9 +207,9 @@
    "class": "(3-6) Kids BJJ",
    "program": "Kids BJJ",
    "coach": "Julian",
-   "booked": 1,
+   "booked": 2,
    "capacity": 20,
-   "spots_left": 19
+   "spots_left": 18
   },
   {
    "date": "2026-12-07",
@@ -1461,9 +1461,9 @@
    "class": "(3-6) Kids Muay Thai",
    "program": "Kids Muay Thai",
    "coach": "Andrei",
-   "booked": 0,
+   "booked": 1,
    "capacity": 20,
-   "spots_left": 20
+   "spots_left": 19
   },
   {
    "date": "2026-12-17",
