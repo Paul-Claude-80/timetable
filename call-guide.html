@@ -107,14 +107,28 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--accent);outline
 .never{color:var(--accent);font-weight:600}
 .incoming{margin:0;background:var(--okbg);color:var(--ink);border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;font-size:1.05rem}
 .incoming b{font-variant-numeric:tabular-nums}
+.signin{position:fixed;inset:0;z-index:50;background:rgba(10,12,14,.72);display:grid;place-items:center;padding:16px}
+.signin .box{background:var(--panel);color:var(--ink);border-radius:14px;padding:24px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:6px solid var(--accent)}
+.signin h2{font-family:var(--display);font-size:1.8rem;margin:0 0 4px}
+.signin .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:14px 0}
+.signin .names button{min-height:48px;font:600 1rem var(--body);border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;cursor:pointer}
+.signin .names button.on{border-color:var(--accent);background:var(--soft);color:var(--ink)}
+.signin input{width:100%;font:600 1.6rem var(--body);letter-spacing:.5em;text-align:center;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+.signin .go{width:100%;margin-top:12px;min-height:50px;font:700 1.2rem var(--display);letter-spacing:.03em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;cursor:pointer}
+.signin .err{color:var(--accent);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.signin .skip{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:10px;font:inherit}
+.whoami{display:flex;align-items:center;gap:8px;font-weight:600}
+.whoami button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .18s ease-out}@keyframes in{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
 
+<div id="signin" class="signin" hidden></div>
 <div class="wrap">
   <header>
     <h1>Enquiry <span>Call Flow</span></h1>
     <div class="bar">
-      <label class="f staff">Team member
+      <span class="whoami" id="whoami"></span>
+      <label class="f staff" hidden>Team member
         <select id="f-staff" data-f="staff">
           <option value="">Choose your name</option>
           <option>Cecilia</option><option>Lisa</option><option>Zoe</option><option>Paul</option><option>Amanda</option><option>Other</option>
@@ -526,11 +540,31 @@ const fmtDay=d=>d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month
 const fmtT=d=>d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(':00','').replace(' ','').toLowerCase();
 function arrival(s){s=s===undefined?D.slot:s;if(!s)return null;const d=new Date(s.dt);if(s.cls==='AM'){d.setHours(6,30)}else d.setMinutes(d.getMinutes()-(s.kids?20:30));return d}
 function bookLine(s,who){const a=arrival(s);return `${who?who+': ':''}${fmtDay(s.dt)}, ${s.lab} at ${fmtT(s.dt)}. Please arrive at ${fmtT(a)}.`}
+// Staff sign-in: each person has their own 4-digit PIN. Signed in until midnight (Melbourne). Sets "Taken by" for every call.
+const SES={get(){try{const x=JSON.parse(localStorage.getItem('cgSession')||'null');if(x&&x.token&&x.exp*1000>Date.now())return x}catch(_){}return null},
+ set(x){try{localStorage.setItem('cgSession',JSON.stringify(x))}catch(_){}},clear(){try{localStorage.removeItem('cgSession')}catch(_){}}};
+const SI={name:'',err:'',busy:false,open:false};
+const SI_NAMES=['Cecilia','Lisa','Zoe','Paul','Amanda'];
+function siRender(){const el=document.getElementById('signin');if(!el)return;el.hidden=!SI.open;
+ if(SI.open)el.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Sign in"><h2>Sign in for your shift</h2><p class="note" style="margin:0">Tap your name, then enter your 4-digit PIN. You stay signed in until midnight.</p>
+ <div class="names">${SI_NAMES.map(n=>`<button type="button" data-si="${n}" class="${SI.name===n?'on':''}">${n==='Cecilia'?'Cecilia (CC)':n}</button>`).join('')}</div>
+ <input id="si-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN" aria-label="PIN" ${SI.name?'':'disabled'}>
+ <p class="err" role="status">${esc(SI.err)}</p><button type="button" class="go" data-si-go="1" ${SI.busy?'disabled':''}>${SI.busy?'Checking…':'Sign in'}</button>
+ <div style="text-align:center"><button type="button" class="skip" data-si-skip="1">Not now (practice only, can't book into Mindbody)</button></div></div>`;
+ const w=document.getElementById('whoami');if(w){const x=SES.get();w.innerHTML=x?`Signed in: ${esc(x.name)} <button type="button" data-si-switch="1">Switch staff</button>`:`<button type="button" data-si-switch="1">Sign in</button>`}
+ if(SI.open&&SI.name){const p=document.getElementById('si-pin');if(p)p.focus()}}
+function siOpen(msg){SI.open=true;SI.err=msg||'';SI.name='';siRender()}
+async function siGo(){const pin=(document.getElementById('si-pin')||{}).value||'';if(!SI.name){SI.err='Tap your name first.';siRender();return}if(!/^\d{4}$/.test(pin)){SI.err='Enter your 4-digit PIN.';siRender();return}
+ SI.busy=true;SI.err='';siRender();
+ try{const r=await fetch(MB_URL+'/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:SI.name,pin})});const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.token){SI.err=j.error||'Sign-in failed. Try again.'}else{SES.set({token:j.token,name:j.name,exp:j.expires});D.staff=j.name;const sel=document.getElementById('f-staff');if(sel)sel.value=j.name;SI.open=false;MB.sig='';render()}}
+ catch(_){SI.err='Couldn\'t reach the sign-in. Check the internet and try again.'}
+ SI.busy=false;siRender()}
 // Book into Mindbody: TEST MODE. Calls the Phone Booking Worker, which signs in with the "Phone Booking" staff login.
 // Nothing is saved in Mindbody yet: the pass sale and booking are Mindbody test runs, new profiles are only described.
 const MB_URL='https://extrememma-phone-booking.extrememma.workers.dev';
 const MB_REFS=['Another Client','Facebook','Google Maps/ Reviews','Google Search','Instagram','Passed By','Word of Mouth'];
-const MB={open:false,busy:false,err:'',res:null,use:{},ref:{},texts:{},key:(()=>{try{return localStorage.getItem('mbDeskKey')||''}catch(_){return ''}})()};
+const MB={open:false,busy:false,err:'',res:null,use:{},ref:{},texts:{}};
 function mbRefFor(){const s=D.source;if(s.includes('Member referral'))return 'Another Client';if(s.includes('Walked past'))return 'Passed By';if(s.includes('Instagram / Facebook'))return 'Instagram';if(s.includes('Google')||s.includes('Website'))return 'Google Search';return 'Word of Mouth'}
 function mbKidName(k){const w=(k.name||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return ['',''];if(w.length===1)return [w[0],(D.last||'').trim()];return [w.slice(0,-1).join(' '),w[w.length-1]]}
 function mbKidSlot(k){if(KIDAGES.includes(k.age))return D.slot;if(k.age==='13+')return D.slot2||(!youngKids()?D.slot:null);return null}
@@ -548,17 +582,17 @@ function mbBlockers(){const b=[];const ppl=mbPeople();
  if(!ppl.length)b.push(kid()?'No child to book yet (under 3s can\'t book: set a call-back note instead).':'No one to book yet.');
  if(!D.slot)b.push('Pick a class first (the booking step).');
  else if(ppl.some(p=>!p.classId))b.push(ppl.filter(p=>!p.classId).map(p=>`${p.first||'Someone'} has no class with a Mindbody ID yet`).join('. ')+'. Pick their class, or wait a minute for the timetable to refresh.');
- if(!MB.key)b.push('Enter the desk key below (once per computer).');
+ if(!SES.get())b.push('Sign in with your PIN first (top of the page).');
  return b}
-async function mbCall(path,body){const r=await fetch(MB_URL+path,{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Key':MB.key},body:JSON.stringify(body)});
- const j=await r.json().catch(()=>({error:'Unexpected reply ('+r.status+')'}));if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}
+async function mbCall(path,body){const r=await fetch(MB_URL+path,{method:'POST',headers:{'Content-Type':'application/json','X-Staff-Token':(SES.get()||{}).token||''},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({error:'Unexpected reply ('+r.status+')'}));if(j.signin){SES.clear();siOpen('Your sign-in has ended. Please sign in again.')}if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}
 const mbSafeRender=()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&!(steps[cur]&&steps[cur].t==='Mindbody'))renderProfile();else render()};
 const mbSig=()=>JSON.stringify(mbPeople().map(p=>[p.first,p.last,p.mobile,p.email,p.referredBy,p.useClientId,p.classId]));
 // Background check: once name, mobile and class are in, check Mindbody quietly so the end of the call is instant.
-let mbT=null;function mbAuto(){clearTimeout(mbT);mbT=setTimeout(()=>{if(MB.busy||!MB.key||mbBlockers().length||!D.first||!D.last||!D.mobile)return;if(mbSig()===MB.sig)return;mbRun(true)},2000)}
+let mbT=null;function mbAuto(){clearTimeout(mbT);mbT=setTimeout(()=>{if(MB.busy||!SES.get()||mbBlockers().length||!D.first||!D.last||!D.mobile)return;if(mbSig()===MB.sig)return;mbRun(true)},2000)}
 async function mbRun(silent){if(MB.busy||mbBlockers().length)return;MB.busy=true;MB.err='';MB.sig=mbSig();silent?renderProfile():render();
- try{try{localStorage.setItem('mbDeskKey',MB.key)}catch(_){}const ppl=mbPeople();MB.res=await mbCall('/plan',{classId:ppl[0].classId,classDate:ppl[0].classDate,people:ppl});MB.texts={}}
- catch(e){MB.err=e.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':e.message;if(/Desk key/i.test(e.message)){MB.key='';try{localStorage.removeItem('mbDeskKey')}catch(_){}}}
+ try{const ppl=mbPeople();MB.res=await mbCall('/plan',{classId:ppl[0].classId,classDate:ppl[0].classDate,people:ppl});MB.texts={}}
+ catch(e){MB.err=e.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':e.message;}
  MB.busy=false;silent?mbSafeRender():render()}
 async function mbCheck(){const ids=((MB.res&&MB.res.people)||[]).map(p=>p.chosen).filter(x=>x&&x!=='new');if(!ids.length||MB.busy)return;MB.busy=true;MB.err='';render();
  try{const j=await mbCall('/check',{clientIds:ids});j.clients.forEach(c=>{MB.texts[c.id]=c.flags})}catch(e){MB.err=e.message}MB.busy=false;render()}
@@ -591,14 +625,14 @@ function mbPanel(){const head=`<span>Book into Mindbody <b style="color:var(--wa
  <p style="margin:6px 0"><b>Pass:</b> Free Trial (1st Class), $0 comp, for anyone who doesn't already have one</p>
  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left"><th>Who</th><th>Mobile</th><th>Email</th><th>Referred by</th></tr></thead><tbody>${rows}</tbody></table></div>
  <details style="margin-top:8px"><summary>Contact log note</summary><pre style="white-space:pre-wrap;font:12px/1.4 var(--body);background:var(--field);padding:8px;border-radius:6px">${esc(mbLog())}</pre></details>
- ${!MB.key||/Desk key/i.test(MB.err)?`<label class="f" style="margin-top:8px">Desk key<input data-mbkey="1" type="password" value="${esc(MB.key)}" autocomplete="off" placeholder="Ask Paul"></label>`:''}
- ${bl.filter(x=>!/desk key/.test(x)).map(x=>`<p class="chk bad">${esc(x)}</p>`).join('')}
+ 
+ ${bl.map(x=>`<p class="chk bad">${esc(x)}</p>`).join('')}
  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="copy" style="width:auto;margin:0" data-mb="run" ${MB.busy?'disabled':''}>${MB.busy?'Checking Mindbody…':MB.res?'Confirm (test run)':'Confirm (test run)'}</button>${MB.res&&MB.res.people.some(r=>r.chosen&&r.chosen!=='new')?`<button class="copy" style="width:auto;margin:0" data-mb="check" ${MB.busy?'disabled':''}>Check again</button>`:''}<button class="linkbtn" data-mb="close">Close</button></div>
  ${MB.err?`<p class="chk bad">${esc(MB.err)}</p>`:''}
  ${MB.res?`<div style="margin-top:8px">${MB.res.class?'':`<p class="chk bad">Mindbody didn't find class ${esc(MB.res.classId)} on that day.</p>`}${MB.res.class&&MB.res.class.canceled?'<p class="chk bad">That class is cancelled in Mindbody.</p>':''}${res}<p class="note" style="margin-top:8px"><b>${esc(MB.res.note)}</b> Real bookings stay off until Paul switches them on.${ask.some(Boolean)?' Fix the ✗ items above first.':''}</p></div>`:''}
  </div>`}
 const steps=[
- {sec:"Who they are",t:"Greeting",r:()=>`<p class="say">"Welcome to Extreme Mixed Martial Arts, ${D.staff&&D.staff!=='Other'?`<span class="nm" data-live="staff">${esc(D.staff)}</span>`:'<span class="nm" data-live="staff">[choose your name at the top]</span>'} speaking. Can I start by getting your name, please?"</p><p class="note">Your name comes from the <b>Team member</b> box at the top. It stays set for every call.</p><div class="fields">${field('first','Caller\'s first name','e.g. James')}</div><p class="note">Type the caller's name here. It fills into the next steps, like "How are you going today, James?" Asking first puts you in control from the first second.</p>`},
+ {sec:"Who they are",t:"Greeting",r:()=>`<p class="say">"Welcome to Extreme Mixed Martial Arts, ${D.staff&&D.staff!=='Other'?`<span class="nm" data-live="staff">${esc(D.staff)}</span>`:'<span class="nm" data-live="staff">[sign in at the top]</span>'} speaking. Can I start by getting your name, please?"</p><p class="note">Your name comes from your PIN sign-in at the top. It stays set for every call until midnight.</p><div class="fields">${field('first','Caller\'s first name','e.g. James')}</div><p class="note">Type the caller's name here. It fills into the next steps, like "How are you going today, James?" Asking first puts you in control from the first second.</p>`},
  {sec:"Who they are",t:"Soften",r:()=>`<p class="say">"How are you going today, ${nm()}?"</p><p class="say">"And how can we help you today, ${nm()}?"</p><p class="note">Say their name back. It shows you listened. Then listen and note everything. Price asked here? Use the price help below.</p>`},
  {sec:"Who they are",t:"Take the lead",r:()=>`<p class="say">"I can definitely help you with that. Just a few quick questions. Can I grab your last name?"</p><div class="fields">${field('last','Last name')}</div>`},
  {sec:"Who they are",t:"How they heard",r:()=>`<p class="say">"How did you hear about us?"</p>${ticks('source',ov(SRC),true)}${D.source.includes('Member referral')?`<div class="fields">${field('referrer','Who referred them?','Name, and style if known')}</div>`:''}`},
@@ -680,11 +714,11 @@ function render(){const s=steps[cur];seen.add(cur);let h='',sec='';
  document.getElementById('card').innerHTML=`<div class="eyebrow">Step ${cur+1} of ${steps.length} · ${s.sec}</div><h3>${s.t}</h3>${s.r()}<div class="nav"><button class="back" ${cur===0?'disabled':''}>Back</button><button class="next">${cur===steps.length-1?'Start a new call':'Next'}</button></div>`;
  renderProfile()}
 document.addEventListener('input',e=>{if(e.target.dataset.ff!==undefined){const fr=D.friends[+e.target.dataset.ff];fr[e.target.dataset.fk]=e.target.value;fr.name=[fr.first,fr.last].map(x=>(x||'').trim()).filter(Boolean).join(' ');renderProfile();return}
- if(e.target.dataset.mbkey!==undefined){MB.key=e.target.value.trim();return}
+ if(e.target.dataset.mbkey!==undefined){return}
  if(e.target.dataset.kf!==undefined){D.kids[+e.target.dataset.kf].name=e.target.value;renderProfile();return}
  if(e.target.dataset.ky!==undefined){const ki=+e.target.dataset.ky,kk=D.kids[ki];kk.yrs=e.target.value;const n=parseFloat(kk.yrs);if(!isNaN(n)){const g=n<3?'Under 3':n<7?'3 to 6':n<13?'7 to 12':'13+';if(kk.age!==g){kk.age=g;D.slot=null;D.slot2=null;const rb=document.querySelector(`input[data-ka="${ki}"][data-v="${g}"]`);if(rb)rb.checked=true}}renderProfile();return}
  const k=e.target.dataset.f;if(!k)return;D[k]=e.target.value;
- if(k==='staff'){try{localStorage.setItem('staff',D.staff)}catch(_){}render();return}
+ if(k==='staff'){render();return}
  document.querySelectorAll('.nm').forEach(el=>{if(!el.dataset.live)el.textContent=D.first||'[name]'});
  const lm=document.querySelector('[data-live="mobile"]');if(lm)lm.textContent=D.mobile||'04__ ___ ___';renderProfile()});
 document.addEventListener('change',e=>{if(e.target.dataset.mbuse!==undefined){MB.use[e.target.dataset.mbuse]=e.target.dataset.v;mbRun();return}
@@ -695,7 +729,11 @@ document.addEventListener('change',e=>{if(e.target.dataset.mbuse!==undefined){MB
  if(Array.isArray(D[k])){D[k]=e.target.checked?[...D[k],v]:D[k].filter(x=>x!==v)}else D[k]=v;
  if(k==='who'){D.over18='';D.kids=[{name:'',age:'',yrs:''}];D.slot=null;D.slot2=null}if(k==='styles'){D.slot=null;D.slot2=null}if(k==='over18'&&v==='yes')D.parentComing='';render()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.mb){const a=b.dataset.mb;if(a==='open'){MB.open=true;MB.res=null;MB.err='';render()}else if(a==='close'){MB.open=false;MB.res=null;render()}else if(a==='run'){MB.key=MB.key.trim();mbRun();if(!MB.busy)render()}else if(a==='check')mbCheck();return}
+ if(b.dataset.si){SI.name=b.dataset.si;SI.err='';siRender();return}
+ if(b.dataset.siGo){siGo();return}
+ if(b.dataset.siSkip){SI.open=false;siRender();return}
+ if(b.dataset.siSwitch){siOpen();return}
+ if(b.dataset.mb){const a=b.dataset.mb;if(a==='open'){MB.open=true;MB.res=null;MB.err='';render()}else if(a==='close'){MB.open=false;MB.res=null;render()}else if(a==='run'){mbRun();if(!MB.busy)render()}else if(a==='check')mbCheck();return}
  if(b.dataset.i){cur=+b.dataset.i;render();return}
  if(b.dataset.w){week=+b.dataset.w;render();return}
  if(b.dataset.addfr){D.friends.push({first:'',last:'',name:'',mobile:'',email:'',over18:''});render();const el=document.getElementById('fr-'+(D.friends.length-1)+'-name');if(el)el.focus();return}
@@ -707,13 +745,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   try{navigator.clipboard.writeText(t).then(done,()=>{document.getElementById('copied').textContent='Copy blocked here. Select the profile text instead.'})}catch(_){document.getElementById('copied').textContent='Copy blocked here. Select the profile text instead.'}return}
  if(b.classList.contains('next')){if(cur===steps.length-1){const keep=D.staff;try{sessionStorage.setItem('staff',keep)}catch(_){}try{history.replaceState(null,'',location.pathname)}catch(_){}location.reload();return}cur++;render();window.scrollTo({top:0,behavior:'smooth'});return}
  if(b.classList.contains('back')&&cur>0){cur--;render()}});
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render()}if(e.key==='ArrowLeft'&&cur>0){cur--;render()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='si-pin'){if(e.key==='Enter'){e.preventDefault();siGo()}return}if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render()}if(e.key==='ArrowLeft'&&cur>0){cur--;render()}});
 // Example caller so the page opens in a working state
 
 try{const st=sessionStorage.getItem('staff');if(st){D.staff=st;Object.assign(D,{first:'',source:[],who:'',over18:''})}}catch(_){}
-// Staff name: from the pop-up link (?staff=Zoe), else the last name chosen on this computer.
-try{const q=new URLSearchParams(location.search);const qs=q.get('staff')||q.get('agent');const ok=['Cecilia','Lisa','Zoe','Paul','Amanda','Other'];const m=qs&&ok.find(x=>x.toLowerCase()===qs.toLowerCase()||(qs.toUpperCase()==='CC'&&x==='Cecilia'));
- if(m)D.staff=m;else if(!D.staff){const ls=localStorage.getItem('staff');if(ls&&ok.includes(ls))D.staff=ls}}catch(_){}
+// Staff name comes from the PIN sign-in.
+{const x=SES.get();if(x)D.staff=x.name;else D.staff=''}
 // Caller number from the phone system's call popup, e.g. ...?caller=0412345678
 function readCaller(){try{const q=new URLSearchParams((location.search+'&'+location.hash.replace(/^#/,'')).replace(/^\?/,''));
  for(const k of ['caller','callerid','caller_id','callernumber','CallerNumber','number','phone','from']){const v=q.get(k);if(v&&v.replace(/\D/g,'').length>=8)return v.replace(/\D/g,'')}}catch(_){}return ''}
@@ -725,6 +762,8 @@ if(CALLER){const n=fmtNum(CALLER),mob=/^04/.test(n);Object.assign(D,{first:'',so
  b.innerHTML=mob?`Incoming call from <b>${esc(n)}</b>. It's already in the Mobile step, so just check it with them.`:`Incoming call from <b>${esc(n)}</b>. That's a landline, so ask for their mobile at the Mobile step.`}
 document.getElementById('f-staff').value=D.staff;
 render();
+if(!SES.get())siOpen();else siRender();
+setInterval(()=>{if(!SES.get()&&D.staff&&!SI.open){D.staff='';render();siOpen('Your sign-in ended at midnight. Please sign in again.')}},60*1000);
 </script>
 
 </body></html>
