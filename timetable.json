@@ -1,18 +1,7 @@
 {
- "updated": "Fri 4 Dec, 11:47am",
+ "updated": "Fri 4 Dec, 12:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
-  {
-   "date": "2026-12-04",
-   "start": "12:00",
-   "end": "13:00",
-   "class": "BJJ No-Gi All Levels",
-   "program": "Adults BJJ",
-   "coach": "Julian",
-   "booked": 0,
-   "capacity": 50,
-   "spots_left": 50
-  },
   {
    "date": "2026-12-04",
    "start": "16:30",
