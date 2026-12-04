@@ -546,10 +546,14 @@ function mbBlockers(){const b=[];
  return b}
 async function mbCall(path,body){const r=await fetch(MB_URL+path,{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Key':MB.key},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({error:'Unexpected reply ('+r.status+')'}));if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}
-async function mbRun(){if(MB.busy||mbBlockers().length)return;MB.busy=true;MB.err='';render();
+const mbSafeRender=()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&!(steps[cur]&&steps[cur].t==='Mindbody'))renderProfile();else render()};
+const mbSig=()=>JSON.stringify([D.slot&&D.slot.live&&D.slot.live.id,mbPeople().map(p=>[p.first,p.last,p.mobile,p.email,p.referredBy,p.useClientId])]);
+// Background check: once name, mobile and class are in, check Mindbody quietly so the end of the call is instant.
+let mbT=null;function mbAuto(){clearTimeout(mbT);mbT=setTimeout(()=>{if(MB.busy||!MB.key||mbBlockers().length||!D.first||!D.last||!D.mobile)return;if(mbSig()===MB.sig)return;mbRun(true)},2000)}
+async function mbRun(silent){if(MB.busy||mbBlockers().length)return;MB.busy=true;MB.err='';MB.sig=mbSig();silent?renderProfile():render();
  try{try{localStorage.setItem('mbDeskKey',MB.key)}catch(_){}MB.res=await mbCall('/plan',{classId:D.slot.live.id,classDate:ymd(D.slot.dt),people:mbPeople()});MB.texts={}}
  catch(e){MB.err=e.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':e.message;if(/Desk key/i.test(e.message)){MB.key='';try{localStorage.removeItem('mbDeskKey')}catch(_){}}}
- MB.busy=false;render()}
+ MB.busy=false;silent?mbSafeRender():render()}
 async function mbCheck(){const ids=((MB.res&&MB.res.people)||[]).map(p=>p.chosen).filter(x=>x&&x!=='new');if(!ids.length||MB.busy)return;MB.busy=true;MB.err='';render();
  try{const j=await mbCall('/check',{clientIds:ids});j.clients.forEach(c=>{MB.texts[c.id]=c.flags})}catch(e){MB.err=e.message}MB.busy=false;render()}
 const mbOk=v=>v===true?'<b style="color:var(--ok)">✓</b>':v===false?'<b style="color:var(--accent)">✗</b>':'<b style="color:var(--warn)">•</b>';
@@ -569,7 +573,7 @@ function mbResult(r,ask){const L=[];const ch=r.chosen&&r.chosen!=='new'?r.matche
   L.push(`${mbOk(null)} After it's made (real mode): open the profile and tick Text for Account and Schedule. Mindbody's API can't tick Text.`)}
  return `<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>${esc(r.name||'(no name)')}</b><div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">${L.map(x=>`<div>${x}</div>`).join('')}</div></div>`}
 function mbPanel(){const head=`<span>Book into Mindbody <b style="color:var(--warn);background:var(--warnbg);padding:1px 6px;border-radius:6px">TEST MODE</b></span>`;
- if(!MB.open)return `<div class="group" style="border:2px solid var(--accent);border-radius:10px;padding:12px">${head}<p class="note">Checks Mindbody for existing profiles, then test-runs the Free Trial pass and the booking for everyone on this call. Nothing is saved yet.</p><div><button class="copy" style="width:auto;margin:0" data-mb="open">Book into Mindbody</button></div></div>`;
+ if(!MB.open&&!MB.res)return `<div class="group" style="border:2px solid var(--accent);border-radius:10px;padding:12px">${head}<p class="note">Checks Mindbody for existing profiles, then test-runs the Free Trial pass and the booking for everyone on this call. Nothing is saved yet.</p><div><button class="copy" style="width:auto;margin:0" data-mb="open">Book into Mindbody</button></div></div>`;
  const ppl=mbPeople(),bl=mbBlockers(),s=D.slot;
  const rows=ppl.map(p=>`<tr><td><b>${esc([p.first,p.last].filter(Boolean).join(' ')||'(no name)')}</b>${p.key==='caller'?' <span class="note">caller</span>':''}${p.u18?' <span class="note">under 18: parent signs the consent form</span>':''}</td><td>${esc(p.mobile||'—')}</td><td>${esc(p.email||'—')}${p.emailFromCaller?'<br><span class="note" style="color:var(--warn)">Caller\'s email for now. Alert added: update email.</span>':''}</td><td><select data-mbref="${p.key}">${MB_REFS.map(x=>`<option ${x===p.referredBy?'selected':''}>${x}</option>`).join('')}</select>${p.refNote?'<br><span class="note">'+esc(p.refNote)+'</span>':''}</td></tr>`).join('');
  const ask=[];const res=MB.res?MB.res.people.map(r=>mbResult(r,ask)).join(''):'';
@@ -580,7 +584,7 @@ function mbPanel(){const head=`<span>Book into Mindbody <b style="color:var(--wa
  <details style="margin-top:8px"><summary>Contact log note</summary><pre style="white-space:pre-wrap;font:12px/1.4 var(--body);background:var(--field);padding:8px;border-radius:6px">${esc(mbLog())}</pre></details>
  ${!MB.key||/Desk key/i.test(MB.err)?`<label class="f" style="margin-top:8px">Desk key<input data-mbkey="1" type="password" value="${esc(MB.key)}" autocomplete="off" placeholder="Ask Paul"></label>`:''}
  ${bl.filter(x=>!/desk key/.test(x)).map(x=>`<p class="chk bad">${esc(x)}</p>`).join('')}
- <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="copy" style="width:auto;margin:0" data-mb="run" ${MB.busy?'disabled':''}>${MB.busy?'Checking Mindbody…':MB.res?'Run the test again':'Confirm (test run)'}</button>${MB.res&&MB.res.people.some(r=>r.chosen&&r.chosen!=='new')?`<button class="copy" style="width:auto;margin:0" data-mb="check" ${MB.busy?'disabled':''}>Check again</button>`:''}<button class="linkbtn" data-mb="close">Close</button></div>
+ <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="copy" style="width:auto;margin:0" data-mb="run" ${MB.busy?'disabled':''}>${MB.busy?'Checking Mindbody…':MB.res?'Confirm (test run)':'Confirm (test run)'}</button>${MB.res&&MB.res.people.some(r=>r.chosen&&r.chosen!=='new')?`<button class="copy" style="width:auto;margin:0" data-mb="check" ${MB.busy?'disabled':''}>Check again</button>`:''}<button class="linkbtn" data-mb="close">Close</button></div>
  ${MB.err?`<p class="chk bad">${esc(MB.err)}</p>`:''}
  ${MB.res?`<div style="margin-top:8px">${MB.res.class?'':`<p class="chk bad">Mindbody didn't find class ${esc(MB.res.classId)} on that day.</p>`}${MB.res.class&&MB.res.class.canceled?'<p class="chk bad">That class is cancelled in Mindbody.</p>':''}${res}<p class="note" style="margin-top:8px"><b>${esc(MB.res.note)}</b> Real bookings stay off until Paul switches them on.${ask.some(Boolean)?' Fix the ✗ items above first.':''}</p></div>`:''}
  </div>`}
@@ -658,7 +662,9 @@ function profileRows(){const a=arrival();return [
 function emailState(){const a=D.email.trim().toLowerCase(),b=D.email2.trim().toLowerCase();if(!a||!b)return '';return a===b&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)?'good':'bad'}
 function renderChecks(){const el=document.getElementById('emailchk');if(el){const s=emailState();el.className='chk '+s;el.textContent=s==='good'?'✓ Emails match':s==='bad'?(D.email.trim().toLowerCase()===D.email2.trim().toLowerCase()?'That doesn\'t look like a full email address':'The two emails don\'t match. Check it with the caller.'):''}
  const sel=document.getElementById('f-staff');if(sel)sel.classList.toggle('unset',!D.staff)}
-function renderProfile(){renderChecks();document.getElementById('prof').innerHTML=profileRows().map(([k,v])=>`<dt>${k}</dt><dd class="${v?'':'empty'}">${v?esc(v):'—'}</dd>`).join('')}
+function mbStatus(){if(typeof MB==='undefined'||kid())return '';if(MB.busy)return 'Checking…';if(!MB.res)return '';const p=MB.res.people||[];
+ const one=r=>`${r.name||'?'}: ${r.chosen&&r.chosen!=='new'?'has a profile ✓':r.matches.length>1&&r.chosen!=='new'?'2+ possible profiles, pick at the end':'new profile'}${r.problems.length?' ('+r.problems.join(', ')+')':''}`;return p.map(one).join('; ')}
+function renderProfile(){renderChecks();const ms=mbStatus();document.getElementById('prof').innerHTML=profileRows().map(([k,v])=>`<dt>${k}</dt><dd class="${v?'':'empty'}">${v?esc(v):'—'}</dd>`).join('')+(ms?`<dt>Mindbody</dt><dd>${esc(ms)}</dd>`:'');if(typeof mbAuto==='function')mbAuto()}
 function render(){const s=steps[cur];seen.add(cur);let h='',sec='';
  steps.forEach((x,i)=>{if(x.sec!==sec){sec=x.sec;h+=`<h2>${sec}</h2>`}h+=`<button data-i="${i}" class="${i===cur?'on':''} ${seen.has(i)&&i!==cur?'done':''}" aria-current="${i===cur?'step':'false'}"><span class="n">${i+1}</span><span>${x.t}</span></button>`});
  document.getElementById('rail').innerHTML=h;
@@ -669,7 +675,7 @@ document.addEventListener('input',e=>{if(e.target.dataset.ff!==undefined){const 
  if(e.target.dataset.kf!==undefined){D.kids[+e.target.dataset.kf].name=e.target.value;renderProfile();return}
  if(e.target.dataset.ky!==undefined){const ki=+e.target.dataset.ky,kk=D.kids[ki];kk.yrs=e.target.value;const n=parseFloat(kk.yrs);if(!isNaN(n)){const g=n<3?'Under 3':n<7?'3 to 6':n<13?'7 to 12':'13+';if(kk.age!==g){kk.age=g;D.slot=null;D.slot2=null;const rb=document.querySelector(`input[data-ka="${ki}"][data-v="${g}"]`);if(rb)rb.checked=true}}renderProfile();return}
  const k=e.target.dataset.f;if(!k)return;D[k]=e.target.value;
- if(k==='staff'){render();return}
+ if(k==='staff'){try{localStorage.setItem('staff',D.staff)}catch(_){}render();return}
  document.querySelectorAll('.nm').forEach(el=>{if(!el.dataset.live)el.textContent=D.first||'[name]'});
  const lm=document.querySelector('[data-live="mobile"]');if(lm)lm.textContent=D.mobile||'04__ ___ ___';renderProfile()});
 document.addEventListener('change',e=>{if(e.target.dataset.mbuse!==undefined){MB.use[e.target.dataset.mbuse]=e.target.dataset.v;mbRun();return}
@@ -680,7 +686,7 @@ document.addEventListener('change',e=>{if(e.target.dataset.mbuse!==undefined){MB
  if(Array.isArray(D[k])){D[k]=e.target.checked?[...D[k],v]:D[k].filter(x=>x!==v)}else D[k]=v;
  if(k==='who'){D.over18='';D.kids=[{name:'',age:'',yrs:''}];D.slot=null;D.slot2=null}if(k==='styles'){D.slot=null;D.slot2=null}if(k==='over18'&&v==='yes')D.parentComing='';render()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.mb){const a=b.dataset.mb;if(a==='open'){MB.open=true;MB.res=null;MB.err='';render()}else if(a==='close'){MB.open=false;render()}else if(a==='run'){MB.key=MB.key.trim();mbRun();if(!MB.busy)render()}else if(a==='check')mbCheck();return}
+ if(b.dataset.mb){const a=b.dataset.mb;if(a==='open'){MB.open=true;MB.res=null;MB.err='';render()}else if(a==='close'){MB.open=false;MB.res=null;render()}else if(a==='run'){MB.key=MB.key.trim();mbRun();if(!MB.busy)render()}else if(a==='check')mbCheck();return}
  if(b.dataset.i){cur=+b.dataset.i;render();return}
  if(b.dataset.w){week=+b.dataset.w;render();return}
  if(b.dataset.addfr){D.friends.push({first:'',last:'',name:'',mobile:'',email:'',over18:''});render();const el=document.getElementById('fr-'+(D.friends.length-1)+'-name');if(el)el.focus();return}
@@ -696,6 +702,9 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))re
 // Example caller so the page opens in a working state
 
 try{const st=sessionStorage.getItem('staff');if(st){D.staff=st;Object.assign(D,{first:'',source:[],who:'',over18:''})}}catch(_){}
+// Staff name: from the pop-up link (?staff=Zoe), else the last name chosen on this computer.
+try{const q=new URLSearchParams(location.search);const qs=q.get('staff')||q.get('agent');const ok=['Cecilia','Lisa','Zoe','Paul','Amanda','Other'];const m=qs&&ok.find(x=>x.toLowerCase()===qs.toLowerCase()||(qs.toUpperCase()==='CC'&&x==='Cecilia'));
+ if(m)D.staff=m;else if(!D.staff){const ls=localStorage.getItem('staff');if(ls&&ok.includes(ls))D.staff=ls}}catch(_){}
 // Caller number from the phone system's call popup, e.g. ...?caller=0412345678
 function readCaller(){try{const q=new URLSearchParams((location.search+'&'+location.hash.replace(/^#/,'')).replace(/^\?/,''));
  for(const k of ['caller','callerid','caller_id','callernumber','CallerNumber','number','phone','from']){const v=q.get(k);if(v&&v.replace(/\D/g,'').length>=8)return v.replace(/\D/g,'')}}catch(_){}return ''}
