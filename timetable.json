@@ -1,5 +1,5 @@
 {
- "updated": "Fri 4 Dec, 3:36pm",
+ "updated": "Fri 4 Dec, 4:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -31,9 +31,9 @@
    "class": "Kids BJJ No-Gi - COMP (invite only)",
    "program": "Kids BJJ",
    "coach": "Belal",
-   "booked": 0,
+   "booked": 1,
    "capacity": 50,
-   "spots_left": 50
+   "spots_left": 49
   },
   {
    "date": "2026-12-04",
