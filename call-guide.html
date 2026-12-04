@@ -566,7 +566,7 @@ const mbOk=v=>v===true?'<b style="color:var(--ok)">✓</b>':v===false?'<b style=
 const mbProfile=id=>`https://clients.mindbodyonline.com/asp/adm/adm_clt_profile.asp?id=${encodeURIComponent(id)}&studioid=277652`;
 function mbResult(r,ask){const L=[];const ch=r.chosen&&r.chosen!=='new'?r.matches.find(m=>String(m.id)===String(r.chosen)):null;
  r.problems.forEach(x=>L.push(`${mbOk(false)} ${esc(x)}`));
- L.push(`${mbOk(ch?true:r.matches.length>1&&r.chosen!=='new'?false:null)} Profile: ${esc(r.action)}${r.auto?' <span class="note">'+esc(r.auto)+'</span>':''}`);
+ L.push(`${mbOk(ch?true:!r.kid&&r.matches.length>1&&r.chosen!=='new'?false:null)} Profile: ${esc(r.action)}${r.auto?' <span class="note">'+esc(r.auto)+'</span>':''}`);
  if(r.matches.length&&(r.matches.length>1||r.chosen==='new'||!ch))L.push(`<div class="ticks" style="flex-direction:column;align-items:flex-start;margin:4px 0 4px 18px">${r.matches.map(m=>`<label><input type="radio" name="mbu-${r.key}" data-mbuse="${esc(r.key)}" data-v="${esc(m.id)}" ${String(r.chosen)===String(m.id)?'checked':''}>${r.kid&&!m.on.includes('name')?'Rename to '+esc(r.name)+': ':'Use '}${esc(m.name)} (${esc(m.id)}, mobile ${esc(m.mobile||'none')}, ${m.active?esc(m.status||'active'):'inactive'}, same ${esc(m.on.join(' + '))})</label>`).join('')}<label><input type="radio" name="mbu-${r.key}" data-mbuse="${esc(r.key)}" data-v="new" ${r.chosen==='new'?'checked':''}>None of these: make a new profile</label></div>`);
  if(ch){const f=MB.texts[ch.id]||ch.flags;
   L.push(r.pass?`${mbOk(true)} Free Trial pass already on the profile`:`${mbOk(r.tests.pass?r.tests.pass.ok:null)} Free Trial (1st Class) pass, $0 comp: ${r.tests.pass?(r.tests.pass.ok?'test sale passed':esc(r.tests.pass.error||'failed')):'not checked'}`);
