@@ -451,7 +451,7 @@ let EVENTS=[];
 let LIVE_FROM=LIVE[0].date,LIVE_TO=LIVE[LIVE.length-1].date;
 // Newer pulls arrive from Paul's Mac into the page's database (doc live/current: {at, rows:[...]}). The block above is the fallback.
 const applyLive=d=>{if(!d||!Array.isArray(d.rows))return;const rows=parseLive(d.rows).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));if(!rows.length)return;LIVE=rows;LIVE_FROM=rows[0].date;LIVE_TO=rows[rows.length-1].date;if(typeof d.at==='string')LIVE_AT=d.at.slice(0,40);if(Array.isArray(d.events))EVENTS=d.events.map(r=>{const [date,start,end,name]=String(r).split('|');return {date,start,end,name:name||''}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date)&&/^\d\d:\d\d$/.test(e.start));try{render()}catch(e){}};
-const pullLive=async()=>{try{const r=await fetch('timetable.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();applyLive({at:j.updated,rows:(j.classes||[]).map(c=>[c.date,c.start,c.class,c.coach||'',c.booked,c.capacity].join('|')),events:(j.events||[]).map(e=>[e.date,e.start,e.end,e.name,e.booked,e.capacity].join('|'))})}catch(e){}};
+const pullLive=async()=>{try{const r=await fetch('timetable.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();applyLive({at:j.updated,rows:(j.classes||[]).concat(j.classes_ahead||[]).map(c=>[c.date,c.start,c.class,c.coach||'',c.booked,c.capacity].join('|')),events:(j.events||[]).map(e=>[e.date,e.start,e.end,e.name,e.booked,e.capacity].join('|'))})}catch(e){}};
 pullLive();setInterval(pullLive,60*1000);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const lfam=n=>/Fight Fit|Strength/.test(n)?'SF':fam(n);
@@ -468,21 +468,31 @@ function liveMatch(dt,c){const d=ymd(dt);if(d<LIVE_FROM||d>LIVE_TO)return undefi
  if(!cand.length)return null;
  return cand.find(l=>l.name.toUpperCase().includes(lv))||cand.find(l=>!/BEGINNER|ADVANCED/i.test(l.name))||cand[0]}
 // Booking rules: which classes to offer this caller. Returns [{c, why}] where why is a short label.
-function pickClasses(mode,who){
+// Classes in Mindbody that the built-in list doesn't have (new or moved classes) are added automatically.
+function liveRow(l){const n=l.name;if(/COMP|Open Mat|Grading/i.test(n))return null;
+ const p0=/Muay/.test(n)?'Muay Thai':/Wrestling/.test(n)?'Wrestling':/BJJ/.test(n)?(/No-Gi/i.test(n)?'BJJ No-Gi':'BJJ Gi'):/Strength|Fight Fit/.test(n)?'Strength':'';if(!p0)return null;
+ const kd=/Kids/.test(n),ages=/3-6/.test(n)?'3-6':kd?'7-12':'adult',prog=kd?'Kids '+p0.replace('BJJ Gi','BJJ'):p0;
+ let level=/ADVANCED/i.test(n)?'Advanced':/BEGINNER/i.test(n)?'Beginner':/Intro/i.test(n)?'Intro':'All Levels';if(!kd&&p0==='Muay Thai'&&level==='Beginner')level='Intro';
+ return {dow:new Date(l.date+'T12:00:00').getDay(),start:l.start,end:'',prog,level,ages,date:l.date,extra:true}}
+let EXTRA=[],EXTRA_SRC=null;
+function extraRows(){if(EXTRA_SRC===LIVE)return EXTRA;EXTRA_SRC=LIVE;const used=new Set();
+ [...new Set(LIVE.map(l=>l.date))].forEach(d=>{const dt=new Date(d+'T12:00:00');MASTER.filter(c=>c.dow===dt.getDay()).forEach(c=>{const [h,m]=c.start.split(':').map(Number);const x=new Date(dt);x.setHours(h,m,0,0);const lv=liveMatch(x,c);if(lv)used.add(lv)})});
+ EXTRA=LIVE.filter(l=>!used.has(l)).map(liveRow).filter(Boolean);return EXTRA}
+function pickClasses(mode,who){const ALL=MASTER.concat(extraRows());
  const st=D.styles,adv=D.trained==='yes'&&(D.expLong==='Has a belt');
  const want=new Set();st.forEach(s=>{if(/Muay|Not sure|Other/.test(s))want.add('MT');if(/BJJ/.test(s))want.add('BJJ');if(/Wrestling/.test(s))want.add('WR');if(/Strength/.test(s))want.add('SF')});
  if(!want.size)want.add('MT').add('BJJ');
  const out=[];const add=(c,tag)=>out.push({c,tag});
  if(mode==='kids'){const ages=(who||[]).map(k=>k.age);const has36=ages.includes('3 to 6'),has712=ages.includes('7 to 12');
   const kidAdv=D.trained==='yes'&&(D.expLong==='2+ years'||D.expLong==='Has a belt');
-  MASTER.forEach(c=>{if(!/^Kids/.test(c.prog)||/Comp/.test(c.level))return;const f=fam(c.prog);
+  ALL.forEach(c=>{if(!/^Kids/.test(c.prog)||/Comp/.test(c.level))return;const f=fam(c.prog);
    const styleOk=want.has(f)||(want.has('SF')&&!want.has('MT')&&!want.has('BJJ')&&!want.has('WR'));if(!styleOk)return;
    if(has36&&!has712&&c.ages==='3-6')add(c,'3 to 6');
    if(has712&&!has36&&c.ages==='7-12'){if(c.level==='Advanced'){if(kidAdv)add(c,f==='WR'?'Advanced 7 to 12 (invite only, check with Coach Amir)':'Advanced 7 to 12')}else add(c,c.level==='Beginner'?'Beginners 7 to 12':'All levels 7 to 12')}
    if(has36&&has712&&c.ages==='3-6'){const pair=MASTER.find(o=>o.dow===c.dow&&o.start===c.start&&o.ages==='7-12'&&o.level!=='Advanced'&&!/Comp/.test(o.level)&&fam(o.prog)===f);if(pair)add(c,'Both kids, same time')}});
   return out}
  const u18self=D.who==='self'&&D.over18==='no';
- MASTER.forEach(c=>{if(/^Kids/.test(c.prog)||c.prog==='BJJ Open Mat')return;const f=fam(c.prog);if(!want.has(f))return;const am=c.start==='06:45',lunch=c.start==='12:00',sat=c.dow===6;
+ ALL.forEach(c=>{if(/^Kids/.test(c.prog)||c.prog==='BJJ Open Mat')return;const f=fam(c.prog);if(!want.has(f))return;const am=c.start==='06:45',lunch=c.start==='12:00',sat=c.dow===6;
   if(f==='MT'){if(c.level==='Intro')add(c,'Introduction lesson');else if(am&&(c.dow===3||c.dow===5)&&!u18self)add(c,'Morning (deal breaker only)');else if(sat)add(c,'Saturday (confirm intro time)')}
   if(f==='BJJ'){if(adv){if(c.level==='Advanced'||(c.level==='All Levels'&&!lunch&&!sat))add(c,c.level==='Advanced'?'Advanced (blue belt and up)':'All levels')}
    else if(c.level==='Intro')add(c,'Introduction lesson');
@@ -495,7 +505,7 @@ function pickClasses(mode,who){
 function slots(mode){mode=mode||(kid()&&!teenKids()||youngKids()?'kids':'adult');const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()+week*7);
  const who=mode==='kids'?D.kids.filter(k=>KIDAGES.includes(k.age)):null;const list=pickClasses(mode,who);const out=[];
  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const w=d.getDay();
-  list.filter(x=>x.c.dow===w).forEach(({c,tag})=>{const [h,m]=c.start.split(':').map(Number);const dt=new Date(d);dt.setHours(h,m,0,0);if(dt<now)return;
+  list.filter(x=>x.c.dow===w&&(!x.c.date||x.c.date===ymd(d))).forEach(({c,tag})=>{const [h,m]=c.start.split(':').map(Number);const dt=new Date(d);dt.setHours(h,m,0,0);if(dt<now)return;
    const cls=c.start==='06:45'?'AM':mode==='kids'?'Kids':fam(c.prog);const id=dt.toISOString()+c.prog+c.level;
    if(out.some(o=>o.id===id))return;
    const lv=liveMatch(dt,c);if(lv===null)return;
@@ -567,7 +577,7 @@ function expStep(){const kn=D.kids.map(k=>k.name).filter(Boolean).join(' and ');
 function slotGrid(mode,key){const s=slots(mode);const sel=D[key];return `<div class="slotgrid">${s.length?s.map(x=>`<button class="slot ${x.full?'full':''} ${sel&&sel.id===x.id?'pick':''}" data-s="${x.id}" data-m="${mode}" data-key="${key}" ${x.full?'disabled aria-disabled="true"':''}><b>${x.dt.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})} · ${fmtT(x.dt)}</b><small>${x.lab}</small>${x.live?`<small class="mbname">Mindbody: ${esc(x.live.name)}</small>`:''}${x.live?`<small class="live">${x.full?'FULL':x.live.left+' spots left'}${x.live.coach&&!x.intro?' · '+esc(x.live.coach):''}</small>`:'<small class="live off">Check Mindbody for spots</small>'}</button>`).join(''):'<p class="note">No sessions this week for that style.</p>'}</div>`}
 function bookStep(){const mixed=youngKids()&&teenKids();const first=kid()&&(youngKids()||!teenKids())?'kids':'adult';
  return `<p class="say">"The way we get started from here is we book you in for your introduction lesson. I have two spots available, ___ or ___. Which one is better for you?"</p>
- <div class="slots"><div class="week"><button data-w="0" class="${week===0?'pick':''}">Next 7 days</button><button data-w="1" class="${week===1?'pick':''}">The week after</button><span class="note">${gradingNote()}Live from Mindbody (updated ${esc(LIVE_AT)}): cancelled classes are hidden and spots left are real. Limit: 3 introduction lesson bookings per front desk consultant on shift. A group coming together counts as 1.</span></div>
+ <div class="slots"><div class="week">${[0,1,2,3,4].map(i=>{const d=new Date();d.setDate(d.getDate()+i*7);return `<button data-w="${i}" class="${week===i?'pick':''}">${i===0?'Next 7 days':'From '+d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}</button>`}).join('')}<span class="note">${gradingNote()}Live from Mindbody (updated ${esc(LIVE_AT)}): cancelled classes are hidden and spots left are real. Limit: 3 introduction lesson bookings per front desk consultant on shift. A group coming together counts as 1.</span></div>
  ${mixed?`<div class="group"><span>${esc(kidNames(k=>KIDAGES.includes(k.age)))} (kids class)</span></div>`:''}${slotGrid(first,'slot')}
  ${mixed?`<div class="group"><span>${esc(kidNames(k=>k.age==='13+'))} (13+, adults intro, from 6pm)</span></div>${slotGrid('adult','slot2')}`:''}</div>
  <div class="note"><ul><li>Wants mornings or lunch? Suggest an evening or weekend introduction lesson first: "Our introduction lessons have designated coaches who teach people their first lesson. Morning and lunch classes only have one coach, so it\'s not the same experience."</li><li>Under 18? Don\'t book them into the morning (6:45am) classes. Their first class is an evening class, with the parent there to sign in person. Only exception: the parent comes to the morning class with them.</li><li>If mornings or lunch are a deal breaker, book it without fuss. Mornings: Wednesday or Friday at 6:45am, and take their email for the waiver.</li><li>Neither time works? If they ask for a day ("Anything on Friday?"), check that day and book it. Flat out this week? Tap "The week after" and offer two spots then.</li><li>Unsure: "We book out fast. Let's pencil you in, and if you can't make it, just let us know."</li></ul></div>`}
@@ -591,7 +601,7 @@ function render(){const s=steps[cur];seen.add(cur);let h='',sec='';
  renderProfile()}
 document.addEventListener('input',e=>{if(e.target.dataset.ff!==undefined){D.friends[+e.target.dataset.ff][e.target.dataset.fk]=e.target.value;renderProfile();return}
  if(e.target.dataset.kf!==undefined){D.kids[+e.target.dataset.kf].name=e.target.value;renderProfile();return}
- if(e.target.dataset.ky!==undefined){D.kids[+e.target.dataset.ky].yrs=e.target.value;renderProfile();return}
+ if(e.target.dataset.ky!==undefined){const ki=+e.target.dataset.ky,kk=D.kids[ki];kk.yrs=e.target.value;const n=parseFloat(kk.yrs);if(!isNaN(n)){const g=n<3?'Under 3':n<7?'3 to 6':n<13?'7 to 12':'13+';if(kk.age!==g){kk.age=g;D.slot=null;D.slot2=null;const rb=document.querySelector(`input[data-ka="${ki}"][data-v="${g}"]`);if(rb)rb.checked=true}}renderProfile();return}
  const k=e.target.dataset.f;if(!k)return;D[k]=e.target.value;
  if(k==='staff'){render();return}
  document.querySelectorAll('.nm').forEach(el=>{if(!el.dataset.live)el.textContent=D.first||'[name]'});
