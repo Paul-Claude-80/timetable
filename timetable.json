@@ -1,5 +1,5 @@
 {
- "updated": "Fri 4 Dec, 3:26pm",
+ "updated": "Fri 4 Dec, 3:27pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -1596,7 +1596,47 @@
    "booked": 0,
    "capacity": 50,
    "spots_left": 50
+  }
+ ],
+ "events": [
+  {
+   "date": "2026-12-05",
+   "start": "09:00",
+   "end": "09:45",
+   "name": "3-6yo Kids BJJ Grading",
+   "booked": 8,
+   "capacity": 50,
+   "spots_left": 42
   },
+  {
+   "date": "2026-12-05",
+   "start": "10:00",
+   "end": "11:30",
+   "name": "7-12yo Kids BJJ Grading",
+   "booked": 19,
+   "capacity": 70,
+   "spots_left": 51
+  },
+  {
+   "date": "2026-12-05",
+   "start": "12:00",
+   "end": "14:00",
+   "name": "Adults BJJ Grading",
+   "booked": 7,
+   "capacity": 70,
+   "spots_left": 63
+  },
+  {
+   "date": "2026-12-11",
+   "start": "18:30",
+   "end": "22:00",
+   "name": "2026 Gala Awards Night",
+   "booked": 0,
+   "capacity": 100,
+   "spots_left": 100
+  }
+ ],
+ "classes_ahead": [
   {
    "date": "2026-12-18",
    "start": "06:45",
@@ -4115,44 +4155,6 @@
    "booked": 0,
    "capacity": 50,
    "spots_left": 50
-  }
- ],
- "events": [
-  {
-   "date": "2026-12-05",
-   "start": "09:00",
-   "end": "09:45",
-   "name": "3-6yo Kids BJJ Grading",
-   "booked": 8,
-   "capacity": 50,
-   "spots_left": 42
-  },
-  {
-   "date": "2026-12-05",
-   "start": "10:00",
-   "end": "11:30",
-   "name": "7-12yo Kids BJJ Grading",
-   "booked": 19,
-   "capacity": 70,
-   "spots_left": 51
-  },
-  {
-   "date": "2026-12-05",
-   "start": "12:00",
-   "end": "14:00",
-   "name": "Adults BJJ Grading",
-   "booked": 7,
-   "capacity": 70,
-   "spots_left": 63
-  },
-  {
-   "date": "2026-12-11",
-   "start": "18:30",
-   "end": "22:00",
-   "name": "2026 Gala Awards Night",
-   "booked": 0,
-   "capacity": 100,
-   "spots_left": 100
   }
  ]
 }
