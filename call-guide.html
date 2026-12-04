@@ -27,6 +27,8 @@ h1{font-family:var(--display);font-size:2rem;line-height:1;margin:0;letter-spaci
 h1 span{color:var(--accent)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .rule{font-family:var(--display);font-size:1.15rem;letter-spacing:.03em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:6px}
+.resched{font-family:var(--display);font-size:1rem;letter-spacing:.03em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);padding:7px 14px;border-radius:6px;text-decoration:none;font-weight:700}
+.resched:hover{filter:brightness(1.1)}
 .draft{font-size:.8rem;color:var(--warn);background:var(--warnbg);padding:4px 10px;border-radius:99px;font-weight:600}
 .times{font-size:.85rem;color:var(--muted);margin:0}
 .times b{color:var(--ink);font-weight:600}
@@ -117,6 +119,7 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--accent);outline
           <option>Cecilia</option><option>Lisa</option><option>Zoe</option><option>Paul</option><option>Amanda</option><option>Other</option>
         </select>
       </label>
+      <a class="resched" href="https://booking-sheet.extrememma.workers.dev/call">Reschedule / cancel</a>
       <span class="rule">Always end with a question</span>
       <span class="draft">Test: real class times, Mindbody spots not live yet</span>
     </div>
