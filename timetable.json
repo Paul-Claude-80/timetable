@@ -1,5 +1,5 @@
 {
- "updated": "Fri 4 Dec, 2:36pm",
+ "updated": "Fri 4 Dec, 3:06pm",
  "timezone": "Australia/Melbourne",
  "classes": [
   {
@@ -669,9 +669,9 @@
    "class": "Muay Thai Beginner",
    "program": "Adults MMA",
    "coach": "Kru",
-   "booked": 0,
+   "booked": 1,
    "capacity": 50,
-   "spots_left": 50
+   "spots_left": 49
   },
   {
    "date": "2026-12-09",
