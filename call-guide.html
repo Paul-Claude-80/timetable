@@ -577,7 +577,7 @@ function mbPeople(){const caller=[D.first,D.last].filter(Boolean).join(' ')||'th
  D.friends.forEach((f,i)=>{if(!(f.name||f.mobile))return;const own=(f.email||'').trim();p.push({key:'f'+i,first:(f.first||'').trim(),last:(f.last||'').trim(),mobile:f.mobile,email:own||D.email,emailFromCaller:!own,referredBy:MB.ref['f'+i]||'Another Client',refNote:'Referred by '+caller+' (same group, counts as 1 intro)',u18:f.over18==='no',...mbCls(D.slot)})});
  return p.map(x=>({...x,useClientId:MB.use[x.key]||''}))}
 function mbLog(){const caller=[D.first,D.last].filter(Boolean).join(' ')||'the caller';
- return 'CONSULT NOTES (phone booking)\n'+profileRows().filter(r=>r[1]).map(r=>r[0]+': '+r[1]).join('\n')+(D.friends.some(f=>f.name)?`\n\nFriends' profiles get: "Enquired with ${caller}, see ${caller}'s log" (no follow-up date).`:'')}
+ return 'CONSULT NOTES (phone booking)\n'+profileRows().filter(r=>r[1]).map(r=>r[0]+': '+r[1]).join('\n')+(D.friends.some(f=>f.name)?`\n\nFriends' profiles get their own BOOKED IN log: "Enquired with ${caller}, see ${caller}'s log", follow-up on their class date.`:'')}
 function mbBlockers(){const b=[];const ppl=mbPeople();
  if(!ppl.length)b.push(kid()?'No child to book yet (under 3s can\'t book: set a call-back note instead).':'No one to book yet.');
  if(!D.slot)b.push('Pick a class first (the booking step).');
