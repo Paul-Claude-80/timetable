@@ -472,6 +472,8 @@ const INTRO_CAP=3;let INTRO=null;
 const pullIntro=async()=>{try{const r=await fetch('https://booking-sheet.extrememma.workers.dev/intro-counts.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.hours&&typeof j.hours==='object'){INTRO=j;if(typeof render==='function'&&!document.activeElement.matches('input,textarea,select'))render()}}catch(e){}};
 pullIntro();setInterval(pullIntro,60*1000);
 const introHour=dt=>{if(!INTRO)return null;const k=`${ymd(dt)} ${String(dt.getHours()).padStart(2,'0')}:00`;if(INTRO.from&&ymd(dt)<INTRO.from||INTRO.to&&ymd(dt)>INTRO.to)return null;return +(INTRO.hours[k]||0)};
+// Kids (Paul 6 Dec): the cap is per kids block (classes starting together, e.g. 4:30 to 5:15, 5:15 to 6), across all kids classes in it. Uses the booking sheet's per-start counts.
+const introBlock=dt=>{if(!INTRO||!INTRO.counts)return introHour(dt);if(INTRO.from&&ymd(dt)<INTRO.from||INTRO.to&&ymd(dt)>INTRO.to)return null;return +(INTRO.counts[`${ymd(dt)} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`]||0)};
 // Cap = 3 per front desk consultant on shift that hour. 1 unless the booking sheet says more (desk:{"YYYY-MM-DD HH:00":2} or deskDefault).
 const introCap=dt=>{const k=`${ymd(dt)} ${String(dt.getHours()).padStart(2,'0')}:00`;const n=INTRO&&((INTRO.desk&&INTRO.desk[k])||INTRO.deskDefault)||1;return INTRO_CAP*Math.max(1,+n||1)};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -534,7 +536,7 @@ function slots(mode){mode=mode||(kid()&&!teenKids()||youngKids()?'kids':'adult')
    if(tag==='Introduction lesson')lab=`${fam(c.prog)==='BJJ'?'BJJ':c.prog} introduction lesson`;
    else if(tag==='Both kids, same time')lab=`${c.prog}: 3 to 6 and 7 to 12, same time`;
    else lab=`${c.prog} · ${tag}`;
-   const ic=introHour(dt);out.push({id,dt,cls,lab,full:(lv?lv.left<=0:false)||(ic!==null&&ic>=introCap(dt)),ic,cap:introCap(dt),live:lv||null,intro:tag==='Introduction lesson',kids:mode==='kids'})})}
+   const ic=mode==='kids'?introBlock(dt):introHour(dt);out.push({id,dt,cls,lab,full:(lv?lv.left<=0:false)||(ic!==null&&ic>=introCap(dt)),ic,cap:introCap(dt),live:lv||null,intro:tag==='Introduction lesson',kids:mode==='kids'})})}
  return out.sort((a,b)=>a.dt-b.dt)}
 const fmtDay=d=>d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
 const fmtT=d=>d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(':00','').replace(' ','').toLowerCase();
