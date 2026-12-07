@@ -605,13 +605,23 @@ async function mbReal(){if(MB.busy||!MB.res)return;MB.busy=true;MB.err='';render
   const ready=MB.prep.people.filter(p=>p.clientId&&p.passId);if(!ready.length)throw new Error('Nothing could be prepared. See the ✗ items.');
   MB.done=await mbCall('/book',{people:ready,callerName:[D.first,D.last].filter(Boolean).join(' '),logText:mbLog()})}
  catch(e){MB.err=e.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':e.message}
- MB.busy=false;render()}
+ MB.busy=false;render();if(MB.done&&MB.done.notReady)mbWaitText()}
+// Waiting for Text: re-read the flags every 5 s (up to 10 min) and book by itself once Text + Email read back ON.
+let mbWT=null;function mbWaitText(){clearTimeout(mbWT);if(!MB.done||!MB.done.notReady)return;if(!MB.waitUntil)MB.waitUntil=Date.now()+600000;
+ if(Date.now()>MB.waitUntil){MB.waitStopped=true;render();return}
+ mbWT=setTimeout(async()=>{if(!MB.open||!MB.done||!MB.done.notReady||MB.busy)return;
+  try{const ids=MB.done.notReady.map(p=>p.clientId);const j=await mbCall('/check',{clientIds:ids});
+   j.clients.forEach(c=>{MB.texts[c.id]=c.flags});
+   const on=ids.every(id=>{const f=MB.texts[id]||MB.texts[parseInt(id,10)];return f&&f.accountText&&f.scheduleText&&f.accountEmail&&f.scheduleEmail});
+   if(on){MB.waitUntil=0;MB.waitStopped=false;MB.done=null;mbReal();return}
+   mbSafeRender()}catch(e){}
+  mbWaitText()},5000)}
 async function mbConfirms(){if(MB.busy||!MB.done||!MB.done.people)return;MB.busy=true;render();
  try{const j=await mbCall('/confirms',{clientIds:MB.done.people.filter(p=>p.booked).map(p=>p.clientId),since:MB.done.since});MB.done.confirmations=j.clients}catch(e){MB.err=e.message}MB.busy=false;render()}
 function mbRealHtml(){if(!MB.res||!MB.res.real)return '';let h='';const nm=k=>{const p=mbPeople().find(x=>x.key===k);return p?esc([p.first,p.last].filter(Boolean).join(' ')):k};
  if(MB.prep)h+=MB.prep.people.map(p=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>${esc(p.name)}</b>${p.done.map(d=>`<div>${mbOk(true)} ${esc(d)}</div>`).join('')}${p.error?`<div>${mbOk(false)} ${esc(p.error)}</div>`:''}</div>`).join('');
  const d=MB.done;
- if(d&&d.notReady)h+=`<div class="group" style="border:2px solid var(--warn);border-radius:10px;padding:10px;margin-top:10px"><b>One step for you: tick Text</b><p class="note" style="margin:4px 0">Mindbody won't let us tick Text automatically. For each person: open the profile, tick <b>Text</b> for Account and Schedule (and Email if it's off), press Save. Then press Book now.</p>${d.notReady.map(p=>`<div>${mbOk(false)} <a href="${esc(p.profileUrl)}" target="_blank" rel="noopener">Open ${esc(p.name)}'s profile</a></div>`).join('')}<div style="margin-top:8px"><button class="copy" style="width:auto;margin:0" data-mb="real" ${MB.busy?'disabled':''}>${MB.busy?'Booking…':'Book now'}</button></div></div>`;
+ if(d&&d.notReady)h+=`<div class="group" style="border:2px solid var(--warn);border-radius:10px;padding:10px;margin-top:10px"><b>Tick Text first</b><p class="note" style="margin:4px 0">For each person: <b>Open the profile</b>, then click the <b>Tick Text</b> bookmark (green banner = done). Come back here: the booking carries on by itself as soon as Text is on.</p>${d.notReady.map(p=>{const f=MB.texts[p.clientId]||MB.texts[parseInt(p.clientId,10)];const on=f&&f.accountText&&f.scheduleText&&f.accountEmail&&f.scheduleEmail;return `<div>${mbOk(on?true:false)} <a href="${esc(p.profileUrl)}" target="_blank" rel="noopener">Open ${esc(p.name)}'s profile</a>${on?' Text on ✓':f&&!(f.accountEmail&&f.scheduleEmail)?' (Email is off too: tick it on the profile and Save)':''}</div>`}).join('')}<p class="note" style="margin:6px 0 0">${MB.waitStopped?'Stopped waiting after 10 minutes. Press Book now when Text is ticked.':'⏳ Waiting for Text… checking every 5 seconds.'}</p><div style="margin-top:8px"><button class="copy" style="width:auto;margin:0" data-mb="real" ${MB.busy?'disabled':''}>${MB.busy?'Booking…':'Book now'}</button></div></div>`;
  if(d&&d.booked){const c=k=>(d.confirmations||[]).find(x=>String(x.clientId)===String(k))||{};
   h+=`<div style="margin-top:10px">`+d.people.map(p=>{const cf=c(p.clientId),lg=(d.logs||[]).find(x=>x.key===p.key);return `<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>${esc(p.name)}</b><div>${mbOk(p.booked)} ${p.booked?'Booked into the class':'Not booked: '+esc(p.error||'')}</div>${lg?`<div>${mbOk(lg.ok)} Contact log ${lg.ok?'added'+(lg.note?': '+esc(lg.note):''):lg.note?esc(lg.note):'failed: '+esc(lg.error||'')}</div>`:''}${p.booked?`<div>${mbOk(cf.email||null)} Confirmation email ${cf.email?'sent':'not logged yet'}</div><div>${mbOk(cf.sms||null)} Confirmation SMS ${cf.sms?'sent':'not logged yet. If it\'s still missing after Check again, text them by hand.'}</div>`:''}</div>`}).join('')+`<div style="margin-top:8px"><button class="copy" style="width:auto;margin:0" data-mb="conf" ${MB.busy?'disabled':''}>${MB.busy?'Checking…':'Check confirmations again'}</button></div></div>`}
  return h}
@@ -752,7 +762,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.siGo){siGo();return}
  if(b.dataset.siSkip){SI.open=false;siRender();return}
  if(b.dataset.siSwitch){siOpen();return}
- if(b.dataset.mb){const a=b.dataset.mb;if(a==='open'){MB.open=true;MB.res=null;MB.err='';render()}else if(a==='close'){if(MB.prep&&!(MB.done&&MB.done.booked)&&!confirm('Close without finishing the booking?'))return;MB.open=false;MB.res=null;MB.prep=null;MB.done=null;render()}else if(a==='run'){mbRun();if(!MB.busy)render()}else if(a==='check')mbCheck();else if(a==='real')mbReal();else if(a==='conf')mbConfirms();return}
+ if(b.dataset.mb){const a=b.dataset.mb;if(a==='open'){MB.open=true;MB.res=null;MB.err='';render()}else if(a==='close'){if(MB.prep&&!(MB.done&&MB.done.booked)&&!confirm('Close without finishing the booking?'))return;MB.open=false;MB.res=null;MB.prep=null;MB.done=null;clearTimeout(mbWT);MB.waitUntil=0;MB.waitStopped=false;render()}else if(a==='run'){mbRun();if(!MB.busy)render()}else if(a==='check')mbCheck();else if(a==='real'){MB.waitUntil=0;MB.waitStopped=false;clearTimeout(mbWT);mbReal()}else if(a==='conf')mbConfirms();return}
  if(b.dataset.i){cur=+b.dataset.i;render();return}
  if(b.dataset.w){week=+b.dataset.w;render();return}
  if(b.dataset.addfr){D.friends.push({first:'',last:'',name:'',mobile:'',email:'',over18:''});render();const el=document.getElementById('fr-'+(D.friends.length-1)+'-name');if(el)el.focus();return}
