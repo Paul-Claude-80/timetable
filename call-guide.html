@@ -131,7 +131,7 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--accent);outline
       <label class="f staff" hidden>Team member
         <select id="f-staff" data-f="staff">
           <option value="">Choose your name</option>
-          <option>Cecilia</option><option>Lisa</option><option>Zoe</option><option>Paul</option><option>Amanda</option><option>Other</option>
+          <option>Cecilia</option><option>Lisa</option><option>Zoe</option><option>Paul</option><option>Amanda</option><option>Mary</option><option>Other</option>
         </select>
       </label>
       <a class="resched" href="https://booking-sheet.extrememma.workers.dev/call">Reschedule / cancel</a>
@@ -547,7 +547,7 @@ function bookLine(s,who){const a=arrival(s);return `${who?who+': ':''}${fmtDay(s
 const SES={get(){try{const x=JSON.parse(localStorage.getItem('cgSession')||'null');if(x&&x.token&&x.exp*1000>Date.now())return x}catch(_){}return null},
  set(x){try{localStorage.setItem('cgSession',JSON.stringify(x))}catch(_){}},clear(){try{localStorage.removeItem('cgSession')}catch(_){}}};
 const SI={name:'',err:'',busy:false,open:false};
-const SI_NAMES=['Cecilia','Lisa','Zoe','Paul','Amanda'];
+const SI_NAMES=['Cecilia','Lisa','Zoe','Paul','Amanda','Mary'];
 function siRender(){const el=document.getElementById('signin');if(!el)return;el.hidden=!SI.open;
  if(SI.open)el.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Sign in"><h2>Sign in for your shift</h2><p class="note" style="margin:0">Tap your name, then enter your 4-digit PIN. You stay signed in until midnight.</p>
  <div class="names">${SI_NAMES.map(n=>`<button type="button" data-si="${n}" class="${SI.name===n?'on':''}">${n==='Cecilia'?'Cecilia (CC)':n}</button>`).join('')}</div>
