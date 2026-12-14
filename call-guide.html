@@ -592,7 +592,9 @@ async function mbCall(path,body){const r=await fetch(MB_URL+path,{method:'POST',
 const mbSafeRender=()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&!(steps[cur]&&steps[cur].t==='Mindbody'))renderProfile();else render()};
 const mbSig=()=>JSON.stringify(mbPeople().map(p=>[p.first,p.last,p.mobile,p.email,p.referredBy,p.useClientId,p.classId]));
 // Background check: once name, mobile and class are in, check Mindbody quietly so the end of the call is instant.
-let mbT=null;function mbAuto(){clearTimeout(mbT);mbT=setTimeout(()=>{if(MB.busy||MB.prep||!SES.get()||mbBlockers().length||!D.first||!D.last||!D.mobile)return;if(mbSig()===MB.sig)return;mbRun(true)},2000)}
+// Details changed after the first Book for real (e.g. a mistyped mobile fixed): drop the old prepare/check so the next one starts fresh.
+function mbReset(){MB.res=null;MB.prep=null;MB.prepSig=null;MB.done=null;MB.sig=null;MB.texts={};clearTimeout(mbWT);MB.waitUntil=0;MB.waitStopped=false}
+let mbT=null;function mbAuto(){clearTimeout(mbT);mbT=setTimeout(()=>{if(MB.prep&&!MB.busy&&!(MB.done&&MB.done.booked)&&mbSig()!==MB.prepSig)mbReset();if(MB.busy||MB.prep||!SES.get()||mbBlockers().length||!D.first||!D.last||!D.mobile)return;if(mbSig()===MB.sig)return;mbRun(true)},2000)}
 async function mbRun(silent){if(MB.busy||mbBlockers().length)return;MB.busy=true;MB.err='';MB.sig=mbSig();silent?renderProfile():render();
  try{const ppl=mbPeople();MB.res=await mbCall('/plan',{classId:ppl[0].classId,classDate:ppl[0].classDate,people:ppl});MB.texts={}}
  catch(e){MB.err=e.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':e.message;}
@@ -600,8 +602,10 @@ async function mbRun(silent){if(MB.busy||mbBlockers().length)return;MB.busy=true
 async function mbCheck(){const ids=((MB.res&&MB.res.people)||[]).map(p=>p.chosen).filter(x=>x&&x!=='new');if(!ids.length||MB.busy)return;MB.busy=true;MB.err='';render();
  try{const j=await mbCall('/check',{clientIds:ids});j.clients.forEach(c=>{MB.texts[c.id]=c.flags})}catch(e){MB.err=e.message}MB.busy=false;render()}
 // REAL bookings: step 1 /prepare (profiles + $0 pass), step 2 /book (Text must read back ON first), then confirmations.
-async function mbReal(){if(MB.busy||!MB.res)return;MB.busy=true;MB.err='';render();
- try{const ppl=mbPeople();if(!MB.prep)MB.prep=await mbCall('/prepare',{classId:ppl[0].classId,classDate:ppl[0].classDate,people:ppl});
+async function mbReal(){if(MB.busy||!MB.res)return;
+ if(!(MB.done&&MB.done.booked)&&((MB.prep&&mbSig()!==MB.prepSig)||(!MB.prep&&mbSig()!==MB.sig))){mbReset();MB.open=true;await mbRun();MB.err=MB.err||'Details changed, so Mindbody was checked again. Look over the result, then press Book for real again.';render();return}
+ MB.busy=true;MB.err='';render();
+ try{const ppl=mbPeople();if(!MB.prep){MB.prepSig=mbSig();MB.prep=await mbCall('/prepare',{classId:ppl[0].classId,classDate:ppl[0].classDate,people:ppl})}
   const ready=MB.prep.people.filter(p=>p.clientId&&p.passId);if(!ready.length)throw new Error('Nothing could be prepared. See the ✗ items.');
   MB.done=await mbCall('/book',{people:ready,callerName:[D.first,D.last].filter(Boolean).join(' '),logText:mbLog()})}
  catch(e){MB.err=e.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':e.message}
