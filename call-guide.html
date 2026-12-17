@@ -580,7 +580,10 @@ async function siGo(){const pin=(document.getElementById('si-pin')||{}).value||'
 // Nothing is saved in Mindbody yet: the pass sale and booking are Mindbody test runs, new profiles are only described.
 const MB_URL='https://extrememma-phone-booking.extrememma.workers.dev';
 const MB_REFS=['Another Client','Facebook','Google Maps/ Reviews','Google Search','Instagram','Passed By','Word of Mouth'];
-const MB={open:false,busy:false,err:'',res:null,use:{},ref:{},texts:{}};
+const MB={open:false,busy:false,err:'',res:null,use:{},ref:{},texts:{},why:{},whyO:{}};
+// Extra comp class (Paul 17 Dec): free trial used up -> still book, as a $0 Comp'ed Class, with a reason.
+const MB_WHY=['Kid not ready / sat out','Too young last time','Wasn\'t the right time','Other'];
+const mbWhy=k=>MB.why[k]==='Other'?((MB.whyO[k]||'').trim()?'Other: '+MB.whyO[k].trim():''):(MB.why[k]||'');
 function mbRefFor(){const s=D.source;if(s.includes('Member referral'))return 'Another Client';if(s.includes('Walked past'))return 'Passed By';if(s.includes('Instagram / Facebook'))return 'Instagram';if(s.includes('Google')||s.includes('Website'))return 'Google Search';return 'Word of Mouth'}
 function mbKidName(k){const w=(k.name||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return ['',''];if(w.length===1)return [w[0],(D.last||'').trim()];return [w.slice(0,-1).join(' '),w[w.length-1]]}
 function mbKidSlot(k){if(KIDAGES.includes(k.age))return D.slot;if(k.age==='13+')return D.slot2||(!youngKids()?D.slot:null);return null}
@@ -591,7 +594,7 @@ function mbPeople(){const caller=[D.first,D.last].filter(Boolean).join(' ')||'th
    p.push({key:'k'+i,kid:true,u18:true,first,last,mobile:D.mobile,email:D.email,emailFromCaller:false,parent,referredBy:MB.ref['k'+i]||mbRefFor(),refNote:'Parent: '+caller+' (emergency contact)',...mbCls(mbKidSlot(k))})})}
  else p.push({key:'caller',first:D.first,last:D.last,mobile:D.mobile,email:D.email,emailFromCaller:false,u18:D.over18==='no',referredBy:MB.ref.caller||mbRefFor(),refNote:D.source.includes('Member referral')&&D.referrer?'Referred by '+D.referrer:'',...mbCls(D.slot)});
  D.friends.forEach((f,i)=>{if(!(f.name||f.mobile))return;const own=(f.email||'').trim();p.push({key:'f'+i,first:(f.first||'').trim(),last:(f.last||'').trim(),mobile:f.mobile,email:own||D.email,emailFromCaller:!own,referredBy:MB.ref['f'+i]||'Another Client',refNote:'Referred by '+caller+' (same group, counts as 1 intro)',u18:f.over18==='no',...mbCls(D.slot)})});
- return p.map(x=>({...x,useClientId:MB.use[x.key]||'',createAnyway:MB.use[x.key]==='new'}))}
+ return p.map(x=>({...x,useClientId:MB.use[x.key]||'',createAnyway:MB.use[x.key]==='new',compReason:mbWhy(x.key)}))}
 function mbLog(){const caller=[D.first,D.last].filter(Boolean).join(' ')||'the caller';
  return 'CONSULT NOTES (phone booking)\n'+profileRows().filter(r=>r[1]).map(r=>r[0]+': '+r[1]).join('\n')+(D.friends.some(f=>f.name)?`\n\nFriends' profiles get their own BOOKED IN log: "Enquired with ${caller}, see ${caller}'s log", follow-up on their class date.`:'')}
 function mbBlockers(){const b=[];const ppl=mbPeople();
@@ -603,7 +606,7 @@ function mbBlockers(){const b=[];const ppl=mbPeople();
 async function mbCall(path,body){const r=await fetch(MB_URL+path,{method:'POST',headers:{'Content-Type':'application/json','X-Staff-Token':(SES.get()||{}).token||''},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({error:'Unexpected reply ('+r.status+')'}));if(j.signin){SES.clear();siOpen('Your sign-in has ended. Please sign in again.')}if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}
 const mbSafeRender=()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&!(steps[cur]&&steps[cur].t==='Mindbody'))renderProfile();else render()};
-const mbSig=()=>JSON.stringify(mbPeople().map(p=>[p.first,p.last,p.mobile,p.email,p.referredBy,p.useClientId,p.classId]));
+const mbSig=()=>JSON.stringify(mbPeople().map(p=>[p.first,p.last,p.mobile,p.email,p.referredBy,p.useClientId,p.classId,p.compReason]));
 // Background check: once name, mobile and class are in, check Mindbody quietly so the end of the call is instant.
 // Details changed after the first Book for real (e.g. a mistyped mobile fixed): drop the old prepare/check so the next one starts fresh.
 function mbReset(){MB.res=null;MB.prep=null;MB.prepSig=null;MB.done=null;MB.sig=null;MB.texts={};clearTimeout(mbWT);MB.waitUntil=0;MB.waitStopped=false}
@@ -645,11 +648,13 @@ function mbRealHtml(){if(!MB.res||!MB.res.real)return '';let h='';const nm=k=>{c
 const mbOk=v=>v===true?'<b style="color:var(--ok)">✓</b>':v===false?'<b style="color:var(--accent)">✗</b>':'<b style="color:var(--warn)">•</b>';
 const mbProfile=id=>`https://clients.mindbodyonline.com/asp/adm/adm_clt_profile.asp?id=${encodeURIComponent(id)}&studioid=277652`;
 function mbResult(r,ask){const L=[];const ch=r.chosen&&r.chosen!=='new'?r.matches.find(m=>String(m.id)===String(r.chosen)):null;
- r.problems.forEach(x=>L.push(`${mbOk(false)} ${esc(x)}`));
+ r.problems.filter(x=>!(r.extraComp&&/^Free trial used/.test(x))).forEach(x=>L.push(`${mbOk(false)} ${esc(x)}`));
  L.push(`${mbOk(ch?true:!r.kid&&r.matches.length>1&&r.chosen!=='new'?false:null)} Profile: ${esc(r.action)}${r.auto?' <span class="note">'+esc(r.auto)+'</span>':''}`);
  if(r.matches.length&&(r.matches.length>1||r.chosen==='new'||!ch))L.push(`<div class="ticks" style="flex-direction:column;align-items:flex-start;margin:4px 0 4px 18px">${r.matches.map(m=>`<label><input type="radio" name="mbu-${r.key}" data-mbuse="${esc(r.key)}" data-v="${esc(m.id)}" ${String(r.chosen)===String(m.id)?'checked':''}>${r.kid&&!m.on.includes('name')?'Rename to '+esc(r.name)+': ':'Use '}${esc(m.name)} (${esc(m.id)}, mobile ${esc(m.mobile||'none')}, ${m.active?esc(m.status||'active'):'inactive'}, same ${esc(m.on.join(' + '))})</label>`).join('')}<label><input type="radio" name="mbu-${r.key}" data-mbuse="${esc(r.key)}" data-v="new" ${r.chosen==='new'?'checked':''}>Different person, create anyway</label></div>`);
  if(ch){const f=MB.texts[ch.id]||ch.flags;
-  L.push(r.pass?`${mbOk(true)} Free Trial pass already on the profile`:`${mbOk(r.tests.pass?r.tests.pass.ok:null)} Free Trial (1st Class) pass, $0 comp: ${r.tests.pass?(r.tests.pass.ok?'test sale passed':esc(r.tests.pass.error||'failed')):'not checked'}`);
+  if(r.extraComp){const w=MB.why[r.key]||'';L.push(`<div style="border:2px solid var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 8px"><b style="color:var(--warn)">●</b> <b>${esc(r.extraComp.label)}</b>. Free trial is used up, so this books a $0 Comp'ed Class instead.${r.extraComp.ok?'':' <b style="color:var(--accent)">Test sale failed: '+esc(r.tests.pass&&r.tests.pass.error||'')+'</b>'}<br><label style="display:inline-block;margin-top:4px"><b>Why another free class?</b> (needed) <select data-mbwhy="${esc(r.key)}"><option value="">Pick one</option>${MB_WHY.map(x=>`<option ${x===w?'selected':''}>${esc(x)}</option>`).join('')}</select></label>${w==='Other'?` <input data-mbwhyo="${esc(r.key)}" placeholder="Type the reason" value="${esc(MB.whyO[r.key]||'')}" style="min-width:200px">`:''}${r.compReason?'':' <span style="color:var(--accent)">Pick a reason to book.</span>'}<br><span class="note">The contact log will say: EXTRA COMP CLASS #${esc(r.extraComp.n)} given (trials used ${esc(r.extraComp.dates)}). Reason: …</span></div>`)}
+  else if(r.secondTrial)L.push(`${mbOk(r.tests.pass?r.tests.pass.ok:null)} 1st free trial already used: Free Trial (2nd Class) pass, $0 comp: test sale passed`);
+  else L.push(r.pass?`${mbOk(true)} Free Trial pass already on the profile`:`${mbOk(r.tests.pass?r.tests.pass.ok:null)} Free Trial (1st Class) pass, $0 comp: ${r.tests.pass?(r.tests.pass.ok?'test sale passed':esc(r.tests.pass.error||'failed')):'not checked'}`);
   if(r.wouldUpdate)L.push(`${mbOk(null)} Profile would be renamed to ${esc(r.name)}, with ${esc(r.wouldUpdate.EmergencyContactInfoName||'the parent')} as emergency contact`);
   L.push(`${mbOk(r.tests.booking?r.tests.booking.ok:null)} Booking into ${r.class?esc(r.class.name):'the class'}: ${r.tests.booking?(r.tests.booking.ok===true?'test booking passed':r.tests.booking.ok===false?esc(r.tests.booking.error||'failed'):esc(r.tests.booking.note||'')):'not checked'}`);
   const tx=f.accountText&&f.scheduleText,em=f.accountEmail&&f.scheduleEmail;
@@ -668,7 +673,7 @@ function mbPanel(){const live=MB.res&&MB.res.real;const head=`<span>Book into Mi
  const ask=[];const res=MB.res?MB.res.people.map(r=>mbResult(r,ask)).join(''):'';
  return `<div class="group" style="border:2px solid var(--accent);border-radius:10px;padding:12px">${head}
  <p style="margin:6px 0"><b>${D.slot2?'Classes':'Class'}:</b> ${[D.slot,D.slot2].filter(Boolean).map(x=>`${esc(x.lab)}, ${fmtDay(x.dt)} at ${fmtT(x.dt)} (arrive ${fmtT(arrival(x))})${x.live&&x.live.id?` · Mindbody class ${x.live.id}`:''}`).join('<br>')||'none picked'}</p>${kid()&&D.kids.some(k=>k.age==='Under 3')?'<p class="note">Under 3s aren\'t booked. Set the call-back note instead.</p>':''}
- <p style="margin:6px 0"><b>Pass:</b> Free Trial (1st Class), $0 comp, for anyone who doesn't already have one</p>
+ <p style="margin:6px 0"><b>Pass:</b> Free Trial (1st Class), $0 comp, for anyone who doesn't already have one. Free trial used up? It books a $0 Comp'ed Class instead (pick why).</p>
  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left"><th>Who</th><th>Mobile</th><th>Email</th><th>Referred by</th></tr></thead><tbody>${rows}</tbody></table></div>
  <details style="margin-top:8px"><summary>Contact log note</summary><pre style="white-space:pre-wrap;font:12px/1.4 var(--body);background:var(--field);padding:8px;border-radius:6px">${esc(mbLog())}</pre></details>
  
@@ -768,6 +773,8 @@ document.addEventListener('input',e=>{if(e.target.dataset.ff!==undefined){const 
  document.querySelectorAll('.nm').forEach(el=>{if(!el.dataset.live)el.textContent=D.first||'[name]'});
  const lm=document.querySelector('[data-live="mobile"]');if(lm)lm.textContent=D.mobile||'04__ ___ ___';renderProfile()});
 document.addEventListener('change',e=>{if(e.target.dataset.mbuse!==undefined){MB.use[e.target.dataset.mbuse]=e.target.dataset.v;mbRun();return}
+ if(e.target.dataset.mbwhy!==undefined){MB.why[e.target.dataset.mbwhy]=e.target.value;if(e.target.value==='Other'&&!(MB.whyO[e.target.dataset.mbwhy]||'').trim()){render();return}mbRun();return}
+ if(e.target.dataset.mbwhyo!==undefined){MB.whyO[e.target.dataset.mbwhyo]=e.target.value;mbRun();return}
  if(e.target.dataset.mbref!==undefined){MB.ref[e.target.dataset.mbref]=e.target.value;MB.res=null;render();return}
  if(e.target.dataset.fr18!==undefined){D.friends[+e.target.dataset.fr18].over18=e.target.dataset.v;render();return}
  if(e.target.dataset.ka!==undefined){D.kids[+e.target.dataset.ka].age=e.target.dataset.v;D.slot=null;D.slot2=null;render();return}
