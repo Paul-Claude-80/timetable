@@ -510,6 +510,8 @@ let EXTRA=[],EXTRA_SRC=null;
 function extraRows(){if(EXTRA_SRC===LIVE)return EXTRA;EXTRA_SRC=LIVE;const used=new Set();
  [...new Set(LIVE.map(l=>l.date))].forEach(d=>{const dt=new Date(d+'T12:00:00');MASTER.filter(c=>c.dow===dt.getDay()).forEach(c=>{const [h,m]=c.start.split(':').map(Number);const x=new Date(dt);x.setHours(h,m,0,0);const lv=liveMatch(x,c);if(lv)used.add(lv)})});
  EXTRA=LIVE.filter(l=>!used.has(l)).map(liveRow).filter(Boolean);return EXTRA}
+// Christmas holidays (Paul 17 Dec): the 6pm Muay Thai and 6pm BJJ All Levels classes take adult introduction lessons.
+const HOLI_FROM='2026-12-21',HOLI_TO='2026-12-31',HOLI_FAMS=['MT','BJJ'];
 function pickClasses(mode,who){const ALL=MASTER.concat(extraRows());
  const st=D.styles,adv=D.trained==='yes'&&(D.expLong==='Has a belt');
  const want=new Set();st.forEach(s=>{if(/Muay|Not sure|Other/.test(s))want.add('MT');if(/BJJ/.test(s))want.add('BJJ');if(/Wrestling/.test(s))want.add('WR');if(/Strength/.test(s))want.add('SF')});
@@ -530,6 +532,7 @@ function pickClasses(mode,who){const ALL=MASTER.concat(extraRows());
    else if(c.level==='Intro')add(c,'Introduction lesson');
    else if((c.level==='Beginner'||c.level==='All Levels')&&c.start==='19:00'&&c.dow>=1&&c.dow<=4)add(c,'Introduction lesson');
    }
+  if(c.start==='18:00'&&HOLI_FAMS.includes(f))add(c,'HOLI');
   if(f==='WR'&&c.level==='All Levels')add(c,'All levels');
   if(f==='SF')add(c,'Strength and Fitness')});
  return out}
@@ -537,10 +540,12 @@ function pickClasses(mode,who){const ALL=MASTER.concat(extraRows());
 function slots(mode){mode=mode||(kid()&&!teenKids()||youngKids()?'kids':'adult');const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()+week*7);
  const who=mode==='kids'?D.kids.filter(k=>KIDAGES.includes(k.age)):null;const list=pickClasses(mode,who);const out=[];
  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const w=d.getDay();
-  list.filter(x=>x.c.dow===w&&(!x.c.date||x.c.date===ymd(d))).forEach(({c,tag})=>{const [h,m]=c.start.split(':').map(Number);const dt=new Date(d);dt.setHours(h,m,0,0);if(dt<now)return;
+  list.filter(x=>x.c.dow===w&&(!x.c.date||x.c.date===ymd(d))).forEach(({c,tag})=>{if(tag==='HOLI'&&(ymd(d)<HOLI_FROM||ymd(d)>HOLI_TO))return;const [h,m]=c.start.split(':').map(Number);const dt=new Date(d);dt.setHours(h,m,0,0);if(dt<now)return;
    const cls=c.start==='06:45'?'AM':mode==='kids'?'Kids':fam(c.prog);const id=dt.toISOString()+c.prog+c.level;
    if(out.some(o=>o.id===id))return;
    const lv=liveMatch(dt,c);if(lv===null)return;
+   if(tag==='HOLI'){if(!lv||!/All Levels/i.test(lv.name))return;tag='Introduction lesson'}
+   if(lv&&lv.id&&out.some(o=>o.live&&o.live.id===lv.id))return;
    const base=c.prog.replace(/^Kids /,'Kids ');let lab;
    if(tag==='Introduction lesson')lab=`${fam(c.prog)==='BJJ'?'BJJ':c.prog} introduction lesson`;
    else if(tag==='Both kids, same time')lab=`${c.prog}: 3 to 6 and 7 to 12, same time`;
