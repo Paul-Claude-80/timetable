@@ -107,6 +107,29 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--accent);outline
 .never{color:var(--accent);font-weight:600}
 .incoming{margin:0;background:var(--okbg);color:var(--ink);border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;font-size:1.05rem}
 .incoming b{font-variant-numeric:tabular-nums}
+.who{display:grid;gap:10px}
+.who .wc{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:10px;padding:12px 14px}
+.who .wc.member{border-left-color:var(--ok)}.who .wc.prospect{border-left-color:var(--warn)}.who .wc.ex{border-left-color:var(--muted)}
+.who .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.who .nm2{font-family:var(--display);font-size:1.25rem}
+.pill{font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.pill.member{background:var(--okbg);color:var(--ok)}.pill.prospect{background:var(--warnbg);color:var(--warn)}.pill.ex{background:var(--field);color:var(--muted);border:1px solid var(--line)}
+.who .meta{font-size:.92rem;color:var(--muted);margin:4px 0 0}
+.who .tip{margin:8px 0 0;font-weight:600}
+.who .left{margin-top:8px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.92rem}
+.who .left h4{margin:0 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.who .left .c{border-top:1px dashed var(--line);padding-top:4px;margin-top:4px;white-space:pre-wrap}
+.who .due{color:var(--accent);font-weight:700}
+.modebar{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.modebar button{border:0;background:var(--panel);color:var(--ink);font:700 1rem var(--display);padding:8px 18px;cursor:pointer;letter-spacing:.04em}
+.modebar button.on{background:var(--ink);color:var(--panel)}
+.mode-out .inb{display:none!important}
+#outbound{display:none}.mode-out #outbound{display:block;max-width:980px}
+.obh{font-family:var(--display);font-size:1.05rem;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.obbtns{display:flex;flex-wrap:wrap;gap:8px}
+.obo{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;text-decoration:none;font-size:.95rem}
+.obo.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.clrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}.clrow .clmain{flex:1;min-width:0}.clrow a{color:var(--ink);font-weight:700}
 .signin{position:fixed;inset:0;z-index:50;background:rgba(10,12,14,.72);display:grid;place-items:center;padding:16px}
 .signin .box{background:var(--panel);color:var(--ink);border-radius:14px;padding:24px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:6px solid var(--accent)}
 .signin h2{font-family:var(--display);font-size:1.8rem;margin:0 0 4px}
@@ -139,10 +162,13 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--accent);outline
       <span class="draft">Test: real class times, Mindbody spots not live yet</span>
     </div>
   </header>
-  <p class="incoming" id="incoming" hidden></p>
-  <p class="times">Intro lessons (may change): <b>Muay Thai</b> Mon, Wed, Fri 6pm · Tue, Thu 7:30pm &nbsp;·&nbsp; <b>BJJ</b> Mon to Thu 7pm, Fri 6pm, Sat 11am (all 1 hour) &nbsp;·&nbsp; <b>Saturday</b> adult Muay Thai intros (confirm time) &nbsp;·&nbsp; <b>Mornings</b> Wed, Fri 6:45am &nbsp;·&nbsp; <b>Kids</b> Tue, Thu 4:30pm</p>
+  <div id="modebar-wrap" style="margin:0 0 2px"><span class="modebar" role="tablist"><button type="button" data-mode="in" class="on">Inbound</button><button type="button" data-mode="out">Outbound</button></span> <span class="draft" style="margin-left:6px">Outbound: TEST version</span></div>
+  <p class="incoming inb" id="incoming" hidden></p>
+  <section class="who inb" id="whocall" aria-live="polite" hidden></section>
+  <p class="times inb">Intro lessons (may change): <b>Muay Thai</b> Mon, Wed, Fri 6pm · Tue, Thu 7:30pm &nbsp;·&nbsp; <b>BJJ</b> Mon to Thu 7pm, Fri 6pm, Sat 11am (all 1 hour) &nbsp;·&nbsp; <b>Saturday</b> adult Muay Thai intros (confirm time) &nbsp;·&nbsp; <b>Mornings</b> Wed, Fri 6:45am &nbsp;·&nbsp; <b>Kids</b> Tue, Thu 4:30pm</p>
 
-  <div class="grid">
+  <section id="outbound" aria-live="polite"></section>
+  <div class="grid inb">
     <nav class="rail" id="rail" aria-label="Call steps"></nav>
     <div class="main">
       <section class="card" id="card" aria-live="polite"></section>
@@ -573,7 +599,7 @@ function siOpen(msg){SI.open=true;SI.err=msg||'';SI.name='';siRender()}
 async function siGo(){const pin=(document.getElementById('si-pin')||{}).value||'';if(!SI.name){SI.err='Tap your name first.';siRender();return}if(!/^\d{4}$/.test(pin)){SI.err='Enter your 4-digit PIN.';siRender();return}
  SI.busy=true;SI.err='';siRender();
  try{const r=await fetch(MB_URL+'/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:SI.name,pin})});const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.token){SI.err=j.error||'Sign-in failed. Try again.'}else{SES.set({token:j.token,name:j.name,exp:j.expires});D.staff=j.name;const sel=document.getElementById('f-staff');if(sel)sel.value=j.name;SI.open=false;MB.sig='';render()}}
+  if(!r.ok||!j.token){SI.err=j.error||'Sign-in failed. Try again.'}else{SES.set({token:j.token,name:j.name,exp:j.expires});D.staff=j.name;const sel=document.getElementById('f-staff');if(sel)sel.value=j.name;SI.open=false;MB.sig='';render();if(typeof CALLER!=='undefined'&&CALLER&&!WHO.res)whoLookup(CALLER)}}
  catch(_){SI.err='Couldn\'t reach the sign-in. Check the internet and try again.'}
  SI.busy=false;siRender()}
 // Book into Mindbody: TEST MODE. Calls the Phone Booking Worker, which signs in with the "Phone Booking" staff login.
@@ -810,6 +836,113 @@ document.addEventListener('keydown',e=>{if(e.target.id==='si-pin'){if(e.key==='E
 try{const st=sessionStorage.getItem('staff');if(st){D.staff=st;Object.assign(D,{first:'',source:[],who:'',over18:''})}}catch(_){}
 // Staff name comes from the PIN sign-in.
 {const x=SES.get();if(x)D.staff=x.name;else D.staff=''}
+// Who's calling (Paul 22 Dec): look the caller's number up in Mindbody (staff must be signed in).
+// whoLookup(phone[, el]) + whoCards() are kept separate so the Outbound call tab can reuse them.
+const WHO={phone:'',busy:false,err:'',res:null,applied:false};
+const whoDate=x=>{if(!x)return '';const d=x.slice(0,10);return `${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(2,4)}`};
+const whoWhen=x=>{if(!x)return '';const t=new Date(x.slice(0,16)+'Z');const day=t.toLocaleDateString('en-AU',{weekday:'short',timeZone:'UTC'});let h=t.getUTCHours(),m=t.getUTCMinutes();const ap=h>=12?'pm':'am';h=h%12||12;return `${day} ${whoDate(x)} ${h}${m?':'+String(m).padStart(2,'0'):''}${ap}`};
+const whoToday=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`};
+// Pilot gate: only these sign-ins see the card ([] = everyone). Paul tests first from his mobile.
+const CALLERPOP_STAFF=['Paul'];
+const whoOn=()=>{if(!CALLERPOP_STAFF.length)return true;const s=SES.get();return !!s&&CALLERPOP_STAFF.includes(s.name)};
+async function whoLookup(phone,fresh){if(!phone||!SES.get()||WHO.busy||!whoOn())return;WHO.phone=phone;WHO.busy=true;WHO.err='';whoRender();
+ try{WHO.res=await mbCall('/caller',{phone,fresh:!!fresh});whoApply()}catch(e){WHO.err=e.message==='Failed to fetch'?'Couldn\'t reach Mindbody. Carry on with the script.':e.message}
+ WHO.busy=false;whoRender()}
+// Existing adult prospect: fill in their details and point the booking at their profile (staff still check them).
+function whoApply(){if(WHO.applied||!WHO.res)return;WHO.applied=true;const ps=WHO.res.people||[];const ad=ps.filter(p=>!p.kid&&p.kind==='prospect');
+ if(ps.length&&ad.length===1&&ps.every(p=>p.kind==='prospect'||p.kid)){const p=ad[0];if(!D.first){D.first=p.first;D.last=p.last}if(!D.email&&p.email)D.email=p.email;MB.use.caller=p.id;render()}}
+function whoCard(p){const t=whoToday(),L=p.log;
+ const pill={member:'Member',prospect:'Prospect',ex:'Ex-member'}[p.kind];
+ const tip=p.kind==='member'?'Member: this is member care, not the booking script. Help them, or take a message for Paul or Amanda.':p.kind==='ex'?'Ex-member: welcome them back. Ask what they\'re after before booking.':p.next?`Already booked in: ${whoWhen(p.next.at)} ${p.next.name}. Calling to change it? Use Reschedule / cancel at the top.`:L?'Already enquired: the booking comment goes on their existing log.':'On file, no notes yet. Book as normal.';
+ const left=L?`<div class="left"><h4>Where we left off</h4><div><b>${esc(whoWhen(L.at))}</b>${L.by?' · '+esc(L.by):''}${L.types.length?' · '+esc(L.types.join(', ')):''}${L.followup?` · Follow up <span class="${L.followup<t?'due':''}">${esc(whoDate(L.followup))}${L.followup<t?' (overdue)':''}</span>`:''}</div><div class="c">${esc(L.text.length>280?L.text.slice(0,280)+'…':L.text)}</div>${L.comments.map(c=>`<div class="c"><b>${esc(whoDate(c.at))}${c.by?' '+esc(c.by):''}:</b> ${esc(c.text.length>220?c.text.slice(0,220)+'…':c.text)}</div>`).join('')}${L.commentCount>3?`<div class="meta">${L.commentCount-3} earlier comment${L.commentCount-3>1?'s':''} in Mindbody</div>`:''}${p.olderLogs?`<div class="meta">${p.olderLogs} older log${p.olderLogs>1?'s':''} in Mindbody</div>`:''}</div>`:'';
+ return `<div class="wc ${p.kind}"><div class="top"><span class="nm2">${esc(p.name)}</span><span class="pill ${p.kind}">${pill}</span>${p.kid?`<span class="meta">Child${p.age!==null?', '+p.age:''}${p.parent?' · '+esc(p.parent.rel)+': '+esc(p.parent.name):''}</span>`:p.age!==null?`<span class="meta">${p.age}</span>`:''}<a class="meta" href="${esc(p.profileUrl)}" target="_blank" rel="noopener">Open in Mindbody</a></div>
+ ${p.noFit?`<p class="tip" style="background:#fde2e2;color:#a00;font-weight:700">Not a good fit: check with Paul before booking${p.dutyOfCare?' (duty of care)':''}</p>`:''}${p.dupOf&&p.dupOf.length?'<p class="tip" style="background:#fff3cd">Looks like a duplicate profile of someone else on this number. Use the one with the history, and tell Paul so he can merge them.</p>':''}<p class="meta">${p.active===false?'<b>Inactive profile</b> · ':''}${esc(p.status)} · Last visit: ${p.lastVisit?esc(whoWhen(p.lastVisit.at)+' '+p.lastVisit.name):'none'}${p.lastMissed?' · <b>Missed</b> '+esc(whoWhen(p.lastMissed.at)+' '+p.lastMissed.name):''} · Next booked: ${p.next?'<b>'+esc(whoWhen(p.next.at)+' '+p.next.name)+'</b>':'nothing'}</p>
+ <p class="tip">${esc(tip)}</p>${left}</div>`}
+function whoCards(res){const ps=res.people||[];if(res.placeholder)return `<div class="wc"><div class="top"><span class="nm2">Placeholder number</span></div><p class="meta">This number (ending ${esc(res.phone||'')}) is a placeholder on lots of profiles, so it can't tell us who's calling. Ask their name and go through the script.</p></div>`;if(!ps.length)return `<div class="wc"><div class="top"><span class="nm2">New caller</span><span class="pill prospect">Not in Mindbody</span></div><p class="meta">No profile has this number. Go through the script as normal.</p></div>`;
+ return ps.map(whoCard).join('')+(res.more?`<p class="meta">${res.more} more profile${res.more>1?'s':''} share this number. Search it in Mindbody.</p>`:'')}
+function whoRender(){const el=document.getElementById('whocall');if(!el)return;if(!WHO.phone||!whoOn()){el.hidden=true;return}el.hidden=false;
+ const head=`<div class="top" style="justify-content:space-between"><b>Who's calling</b>${WHO.res&&!WHO.busy?`<button type="button" class="skip" data-who-refresh="1" style="font-size:.8rem">Check again</button>`:''}</div>`;
+ el.innerHTML=head+(WHO.busy?'<p class="meta">Looking them up in Mindbody…</p>':WHO.err?`<p class="meta">${esc(WHO.err)}</p>`:WHO.res?whoCards(WHO.res):!SES.get()?'<p class="meta">Sign in with your PIN to see who\'s calling.</p>':'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-who-refresh]');if(b){WHO.applied=true;whoLookup(WHO.phone,true)}});
+// ---- Outbound calls (Paul 30 Dec, TEST version): Mary calls people back. Reuses /caller + the Who's calling card. ----
+const OUT={q:'',busy:false,err:'',res:null,pick:null,n:null,group:'',sub:'',outcome:'',date:'',reason:'',note:'',prev:null,saved:null,saving:false};
+const OB_GRP=[['prospect','1 New lead'],['noshow','2 No-show'],['cancelled','3 Cancelled booking'],['callback','4 Call-back'],['trial','5 Trial member']];
+const OB_SUB=['2nd class','7-day','30-day','Thinking'];
+const OB_WHY={notinterested:['Price','Timing','Found another gym','Too far','Not for them','Other'],nofit:['Leaving / moving','Age','Injury','Schedule','Other']};
+// Pilot gate for the Outbound tab: only these sign-ins see the switch ([] = everyone).
+const OUTBOUND_STAFF=['Paul'];
+const outOn=()=>{if(!OUTBOUND_STAFF.length)return true;const s=SES.get();return !!s&&OUTBOUND_STAFF.includes(s.name)};
+function outGate(){const b=document.getElementById('modebar-wrap');if(b)b.hidden=!outOn();if(!outOn()&&document.body.classList.contains('mode-out'))setMode('in')}
+function setMode(m){if(m==='out'&&!outOn())m='in';document.body.classList.toggle('mode-out',m==='out');try{sessionStorage.setItem('cgMode',m)}catch(_){}document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));if(m==='out')outRender();else render()}
+const obMelbHM=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return +p.hour*60+ +p.minute};
+async function obFind(){const q=(document.getElementById('ob-q')||{}).value||OUT.q;OUT.q=q.trim();if(!OUT.q)return;if(!SES.get()){OUT.err='Sign in with your PIN first (top of the page).';outRender();return}
+ Object.assign(OUT,{busy:true,err:'',res:null,pick:null,n:null,outcome:'',prev:null,saved:null});outRender();
+ const d=OUT.q.replace(/\D/g,'');try{OUT.res=await mbCall('/caller',d.length>=8?{phone:d,fresh:true}:{name:OUT.q});if(OUT.res.people&&OUT.res.people.length===1)await obPick(OUT.res.people[0].id,true)}
+ catch(e){OUT.err=e.message==='Failed to fetch'?'Couldn\'t reach Mindbody. Try again.':e.message}OUT.busy=false;outRender()}
+async function obPick(id,quiet){const p=(OUT.res.people||[]).find(x=>String(x.id)===String(id));if(!p)return;Object.assign(OUT,{pick:p,group:p.guess||'',sub:'',outcome:'',prev:null,saved:null,n:null});if(!quiet)outRender();
+ try{const j=await mbCall('/outbound-log',{clientId:p.id,outcome:'noanswer',group:OUT.group||'prospect',dry:true});OUT.n=j.n;OUT.mode=j.mode}catch(_){}if(!quiet)outRender()}
+function obFill(t){const p=OUT.pick||{};const lv=p.lastVisit;return t.replace(/\[first name\]|\[name\]/g,p.first||'[name]').replace(/\[me\]/g,D.staff||'Mary').replace(/\[class\]/g,lv?lv.name:'[class]').replace(/\[day\]/g,lv?whoWhen(lv.at).split(' ').slice(0,2).join(' '):'[day]')}
+function obScript(){const g=OUT.group,say=t=>`<p class="say">"${esc(obFill(t))}"</p>`;let h=`<h3 class="obh">Opening</h3>`+say("Hi, is that [first name]? It's [me] from Extreme Mixed Martial Arts. Have you got a quick minute?");
+ if(g==='prospect')h+=`<h3 class="obh">New lead</h3>`+say("You [called us / sent us a message] about [style], so I'm just calling you back.")+`<p class="note">Then carry on with the phone script from step 7 (Style) to the booking: tap <b>Booked</b> below to jump there with their details filled in.</p>`;
+ if(g==='cancelled')h+=`<h3 class="obh">Cancelled booking</h3>`+say("Thanks for letting us know you can't make it. Do you want to rebook? I've got ___ or ___. Which one is better?")+`<p class="note">Too busy?</p>`+say("No worries. Would you like us to call you back in two weeks, or in the new year once things have settled down?")+`<p class="note"><b>Never end without a rebooking or a call-back date.</b></p>`;
+ if(g==='noshow')h+=`<h3 class="obh">No-show</h3><p class="note">Check the roll first: make sure they really didn't come.</p>`+say("Hey [name], we missed you at [class] yesterday. No stress, life happens! We'd love to get you back in. I've got some times tomorrow: ___ or ___. Does one of those suit you?");
+ if(g==='trial'&&!OUT.sub){h+=`<h3 class="obh">Trial member (about a month on)</h3>`+say("Hi [first name], it's [me] from Extreme Mixed Martial Arts. You came in for a class about a month ago, and I just wanted to see how you found it.")+say("What was the main thing that held you back? Was it the time, the cost, or just not the right fit?")+`<p class="note"><b>Not for them:</b> thank them, pick the reason under Not interested. <b>Time:</b> find a class that suits and book them back in. <b>The 12-month term or money:</b></p>`+say("Thanks for being honest. We may have some other options. Let's get you back in for a class and we can go through them with you.")+`<p class="note">No prices or deals over the phone. Or pick: <span class="ticks" style="display:inline-flex">${OB_SUB.map(s=>`<label><input type="radio" name="obsub" data-obsub="${esc(s)}">${esc(s)}</label>`).join('')}</span></p>`}
+ if(g==='trial'&&OUT.sub){h+=`<h3 class="obh">Trial member</h3><div class="ticks">${OB_SUB.map(s=>`<label><input type="radio" name="obsub" data-obsub="${esc(s)}" ${OUT.sub===s?'checked':''}>${esc(s)}</label>`).join('')}</div>`;
+  h+=OUT.sub==='7-day'?say("How's the week been? I'm still holding that rate for you. Shall we get you started?")+`<p class="note">7-day trial: call on day 6.</p>`:say("You came in for [class] on [day]. How did you find it?")+`<p class="note">Praise what they did well, then:</p>`+say("The best way to get the most out of your trial is to train two or three times a week. Let's lock in your next one. I've got ___ or ___.")}
+ if(g==='callback')h+=`<h3 class="obh">Call-back</h3><p class="note">They asked us to call back. Check "Where we left off" above for what they said, then pick up from there.</p>`;
+ h+=`<details class="help" style="margin-top:10px"><summary>Not ready, not interested, prices, voicemail, text</summary><div class="tw"><table>
+ <tr><td>Not ready</td><td>${esc(obFill('"No worries. Would it be okay if I gave you a call in a couple of weeks?"'))}</td></tr>
+ <tr><td>Not interested</td><td>"No worries, thanks for letting me know. Can I ask what made you decide?"</td></tr>
+ <tr><td>Prices</td><td>"The team will go through all the options with you at reception after your next class." The only price you can give: private lessons from $99 an hour.</td></tr>
+ <tr><td>Voicemail</td><td>${esc(obFill('"Hi [name], it\'s [me] from Extreme Mixed Martial Arts. Just calling to get you booked in for your class. Give us a call back on 9568 4999. Thanks!"'))}</td></tr>
+ <tr><td>Text</td><td>${obTextHtml()}</td></tr></table></div></details>`;return h}
+function obTextHtml(){const p=OUT.pick||{},m=obMelbHM(),ok=m>=540&&m<=1230;const t=obFill("Hi [name], it's [me] from Extreme Mixed Martial Arts. Tried to call to get you booked in. Reply with a day that suits, or call us on 9568 4999. Reply STOP to opt out.");
+ if(p.textOk===false)return '<b>Don\'t text:</b> they\'re not opted in to texts in Mindbody.';return `${ok?'':'<b style="color:var(--accent)">Not now: texts only 9am to 8:30pm.</b><br>'}<span id="obtxt">${esc(t)}</span> <button type="button" class="skip" data-obcopy="1">Copy</button>`}
+function obOutcomeHtml(){const o=OUT.outcome,btn=(k,l)=>`<button type="button" class="obo ${o===k?'on':''}" data-obo="${k}">${l}</button>`;
+ let h=`<h3 class="obh">How did it go?</h3><div class="obbtns">${btn('booked','Booked')}${btn('noanswer','No answer')}${btn('callback','Call back later')}${btn('notinterested','Not interested')}${btn('nofit','Not a good fit')}${btn('optout','Opted out (STOP)')}<a class="obo" href="https://booking-sheet.extrememma.workers.dev/call" target="_blank" rel="noopener">Reschedule</a></div>`;
+ if(o==='callback')h+=`<div class="fields"><label class="f">Call back on<input type="date" data-obf="date" value="${esc(OUT.date)}" min="${whoToday()}"></label><label class="f">What they said<input data-obf="note" value="${esc(OUT.note)}" placeholder="e.g. back from holidays on the 12th"></label></div>`;
+ if(o==='notinterested'||o==='nofit')h+=`<div class="ticks">${(OUT.group==='trial'&&o==='notinterested'?['Price / money','Term length','Time / schedule','Not for them','Other']:OB_WHY[o]).map(r=>`<label><input type="radio" name="obwhy" data-obwhy2="${esc(r)}" ${OUT.reason===r?'checked':''}>${esc(r)}</label>`).join('')}</div><div class="fields"><label class="f">Note<input data-obf="note" value="${esc(OUT.note)}"></label></div>`;
+ if(o==='optout')h+=`<div class="fields"><label class="f">Note (optional)<input data-obf="note" value="${esc(OUT.note)}"></label></div>`;
+ if(o&&o!=='booked'){const P=OUT.prev;h+=`<div class="left" style="margin-top:10px">${OUT.busy?'Working it out…':P&&P.error?esc(P.error):P?`<h4>This goes on Mindbody</h4><div><b>${P.newLog?'New log (Prospect - New)':'Comment on the open log from '+esc(whoDate(P.onLog.created))}</b></div><div class="c">${esc(P.comment)}</div><div>${P.followup?'Follow up: <b>'+esc(whoWhen(P.followup+'T00:00').split(' ').slice(0,2).join(' '))+'</b> (assigned to Phone Booking)':'No follow-up.'}</div>${P.close?`<div>Then <a href="${esc(P.profileUrl)}" target="_blank" rel="noopener">open the profile</a> and tick <b>Followup Complete</b> on the log${o==='optout'?', and untick Text and Email (Mindbody\'s API can\'t)':''}.</div>`:''}`:''}</div>`;
+  if(P&&!P.error)h+=OUT.saved?`<p class="chk ${OUT.saved.ok?'good':'bad'}">${OUT.saved.ok?(OUT.saved.checked?'✓ Saved in Mindbody and checked: comment there, follow-up '+esc(OUT.saved.saved&&OUT.saved.saved.followup?whoDate(OUT.saved.saved.followup):'none')+'.':'Saved, but the read-back didn\'t match. Check the log in Mindbody.'):esc(OUT.saved.error||'Not saved.')}</p>`:`<div style="margin-top:8px"><button type="button" class="copy" style="width:auto;margin:0" data-obsave="1" ${OUT.saving?'disabled':''}>${OUT.saving?'Saving…':'Save to Mindbody'}</button>${OUT.mode==='live'?'':` <span class="note">${OUT.mode==='test'?'TEST: only the test profiles save for now.':'Test version: saving is switched off, this is a preview.'}</span>`}</div>`}
+ return h}
+let obPT=null;function obPreview(){clearTimeout(obPT);const o=OUT.outcome;if(!o||o==='booked'||!OUT.pick)return;if(o==='callback'&&!OUT.date){OUT.prev={error:'Pick the call-back date.'};outRender();return}
+ obPT=setTimeout(async()=>{OUT.busy=true;outRender();try{OUT.prev=await mbCall('/outbound-log',obBody(true))}catch(e){OUT.prev={error:e.message}}OUT.busy=false;outRender()},250)}
+const obBody=dry=>({flagId:OUT.fromList&&OUT.fromList.flagId||undefined,clientId:OUT.pick.id,group:OUT.group||'prospect',sub:OUT.group==='trial'?OUT.sub:'',outcome:OUT.outcome,date:OUT.date,reason:OUT.reason,note:OUT.note,dry});
+async function obSave(){if(OUT.saving||!OUT.prev)return;OUT.saving=true;outRender();try{const j=await mbCall('/outbound-log',obBody(false));OUT.saved=j.dry?{ok:false,error:'Saving is switched off in this test version. Nothing was written.'}:j;if(j.ok){if(OUT.fromList&&String(OUT.fromList.id)===String(OUT.pick.id))CL.done[OUT.fromList.id]=1;WHO.res=null;const r=await mbCall('/caller',OUT.res.byName?{name:OUT.q}:{phone:OUT.q.replace(/\D/g,''),fresh:true});OUT.res=r;OUT.pick=(r.people||[]).find(x=>String(x.id)===String(OUT.pick.id))||OUT.pick}}catch(e){OUT.saved={ok:false,error:e.message}}OUT.saving=false;outRender()}
+function obBooked(){const p=OUT.pick;if(!p)return;if(p.noFit&&!confirm('Not a good fit'+(p.dutyOfCare?' (duty of care)':'')+'. Has Paul OK\'d booking them in?')){OUT.outcome='';outRender();return}Object.assign(D,{first:p.first,last:p.last,email:p.email||D.email,email2:p.email||D.email2});if(p.mobile){D.mobile=p.mobile;D.fromPhone=true}MB.use.caller=p.id;setMode('in');cur=Math.max(0,steps.findIndex(s=>s.t==='Style'));render();window.scrollTo({top:0})}
+const CL={busy:false,err:'',data:null,done:{},showOld:false};
+const CL_G={newlead:['1','New leads'],noshow:['2',"Yesterday's no-shows"],cancelled:['3','Cancelled bookings'],callback:['4','Call-backs due'],trial:['5','Trial members (about a month on)']};
+const CL_TO={newlead:'prospect',noshow:'noshow',cancelled:'cancelled',callback:'callback',trial:'trial'};
+async function clLoad(fresh){if(!SES.get()){CL.err='Sign in with your PIN first.';outRender();return}CL.busy=true;CL.err='';outRender();try{CL.data=await mbCall('/calllist',{fresh:!!fresh})}catch(e){CL.err=e.message}CL.busy=false;outRender()}
+async function clStart(id){const r=(CL.data.rows||[]).find(x=>x.id===id);if(!r)return;OUT.q=r.mobile||r.name;OUT.fromList=r;await obFind();if(OUT.res&&OUT.res.people){const p=OUT.res.people.find(x=>String(x.id)===id);if(p)await obPick(p.id,true)}OUT.group=CL_TO[r.group];outRender();document.getElementById('outbound').scrollIntoView({behavior:'smooth'})}
+function clHtml(){const D2=CL.data;let h=`<div class="card" style="padding:16px 18px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-family:var(--display)">Today's call list</h2><span>${D2?`<span class="meta">Updated ${esc(new Date(D2.at).toLocaleTimeString('en-AU',{timeZone:'Australia/Melbourne',hour:'numeric',minute:'2-digit'}))}${D2.cached?'':' · '+D2.calls+' Mindbody calls'}</span> `:''}<button type="button" class="skip" data-clload="${D2?'fresh':'1'}" ${CL.busy?'disabled':''}>${CL.busy?'Loading… (about 20 seconds)':D2?'Refresh':'Load today\'s list'}</button></span></div>${CL.err?`<p class="chk bad">${esc(CL.err)}</p>`:''}`;
+ if(!D2)return h+`<p class="note">New leads, yesterday's no-shows, cancelled bookings, call-backs due, then trial members.</p></div>`;
+ const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]);const t=whoToday();
+ for(const k of Object.keys(CL_G)){let rs=rows.filter(r=>r.group===k);const old=rs.filter(r=>r.older);if(k==='callback'&&!CL.showOld)rs=rs.filter(r=>!r.older);
+  h+=`<h3 class="obh">${CL_G[k][0]} ${CL_G[k][1]} <span style="font-weight:400">(${rs.length})</span></h3>`;
+  if(!rs.length&&!(k==='callback'&&old.length))h+=`<p class="meta">${k==='cancelled'&&(D2.notes||[]).some(n=>/booking sheet/.test(n))?'Comes from the booking sheet (not connected yet in this test version).':'No one today.'}</p>`;
+  h+=rs.map(r=>`<div class="clrow"><div class="clmain"><b>${esc(r.name)}</b> ${r.mobile?`<a href="tel:${esc(r.mobile)}">${esc(fmtNum(r.mobile.replace(/\D/g,'')))}</a>`:'<span class="meta">no mobile</span>'} <span class="meta">· Call ${r.callN} of 20${/^Follow-up /.test(r.why)?'':' · '+esc(r.why)}</span>${r.followup?` <span class="meta ${r.followup<t?'due':''}">· Follow up ${esc(whoDate(r.followup))}${r.followup<t?' (overdue)':''}</span>`:''}
+   ${r.last?`<div class="c meta"><b>${esc(whoDate(r.last.at))}${r.last.by?' '+esc(r.last.by):''}:</b> ${esc(r.last.text.length>160?r.last.text.slice(0,160)+'…':r.last.text)}</div>`:'<div class="c meta">No notes yet.</div>'}</div><button type="button" class="copy" style="width:auto;margin:0" data-clstart="${esc(r.id)}">Start</button></div>`).join('');
+  if(k==='callback'&&old.length&&!CL.showOld)h+=`<button type="button" class="skip" data-clold="1">Show ${old.length} older overdue (2 to 4 weeks)</button>`}
+ return h+'</div>'}
+function outRender(){const el=document.getElementById('outbound');if(!el)return;const p=OUT.pick,R=OUT.res;
+ let h=clHtml()+`<div class="card" style="padding:16px 18px"><h2 style="margin:0 0 6px;font-family:var(--display)">Outbound call</h2><p class="note">Type their mobile or name, then Find.</p>
+ <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="ob-q" value="${esc(OUT.q)}" placeholder="0412 345 678 or Jane Smith" style="flex:1;min-width:220px;font-size:1.1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)"><button type="button" class="copy" style="width:auto;margin:0" data-obfind="1" ${OUT.busy&&!R?'disabled':''}>Find</button></div>
+ ${OUT.err?`<p class="chk bad">${esc(OUT.err)}</p>`:''}${OUT.busy&&!R?'<p class="note">Looking them up in Mindbody…</p>':''}</div>`;
+ if(R&&!p){h+=`<div class="who" style="margin-top:12px">${(R.people||[]).length?(R.people.map(x=>`<div>${whoCard(x)}<button type="button" class="copy" style="width:auto;margin:6px 0 0" data-obpick="${esc(x.id)}">Call ${esc(x.first||x.name)}</button></div>`).join('')+(R.more?`<p class="meta">${R.more} more match. Add more of the name or use the mobile.</p>`:'')):`<div class="wc"><div class="nm2">No one found</div><p class="meta">Check the spelling, or try the mobile.</p></div>`}</div>`}
+ if(p){h+=`<div class="who" style="margin-top:12px"><div class="top" style="justify-content:space-between"><b>Calling</b><span><b style="font-size:1.1rem">Call ${OUT.n||'…'} of 20</b> ${(R.people||[]).length>1?'<button type="button" class="skip" data-obback="1">Pick someone else</button>':''}</span></div>${whoCard(p)}</div>
+  <div class="card" style="margin-top:12px;padding:16px 18px"><h3 class="obh">Why are we calling?</h3><div class="obbtns">${OB_GRP.map(([k,l])=>`<button type="button" class="obo ${OUT.group===k?'on':''}" data-obg="${k}">${l}</button>`).join('')}</div>${OUT.group?'':'<p class="note">Pick one. (Pre-picked from their log when we can tell.)</p>'}${OUT.group?obScript():''}</div>
+  <div class="card" style="margin-top:12px;padding:16px 18px">${obOutcomeHtml()}</div>`}
+ el.innerHTML=h}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-clload],[data-clstart],[data-clold]');if(c){if(c.dataset.clload)clLoad(c.dataset.clload==='fresh');else if(c.dataset.clstart)clStart(c.dataset.clstart);else{CL.showOld=true;outRender()}return}const t=e.target.closest('[data-mode],[data-obfind],[data-obpick],[data-obback],[data-obg],[data-obo],[data-obsave],[data-obcopy]');if(!t)return;
+ if(t.dataset.mode){setMode(t.dataset.mode);return}if(t.dataset.obfind){obFind();return}if(t.dataset.obpick){obPick(t.dataset.obpick);return}if(t.dataset.obback){OUT.pick=null;outRender();return}
+ if(t.dataset.obg){OUT.group=t.dataset.obg;OUT.sub='';outRender();obPreview();return}
+ if(t.dataset.obo){e.preventDefault();OUT.outcome=t.dataset.obo;OUT.prev=null;OUT.saved=null;OUT.reason='';if(OUT.outcome==='booked'){obBooked();return}outRender();obPreview();return}
+ if(t.dataset.obsave){obSave();return}if(t.dataset.obcopy){const x=document.getElementById('obtxt');try{navigator.clipboard.writeText(x.textContent);t.textContent='Copied'}catch(_){}return}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.obsub!==undefined){OUT.sub=t.dataset.obsub;outRender();obPreview();return}if(t.dataset.obwhy2!==undefined){OUT.reason=t.dataset.obwhy2;obPreview();return}if(t.dataset.obf){OUT[t.dataset.obf]=t.value;obPreview()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='ob-q'&&e.key==='Enter'){e.preventDefault();obFind()}});
+
 // Caller number from the phone system's call popup, e.g. ...?caller=0412345678
 function readCaller(){try{const q=new URLSearchParams((location.search+'&'+location.hash.replace(/^#/,'')).replace(/^\?/,''));
  for(const k of ['caller','callerid','caller_id','callernumber','CallerNumber','number','phone','from']){const v=q.get(k);if(v&&v.replace(/\D/g,'').length>=8)return v.replace(/\D/g,'')}}catch(_){}return ''}
@@ -822,6 +955,9 @@ if(CALLER){const n=fmtNum(CALLER),mob=/^04/.test(n);Object.assign(D,{first:'',so
 document.getElementById('f-staff').value=D.staff;
 render();
 if(!SES.get())siOpen();else siRender();
+if(CALLER){WHO.phone=CALLER;if(SES.get())whoLookup(CALLER);else whoRender()}
+outGate();setInterval(outGate,3000);
+try{if(!CALLER&&(sessionStorage.getItem('cgMode')==='out'||/[?&#]mode=out/.test(location.search+location.hash)))setMode('out')}catch(_){}
 setInterval(()=>{if(!SES.get()&&D.staff&&!SI.open){D.staff='';render();siOpen('Your sign-in ended at midnight. Please sign in again.')}},60*1000);
 </script>
 
