@@ -239,6 +239,11 @@ body.board-on{overflow:hidden}
 #ov .flow .scroll [data-obsave]{display:none}
 .board .bf button{padding:4px 10px;border:1px solid #d5d9de;border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem}
 @media (max-width:1366px){.board .cols{gap:7px;padding:10px}.board .tile{padding:8px;min-height:96px}.board .tile .ph{width:34px;height:34px}.board .ch .n{font-size:1.35rem}.board .tile .nm{font-size:.92rem}}
+#ov .quick .qsep{width:1px;height:26px;background:#d8dbe0;margin:0 6px}
+#ov .quick button.corr{background:#fff;border:1px solid #f6caca;color:#c8101a}
+#ov .quick button.corr:hover{background:#fdecec}
+#ov .chk.warn{background:#fff7e6;border:1px solid #f5d48a;color:#7a5200;padding:10px 12px;border-radius:8px}
+#ov .ovsay .say{font-size:1.25rem;font-weight:600;margin:6px 0}
 /* Outbound: no banner; controls live in the board header (Paul 30 Dec). Pilot staff only. */
 body.compact #menu-panel{display:none}
 .board .bctl{display:inline-flex;align-items:center;gap:8px;margin-left:6px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -1158,7 +1163,7 @@ function ovWho(){const r=OUT.fromList||{},p=OUT.pick||{},L=p.log;const name=p.na
  const notes=[];if(L){notes.push([L.created||'',L.by||'',L.text||'']);for(const c of (L.comments||[]))notes.push([c.at||c.created||'',c.by||'',c.text||''])}else if(r.last)notes.push([r.last.at,r.last.by,r.last.text]);
  notes.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
  return `${phHtml(p.photo||r.photo,name)}<h2>${esc(name)}</h2>${tel?`<a class="tel" href="tel:${esc(tel.replace(/\s/g,''))}">${esc(tel)}</a>`:''}
- <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 20':''}</div><div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
+ <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 11':''}</div><div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
  <div class="notes"><b>Latest notes</b>${notes.slice(0,6).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b> ${esc(String(n[2]).slice(0,260))}</p>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
 function ovTop(){if(!OV.open)return;const n=OV.ids.length,r=OUT.fromList||{};const done=(MB.done&&MB.done.booked)||(OUT.saved&&OUT.saved.ok);
  document.getElementById('ov-bar').innerHTML=`<button type="button" data-ov="prev" ${OV.i<=0?'disabled':''} aria-label="Previous person">←</button><b>${esc(r.name||'')}</b><span class="meta" style="color:#cfd4d8">${OV.i+1} of ${n} · ${esc((CL_G[r.group]||['',''])[1])}</span><button type="button" data-ov="next" ${OV.i>=n-1?'disabled':''} aria-label="Next person">→</button><span class="sp"></span>
@@ -1172,12 +1177,21 @@ function ovEnd(){const booked=MB.done&&MB.done.booked;return `<span class="lbl">
 function ovRender(){if(!OV.open)return;const r=OUT.fromList||{},f=document.getElementById('ov-flow');
  if(!OUT.pick){ovUnmount();f.innerHTML=`<p class="note">${OUT.busy?'Looking them up in Mindbody…':esc(OUT.err||'Loading…')}</p>`;ovTop();return}
  if(OUT.signed){ovUnmount();f.innerHTML=`<div class="chk bad" style="font-size:1.2rem;padding:14px"><b>Signed up – don't call.</b> ${esc(OUT.signed)}. They're a member now, so they come off every outbound list.</div><div class="bigbtns"><button type="button" data-ov="next">Next person →</button></div>`;ovTop();return}
+ if(OV.step==='corr'){ovUnmount();const k=OUT.outcome,P=OUT.prev||{},c=P.check||{},j=k==='joined';
+  const say=`<div class="ovsay"><p class="say">"Oh, sorry about that, let me fix that up for you. ${j?'Welcome to the team! How are you finding it so far?':'How did you find it?'}"</p><p class="note">No arguing, and don't ask for proof. Thank them and fix it on our side.</p></div>`;
+  let res='<p class="note">Checking Mindbody…</p>';
+  if(P.error)res=`<p class="chk bad">${esc(P.error)}</p>`;
+  else if(P.comment){res=c.found?`<p class="chk good"><b>${j?'Found the membership':'Found the visit'}:</b> ${esc(c.say||'')}</p>`:`<p class="chk bad"><b>Nothing found in Mindbody.</b></p>`;
+   if(c.fix)res+=`<p class="chk warn"><b>Goes to Desk to fix:</b> ${esc(c.fix)}</p>`;
+   res+=`<p class="note">${j?(c.found?'They come off every outbound list now.':'They come off the call list.'):(c.fix?'They come off No-shows.':'')}</p><p class="note"><b>Note for Mindbody:</b> ${esc(P.comment)}</p>${OUT.mode==='live'?'':`<p class="note">${OUT.mode==='test'?'TEST: only the test profiles save for now.':'Test version: saving is switched off, so the note and Desk to fix row are a preview only.'+(j&&c.found?' (Real members still come off the list, because Mindbody already shows they joined.)':'')}</p>`}`}
+  f.innerHTML=`<div class="eyebrow">Our list is wrong</div><h3 class="big">${j?'Says they already joined':'Says they already came in'}</h3>${say}<div class="scroll">${res}</div>
+  <div class="bigbtns"><button type="button" data-ov="script">← Back to the script</button>${j?'<button type="button" class="yes" data-ov="corrsave">Save → back to list</button>':'<button type="button" class="yes" data-ov="corrgo">Save, then carry on: book their next class →</button>'}</div>`;ovTop();return}
  if(OV.step==='outcome'){ovUnmount();const o=OUT.outcome,dated=o==='callback'||o==='notready';
   f.innerHTML=`<div class="eyebrow">Picked up, not booked</div><h3 class="big">${{callback:'Requested a call back',notready:'Not ready to book / too busy',notinterested:'Not interested',nofit:'Not a good fit',optout:'Opted out (STOP)'}[o]}</h3>
   ${dated?`<div class="fields"><label class="f">Call back on<input type="date" data-obf="date" value="${esc(OUT.date)}" min="${whoToday()}"></label><label class="f">What they said<input data-obf="note" value="${esc(OUT.note)}" placeholder="${o==='notready'?'e.g. busy with work until February':'e.g. call after 5pm on the 12th'}"></label></div>${o==='notready'?'<p class="note">Default is 2 weeks, so nobody is lost. Change it if they gave a date.</p>':''}`:''}
   <div class="scroll">${obOutcomeHtml().replace(/<h3 class="obh">How did it go\?<\/h3><div class="obbtns">[\s\S]*?<\/div>/,'').replace(/<div class="fields"><label class="f">Call back on[\s\S]*?<\/div>/,'')}</div>
   <div class="bigbtns"><button type="button" data-ov="script">← Back to the script</button><button type="button" class="yes" data-ov="savefinish">Save → back to list</button></div>`;ovTop();return}
- if(!document.getElementById('ov-book')){f.innerHTML=`<div class="quick"><span class="lbl">Didn't pick up?</span><button type="button" data-ov="q:voicemail">Left voicemail</button><button type="button" data-ov="q:noanswer">No answer</button><button type="button" class="sm" data-ov="q:wrongnumber">Wrong number</button><span class="meta">${esc((OUT.fromList&&OUT.fromList.tryHint)||"")} One tap saves it, books the next try and goes back to the list.</span></div>
+ if(!document.getElementById('ov-book')){f.innerHTML=`<div class="quick"><span class="lbl">Didn't pick up?</span><button type="button" data-ov="q:voicemail">Left voicemail</button><button type="button" data-ov="q:noanswer">No answer</button><button type="button" class="sm" data-ov="q:wrongnumber">Wrong number</button><span class="qsep"></span><span class="lbl">Our list is wrong?</span><button type="button" class="corr" data-ov="c:joined">Already joined</button><button type="button" class="corr" data-ov="c:came">Already came in</button><span class="meta">${esc((OUT.fromList&&OUT.fromList.tryHint)||"")} One tap saves it, books the next try and goes back to the list.</span></div>
   <details class="ovopen" open><summary><b>Opening</b> <span class="meta">· ${esc((CL_G[r.group]||['',''])[1])} · say this first, then carry on with the script below</span></summary><div class="ovsay">${obScript('open').replace('<h3 class="obh">Opening</h3>','')}</div></details>
   <div class="bookwrap" id="ov-book"></div><div class="ovend" id="ov-end"></div>`;ovMount()}
  ovTop()}
@@ -1186,6 +1200,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!
  if(a==='booked'){if(MB.done&&MB.done.booked)ovFinish();return}
  if(a==='script'){OV.step='script';OUT.outcome='';ovRender();render();return}
  if(a.startsWith('q:'))return ovQuick(a.slice(2));
+ if(a.startsWith('c:')){OUT.outcome=a.slice(2);OUT.prev=null;OUT.saved=null;OUT.reason='';OUT.note='';OV.step='corr';ovRender();
+  (async()=>{try{OUT.prev=await mbCall('/outbound-log',{...obBody(true),name:OUT.pick.name||''})}catch(err){OUT.prev={error:'Couldn\'t check Mindbody: '+err.message}}ovRender()})();return}
+ if(a==='corrsave'||a==='corrgo'){(async()=>{const P=OUT.prev||{};if(P.comment&&(OUT.mode==='live'||OUT.mode==='test'))await obSave();
+  const id=OUT.fromList&&OUT.fromList.id;const c=P.check||{};
+  if(id&&(a==='corrsave'||c.fix)){CL.done[id]=1;CL.tag=CL.tag||{};CL.tag[id]={cls:'warn',t:a==='corrsave'?'Said already joined':'Said they came in'}}
+  if(a==='corrsave')return ovFinish();OUT.outcome='';OV.step='script';ovRender();render()})();return}
  if(a==='savefinish'){(async()=>{if(OUT.prev&&!OUT.prev.error&&(OUT.mode==='live'||OUT.mode==='test'))await obSave();ovFinish()})();return}
  if(a.startsWith('d:')){const o=a.slice(2);OUT.outcome=o;OUT.prev=null;OUT.saved=null;OUT.reason='';if(o==='notready'&&!OUT.date)OUT.date=addDays(14);OV.step='outcome';ovRender();obPreview();return}},true);
 document.addEventListener('keydown',e=>{if(OV.open&&e.key==='Escape')ovClose()},true);
