@@ -13,6 +13,7 @@
 /* Paul 30 Dec: Back/Next always visible at the bottom of the call card */
 #ov .bookwrap .nav{position:sticky;bottom:0;z-index:4;background:var(--panel);padding:8px 0;margin-top:10px;border-top:1px solid var(--line)}
 body.xm-new #ov .bookwrap .nav{background:var(--xm-card)}
+.vpill{display:inline-block;margin:6px 4px 0 0;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}.vpill b{display:inline;margin:0}.vpill.ok{background:#e3f6e8;color:#17663a;border:1px solid #9fd8b0}.vpill.warn{background:#fff3d6;color:#8a5a00;border:1px solid #f0c96a}
 </style></head><body>
 <title>Extreme MMA Call Guide</title>
 <meta name="robots" content="noindex,nofollow">
@@ -1457,11 +1458,12 @@ function ovSpoken(pts){const said=[];for(let p of pts){if(/^asked about|^left|^n
  else p=p.charAt(0).toLowerCase()+p.slice(1);said.push(p);if(said.length>=3)break}
  return said.length?said.length===1?said[0]:said.slice(0,-1).join(', ')+', and '+said[said.length-1]:''}
 const OV_CHAN={'Web form':'our web form','Website chat (Mia)':'the chat on our website','Text (SMS)':'a text message','Email':'email','Missed call / voicemail':'a phone message','Phone call':'a phone call','Walk-in':'when you dropped in','Social media message':'social media'};
+function visHtml(p){const ps=((OUT.res&&OUT.res.people)||[]).filter(x=>x&&x.visits);const L=ps.length>1?ps:(p.visits?[p]:[]);return L.map(x=>`<div class="vpill ${x.visits.tone==='ok'?'ok':'warn'}">${L.length>1?'<b>'+esc(x.first||x.name||'')+':</b> ':''}${esc(x.visits.text||'')}</div>`).join('')}
 function ovWho(){const r=OUT.fromList||{},p=OUT.pick||{},L=p.log;const name=p.name||r.name||'';const tel=p.mobile||r.mobile||'';
  const notes=[];if(L){notes.push([L.created||'',L.by||'',L.text||'']);for(const c of (L.comments||[]))notes.push([c.at||c.created||'',c.by||'',c.text||''])}else if(r.last)notes.push([r.last.at,r.last.by,r.last.text]);
  notes.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
  return `${phHtml(p.photo||r.photo,name)}<h2>${esc(name)}</h2>${tel?`<a class="tel" href="tel:${esc(tel.replace(/\s/g,''))}">${esc(tel)}</a>`:''}
- <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 11':''}</div><div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
+ <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 11':''}</div>${visHtml(p)}<div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
  <div class="notes"><div class="orig"><span>Original enquiry</span><b>${esc(ovOrigin(r)||'Unknown')}</b>${r.enq&&r.enq.at?`<i>${esc(whoDate(r.enq.at))}</i>`:''}</div>${r.heard?`<div class="orig"><span>Heard about us</span><b>${esc(r.heard)}</b></div>`:''}
  ${(()=>{const pts=ovPoints((r.enq&&r.enq.text)||(notes.length?notes[notes.length-1][2]:''));return pts.length?`<ul class="pts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''})()}
  <b class="nh">Since then</b>${notes.filter(n=>!(r.enq&&String(n[0]).slice(0,16)===String(r.enq.at).slice(0,16)&&notes.length>1)).slice(0,5).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b></p><ul class="pts">${ovNotePts(n[2]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
@@ -1627,7 +1629,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20261230-1915';
+const BUILD='20261231-0910';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
