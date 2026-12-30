@@ -5,6 +5,14 @@
 .obprac b{font-weight:700}
 .cbk{margin-top:16px}
 .cbk.box{background:var(--panel);border:1px solid var(--line);display:grid;gap:10px}
+#undo-bar{position:fixed;left:16px;bottom:16px;z-index:60;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:8px 12px;font-size:13px;max-width:420px}
+#undo-bar .ub-row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:3px 0}
+#undo-bar button{border:1px solid #c8101a;color:#c8101a;background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:600}
+#undo-bar .ub-msg{color:#1e7a3a;margin-bottom:4px}
+.nrb .nrback{margin-left:8px;background:#fff;border:1px solid #d0d4da;border-radius:8px;padding:8px 12px;cursor:pointer}
+/* Paul 30 Dec: Back/Next always visible at the bottom of the call card */
+#ov .bookwrap .nav{position:sticky;bottom:0;z-index:4;background:var(--panel);padding:8px 0;margin-top:10px;border-top:1px solid var(--line)}
+body.xm-new #ov .bookwrap .nav{background:var(--xm-card)}
 </style></head><body>
 <title>Extreme MMA Call Guide</title>
 <meta name="robots" content="noindex,nofollow">
@@ -998,7 +1006,7 @@ function cbHtml(){const d=CB.date||cbDefault();const dd=new Date(d+'T12:00:00');
  <div class="fields"><label class="f">Call back on<input type="date" data-cbf="date" value="${d}" min="${cbYmd(new Date())}"></label><label class="f">Note (optional)<input data-cbf="note" value="${esc(CB.note)}" placeholder="e.g. wants the all-styles price"></label></div>
  <div class="group"><span>Why not booking yet?</span><div class="ticks">${['Wants prices first','Thinking about it','Checking with partner','Timing'].map(r=>`<label><input type="radio" name="cbr" data-cbf="reason" value="${r}" ${CB.reason===r?'checked':''}> ${r}</label>`).join('')}</div></div>
  ${miss.length?`<p class="chk bad">Needed first: ${miss.join(', ')}.</p>`:''}
- <div class="nav"><button type="button" class="back" data-cb="close">Cancel</button><button type="button" class="next" data-cb="save" ${CB.busy||miss.length?'disabled':''}>${CB.busy?'Saving…':'Set call back in Mindbody'}</button></div>${CB.err?`<p class="chk bad">${esc(CB.err)}</p>`:''}<p class="note">Saves one note on their Mindbody profile (new or existing) with this follow-up date. They come up on the call list that day. No booking, no text.</p></div>`}
+ <div class="nav"><button type="button" class="back" data-cb="close">← Back</button><button type="button" class="next" data-cb="save" ${CB.busy||miss.length?'disabled':''}>${CB.busy?'Saving…':'Set call back in Mindbody'}</button></div>${CB.err?`<p class="chk bad">${esc(CB.err)}</p>`:''}<p class="note">Saves one note on their Mindbody profile (new or existing) with this follow-up date. They come up on the call list that day. No booking, no text.</p></div>`}
 document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('[data-cbf="date"]');if(f&&/^\d{4}-\d\d-\d\d$/.test(f.value)&&f.value>=cbYmd(new Date())){CB.date=f.value;render()}});
 document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('[data-cbf]');if(!f)return;CB[f.dataset.cbf]=f.value;if(f.dataset.cbf==='reason')render()});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cb]');if(!b)return;const a=b.dataset.cb;
@@ -1402,12 +1410,33 @@ const OV_LBL={voicemail:'left voicemail',noanswer:'no answer',wrongnumber:'wrong
 function ovTag(){const o=OUT.outcome,t=new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',timeZone:'Australia/Melbourne'}).replace(/\s/g,'');
  if(MB.done&&MB.done.booked)return {cls:'good',t:'Booked ✓ '+t};
  return {cls:/voicemail|noanswer/.test(o)?'':'warn',t:`Called ${t} – ${OV_LBL[o]||'done'}${OUT.date&&/callback|notready/.test(o)?' '+whoDate(OUT.date):''}`}}
-function ovFinish(){const id=OV.ids[OV.i];if((MB.done&&MB.done.booked)||OUT.outcome){CL.tag=CL.tag||{};CL.tag[id]=ovTag()}CL.next=OV.ids[OV.i+1]||'';ovClose();
+function ovFinish(){try{undoNote()}catch(_){}const id=OV.ids[OV.i];if((MB.done&&MB.done.booked)||OUT.outcome){CL.tag=CL.tag||{};CL.tag[id]=ovTag()}CL.next=OV.ids[OV.i+1]||'';ovClose();
  const el=document.querySelector(`.clrow[data-row="${CL.next}"]`);if(el){const b=el.getBoundingClientRect();if(b.bottom>innerHeight||b.top<0)el.scrollIntoView({block:'center'})}}
 // One-tap outcomes (didn't pick up): save, then straight back to the dashboard. Saving follows OUTBOUND_WRITES (off = preview only).
 async function ovQuick(o){OUT.outcome=o;OUT.reason='';OUT.note='';OUT.prev=null;OUT.saved=null;
  try{OUT.prev=await mbCall('/outbound-log',obBody(true));if(OUT.mode==='live'||OUT.mode==='test')await obSave()}catch(_){}ovFinish()}
 
+// Undo / Reopen (Paul 30 Dec): an outcome pressed by mistake can be taken back.
+// Within 2 minutes: Undo (the call isn't counted). Later: Reopen from "Called this session" (the call still counts).
+// Comments can't be deleted in Mindbody, so a "disregard" comment is added and the old follow-up date is put back.
+const UNDO={last:null,list:[],timer:null,msg:'',busy:''};
+function undoNote(){if(MB.done&&MB.done.booked)return;if(!OUT.outcome||!OV.open||/^(joined|came)$/.test(OUT.outcome))return;const id=String((OUT.fromList&&OUT.fromList.id)||OV.ids[OV.i]||'');if(!id)return;const sv=OUT.saved&&OUT.saved.ok?OUT.saved:null;
+ const it={id,name:(OUT.pick&&OUT.pick.name)||(OUT.fromList&&OUT.fromList.name)||'',outcome:OUT.outcome,at:Date.now(),logId:sv?sv.logId:null,prev:sv?sv.prevFollowup||'':'',n:sv?sv.n:0,saved:!!sv};
+ UNDO.list=UNDO.list.filter(x=>x.id!==id);UNDO.list.unshift(it);UNDO.last=it;UNDO.msg='';clearTimeout(UNDO.timer);UNDO.timer=setTimeout(()=>{UNDO.last=null;undoRender()},120000);setTimeout(undoRender,0)}
+function undoRender(){let el=document.getElementById('undo-bar');if(!el){el=document.createElement('div');el.id='undo-bar';document.body.appendChild(el)}
+ const on=document.body.classList.contains('mode-out')&&!OV.open;const L=UNDO.last;
+ el.hidden=!on||(!L&&!UNDO.list.length&&!UNDO.msg);if(el.hidden)return;
+ el.innerHTML=(UNDO.msg?`<div class="ub-msg">${esc(UNDO.msg)}</div>`:'')+(L?`<div class="ub-row"><span>${L.saved?'Saved':'Not saved'}: <b>${esc(L.name)}</b> – ${esc(OV_LBL[L.outcome]||L.outcome)}</span><button type="button" data-undo="${esc(L.id)}">Undo</button></div>`:'')
+  +(UNDO.list.length?`<details class="ub-list"><summary>Called this session (${UNDO.list.length})</summary>${UNDO.list.map(x=>`<div class="ub-row"><span>${esc(x.name)} – ${esc(OV_LBL[x.outcome]||x.outcome)}</span><button type="button" data-undo="${esc(x.id)}" data-reopen="1">Reopen</button></div>`).join('')}</details>`:'')}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-undo]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const it=UNDO.list.find(x=>x.id===b.dataset.undo);if(!it||b.disabled||UNDO.busy)return;b.disabled=true;UNDO.busy=it.id;const within=!b.dataset.reopen&&UNDO.last&&UNDO.last.id===it.id&&Date.now()-it.at<120000;
+ let note='';if(it.logId){try{const j=await mbCall('/outbound-log',{undo:true,clientId:it.id,logId:it.logId,prevFollowup:it.prev,n:it.n,uncount:!!within});
+   note=j.ok?(within?'Undone in Mindbody: "disregard" note added, call not counted':'Reopened: "disregard" note added in Mindbody (the call still counts)')+(j.followup?', follow-up set to '+whoDate(j.followup):'')+'.'+(j.newLogLeft?' Check the follow-up date on their log by hand.':''):'Couldn\'t undo in Mindbody: '+(j.error||'error')+'. Fix the note by hand.'}catch(err){note='Couldn\'t undo in Mindbody: '+err.message}}
+ else note=(within?'Undone':'Reopened')+': nothing had been saved to Mindbody.';
+ delete CL.done[it.id];if(CL.tag)delete CL.tag[it.id];UNDO.list=UNDO.list.filter(x=>x.id!==it.id);if(UNDO.last&&UNDO.last.id===it.id)UNDO.last=null;UNDO.msg=it.name+': '+note;
+ UNDO.busy='';setTimeout(()=>{UNDO.msg='';undoRender()},15000);outRender();undoRender();if(ovIds().includes(it.id))ovOpen(it.id);else{UNDO.msg+=' They\'re not on today\'s list right now, so open them from the board or by searching.';undoRender()}},true);
+{const _oc=ovClose;ovClose=function(){_oc();undoRender()}}
+{const _oo2=ovOpen;ovOpen=async function(id){const p=_oo2(id);undoRender();return p}}
 // Notes for the caller in point form (Paul 30 Dec): how they first enquired, then short points from the enquiry note.
 function ovOrigin(r){if(r.origin)return r.origin;const w=String(r.why||'')+' '+((r.enq&&r.enq.text)||'')+' '+((r.last&&r.last.text)||'');
  if(/\bmia\b|chat ?bot/i.test(w))return 'Website chat (Mia)';if(/website enquiry|booking form|web ?form/i.test(w))return 'Web form';if(/\bemail/i.test(w))return 'Email';return ''}
@@ -1445,7 +1474,7 @@ function ovEnd(){const booked=MB.done&&MB.done.booked;return `<span class="lbl">
  <button type="button" class="end ${booked?'yes':''}" data-ov="booked" ${booked?'':'title="Finish the booking steps above first"'}>${booked?'Booked ✓ → back to list':'Booked'}</button>
  <button type="button" class="end" data-ov="d:callback">Call back 📅</button><button type="button" class="end" data-ov="d:notready">Not ready 📅</button>
  <span class="small"><a href="#" data-ov="d:notinterested">Not interested</a> · <a href="#" data-ov="d:nofit">Not a good fit</a> · <a href="#" data-ov="d:optout">Opted out (STOP)</a></span>`}
-function ovRender(){if(!OV.open)return;const r=OUT.fromList||{},f=document.getElementById('ov-flow');
+function ovRender(){if(!OV.open)return;const r=OUT.fromList||{},f=document.getElementById('ov-flow');if(OV.step!=='script')f.dataset.pid='';
  if(!OUT.pick){ovUnmount();f.innerHTML=`<p class="note">${OUT.busy?'Looking them up in Mindbody…':esc(OUT.err||'Loading…')}</p>`;ovTop();return}
  if(OUT.signed){ovUnmount();f.innerHTML=`<div class="chk bad" style="font-size:1.2rem;padding:14px"><b>Signed up – don't call.</b> ${esc(OUT.signed)}. They're a member now, so they come off every outbound list.</div><div class="bigbtns"><button type="button" data-ov="next">Next person →</button></div>`;ovTop();return}
  if(OV.step==='corr'){ovUnmount();const k=OUT.outcome,P=OUT.prev||{},c=P.check||{},j=k==='joined';
@@ -1456,15 +1485,16 @@ function ovRender(){if(!OV.open)return;const r=OUT.fromList||{},f=document.getEl
    if(c.fix)res+=`<p class="chk warn"><b>Goes to Desk to fix:</b> ${esc(c.fix)}</p>`;
    res+=`<p class="note">${j?(c.found?'They come off every outbound list now.':'They come off the call list.'):(c.fix?'They come off No-shows.':'')}</p><p class="note"><b>Note for Mindbody:</b> ${esc(P.comment)}</p>${OUT.mode==='live'?'':`<p class="note">${OUT.mode==='test'?'TEST: only the test profiles save for now.':'Test version: saving is switched off, so the note and Desk to fix row are a preview only.'+(j&&c.found?' (Real members still come off the list, because Mindbody already shows they joined.)':'')}</p>`}`}
   f.innerHTML=`<div class="eyebrow">Our list is wrong</div><h3 class="big">${j?'Says they already joined':'Says they already came in'}</h3>${say}<div class="scroll">${res}</div>
-  <div class="bigbtns"><button type="button" data-ov="script">← Back to the script</button>${j?'<button type="button" class="yes" data-ov="corrsave">Save → back to list</button>':'<button type="button" class="yes" data-ov="corrgo">Save, then carry on: book their next class →</button>'}</div>`;ovTop();return}
+  <div class="bigbtns"><button type="button" data-ov="script">← Back</button>${j?'<button type="button" class="yes" data-ov="corrsave">Save → back to list</button>':'<button type="button" class="yes" data-ov="corrgo">Save, then carry on: book their next class →</button>'}</div>`;ovTop();return}
  if(OV.step==='outcome'){ovUnmount();const o=OUT.outcome,dated=o==='callback'||o==='notready';
   f.innerHTML=`<div class="eyebrow">Picked up, not booked</div><h3 class="big">${{callback:'Requested a call back',notready:'Not ready to book / too busy',notinterested:'Not interested',nofit:'Not a good fit',optout:'Opted out (STOP)'}[o]}</h3>
   ${dated?`<div class="fields"><label class="f">Call back on<input type="date" data-obf="date" value="${esc(OUT.date)}" min="${whoToday()}"></label><label class="f">What they said<input data-obf="note" value="${esc(OUT.note)}" placeholder="${o==='notready'?'e.g. busy with work until February':'e.g. call after 5pm on the 12th'}"></label></div>${o==='notready'?'<p class="note">Default is 2 weeks, so nobody is lost. Change it if they gave a date.</p>':''}`:''}
   <div class="scroll">${obOutcomeHtml().replace(/<h3 class="obh">How did it go\?<\/h3><div class="obbtns">[\s\S]*?<\/div>/,'').replace(/<div class="fields"><label class="f">Call back on[\s\S]*?<\/div>/,'')}</div>
-  <div class="bigbtns"><button type="button" data-ov="script">← Back to the script</button><button type="button" class="yes" data-ov="savefinish">Save → back to list</button></div>`;ovTop();return}
- if(!document.getElementById('ov-book')){f.innerHTML=`<div class="quick"><span class="lbl">Didn't pick up?</span><button type="button" data-ov="q:voicemail">Left voicemail</button><button type="button" data-ov="q:noanswer">No answer</button><button type="button" class="sm" data-ov="q:wrongnumber">Wrong number</button><span class="qsep"></span><span class="lbl">Our list is wrong?</span><button type="button" class="corr" data-ov="c:joined">Already joined</button><button type="button" class="corr" data-ov="c:came">Already came in</button><span class="meta">${esc((OUT.fromList&&OUT.fromList.tryHint)||"")} One tap saves it, books the next try and goes back to the list.</span></div>
+  <div class="bigbtns"><button type="button" data-ov="script">← Back</button><button type="button" class="yes" data-ov="savefinish">Save → back to list</button></div>`;ovTop();return}
+ if(!document.getElementById('ov-book')||f.dataset.pid!==String(OUT.pick.id)){f.dataset.pid=String(OUT.pick.id);ovUnmount();f.innerHTML=`<div class="quick"><span class="lbl">Didn't pick up?</span><button type="button" data-ov="q:voicemail">Left voicemail</button><button type="button" data-ov="q:noanswer">No answer</button><button type="button" class="sm" data-ov="q:wrongnumber">Wrong number</button><span class="qsep"></span><span class="lbl">Our list is wrong?</span><button type="button" class="corr" data-ov="c:joined">Already joined</button><button type="button" class="corr" data-ov="c:came">Already came in</button><span class="meta">${esc((OUT.fromList&&OUT.fromList.tryHint)||"")} One tap saves it, books the next try and goes back to the list.</span></div>
   <details class="ovopen" open><summary><b>Opening</b> <span class="meta">· ${esc((CL_G[r.group]||['',''])[1])} · say this first, then carry on with the script below</span></summary><div class="ovsay">${obScript('open').replace('<h3 class="obh">Opening</h3>','')}</div></details>
   <div class="bookwrap" id="ov-book"></div>`;ovMount()}
+ else if(!document.querySelector('#ov-book .grid.inb'))ovMount();
  ovTop()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.ov;
  if(a==='close')return ovClose();if(a==='prev')return ovGo(-1);if(a==='next')return ovGo(1);if(a==='finish')return ovFinish();
@@ -1474,6 +1504,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!
  if(a==='nr:open'){NR.open=!NR.open;render();return}
  if(a==='nr:callback'||a==='nr:notready'){NR.o=a.slice(3);if(NR.o==='notready'&&!NR.date)NR.date=addDays(14);if(NR.o==='callback'&&NR.date===addDays(14))NR.date='';render();return}
  if(a==='nr:save'){if(NR.date)nrSave();return}
+ if(a==='nr:cancel'){NR.o='';NR.open=false;render();return}
  if(a.startsWith('c:')){OUT.outcome=a.slice(2);OUT.prev=null;OUT.saved=null;OUT.reason='';OUT.note='';OV.step='corr';ovRender();
   (async()=>{try{OUT.prev=await mbCall('/outbound-log',{...obBody(true),name:OUT.pick.name||''})}catch(err){OUT.prev={error:'Couldn\'t check Mindbody: '+err.message}}ovRender()})();return}
  if(a==='corrsave'||a==='corrgo'){(async()=>{const P=OUT.prev||{};if(P.comment&&(OUT.mode==='live'||OUT.mode==='test'))await obSave();
@@ -1492,7 +1523,7 @@ function nrHtml(){const say=t=>`<p class="say" style="margin:4px 0">"${esc(t)}"<
  const opt=(k,l)=>`<button type="button" class="nro ${NR.o===k?'on':''}" data-ov="nr:${k}">${l}</button>`;
  let h=`<div class="nrb open"><button type="button" class="nrt" data-ov="nr:open">Not ready to book? ▴</button><div class="nrbtns">${opt('callback','Call back on a date 📅')}${opt('notready','Not ready / too busy 📅')}<span class="small"><a href="#" data-ov="d:notinterested">Not interested</a> · <a href="#" data-ov="d:nofit">Not a good fit</a> · <a href="#" data-ov="d:optout">Opted out (STOP)</a></span></div>`;
  if(NR.o){h+=NR.o==='callback'?say("No worries at all. When's a good time for me to give you a call back?"):say("That's totally fine. How about I give you a call in a couple of weeks to see how you're going?");
-  h+=`<div class="nrf"><label>Call back on <input type="date" data-nrf="date" value="${esc(NR.date)}" min="${whoToday()}"></label><label>What they said <input data-nrf="note" value="${esc(NR.note)}" placeholder="${NR.o==='notready'?'e.g. busy with work until February':'e.g. call after 5pm'}"></label><button type="button" class="nrsave" data-ov="nr:save" ${NR.date?'':'disabled'}>Save → back to list</button></div>${OUT.mode==='live'?'':`<p class="note">${OUT.mode==='test'?'TEST: only the test profiles save for now.':'Test version: saving is off, so this is a preview only.'}</p>`}`}
+  h+=`<div class="nrf"><label>Call back on <input type="date" data-nrf="date" value="${esc(NR.date)}" min="${whoToday()}"></label><label>What they said <input data-nrf="note" value="${esc(NR.note)}" placeholder="${NR.o==='notready'?'e.g. busy with work until February':'e.g. call after 5pm'}"></label><button type="button" class="nrsave" data-ov="nr:save" ${NR.date?'':'disabled'}>Save → back to list</button><button type="button" class="nrback" data-ov="nr:cancel">← Back to booking</button></div>${OUT.mode==='live'?'':`<p class="note">${OUT.mode==='test'?'TEST: only the test profiles save for now.':'Test version: saving is off, so this is a preview only.'}</p>`}`}
  return h+'</div>'}
 async function nrSave(){OUT.outcome=NR.o;OUT.date=NR.date;OUT.note=NR.note;OUT.reason='';OUT.prev=null;OUT.saved=null;
  try{OUT.prev=await mbCall('/outbound-log',obBody(true));if(!OUT.prev.error&&(OUT.mode==='live'||OUT.mode==='test'))await obSave()}catch(_){}ovFinish()}
@@ -1596,7 +1627,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20261230-0530';
+const BUILD='20261230-1915';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
