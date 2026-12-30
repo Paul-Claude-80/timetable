@@ -1553,8 +1553,8 @@ document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest
 </script>
 
 <script>
-// New desk look (Paul approved 30 Dec, 2:09pm): only for these staff while it's tried. Before sign-in: old look.
-const NEWLOOK_STAFF=['Paul'];
-(function(){const on=()=>{let n='';try{n=(JSON.parse(localStorage.getItem('cgSession')||'null')||{}).name||''}catch(_){}document.body.classList.toggle('xm-new',!!n&&NEWLOOK_STAFF.includes(n))};
+// New desk look (Paul approved 30 Dec, 2:09pm). Paul 30 Dec 2:58pm: everyone gets it, before sign-in too.
+const NEWLOOK_STAFF='all';
+(function(){const on=()=>{let n='';try{n=(JSON.parse(localStorage.getItem('cgSession')||'null')||{}).name||''}catch(_){}document.body.classList.toggle('xm-new',NEWLOOK_STAFF==='all'||(!!n&&NEWLOOK_STAFF.includes(n)))};
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script></body></html>
