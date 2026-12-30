@@ -895,6 +895,7 @@ function obKnown(){const p=OUT.pick||{},r=OUT.fromList||{},L=p.log;const txt=[L&
 // "last night" (yesterday, 5pm or later), "yesterday" (earlier), or "on Monday" if older (Paul 30 Dec).
 function obMissedWhen(){const r=OUT.fromList||{},p=OUT.pick||{};const m=String(r.why||'').match(/^Missed .+? (\d\d:\d\d) yesterday/);
  if(m)return +m[1].slice(0,2)>=17?'last night':'yesterday';
+ {const o=String(r.why||'').match(/^Missed .+? \d\d:\d\d on (\w+day)/);if(o)return 'on '+o[1]}
  const lm=p.lastMissed&&p.lastMissed.at;if(!lm)return 'yesterday';const d=lm.slice(0,10),t=whoToday(),y=new Date(new Date(t+'T12:00:00Z').getTime()-864e5).toISOString().slice(0,10);
  if(d===y)return +lm.slice(11,13)>=17?'last night':'yesterday';return 'on '+new Date(d+'T12:00:00Z').toLocaleDateString('en-AU',{weekday:'long',timeZone:'UTC'})}
 // Cancelled class date → "yesterday", "today", "on Monday" (this week), "last week" (Paul 30 Dec).
