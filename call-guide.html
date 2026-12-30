@@ -1593,4 +1593,15 @@ document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest
 const NEWLOOK_STAFF='all';
 (function(){const on=()=>{let n='';try{n=(JSON.parse(localStorage.getItem('cgSession')||'null')||{}).name||''}catch(_){}document.body.classList.toggle('xm-new',NEWLOOK_STAFF==='all'||(!!n&&NEWLOOK_STAFF.includes(n)))};
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
-</script></body></html>
+</script><script>
+// Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
+const BUILD='20261230-0520';
+(function(){let ready=null,ban=null;
+ const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||D.first||D.last||D.mobile||D.email)}catch(_){return true}};
+ const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
+ const tryGo=()=>{if(!ready)return;if(!busy())return go();if(!ban){ban=document.createElement('button');ban.type='button';ban.id='upd-ban';ban.textContent='Update ready: reloads after this call (click to reload now)';ban.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:90;background:#fff7e6;color:#7a5200;border:1px solid #f5d48a;border-radius:8px;padding:8px 14px;font:600 13px/1.3 system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)';ban.onclick=()=>{if(!busy()||confirm('Reload now? Anything typed for this call will be cleared.'))go()};document.body.appendChild(ban)}};
+ async function check(){if(ready)return tryGo();try{const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]>BUILD){ready=m[1];tryGo()}}catch(_){}}
+ setInterval(check,5*60*1000);setInterval(()=>{if(ready)tryGo()},30*1000);addEventListener('focus',check);setTimeout(check,20000);
+})();
+</script>
+</body></html>
