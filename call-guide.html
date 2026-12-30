@@ -999,11 +999,12 @@ function cbHtml(){const d=CB.date||cbDefault();const dd=new Date(d+'T12:00:00');
  <div class="group"><span>Why not booking yet?</span><div class="ticks">${['Wants prices first','Thinking about it','Checking with partner','Timing'].map(r=>`<label><input type="radio" name="cbr" data-cbf="reason" value="${r}" ${CB.reason===r?'checked':''}> ${r}</label>`).join('')}</div></div>
  ${miss.length?`<p class="chk bad">Needed first: ${miss.join(', ')}.</p>`:''}
  <div class="nav"><button type="button" class="back" data-cb="close">Cancel</button><button type="button" class="next" data-cb="save" ${CB.busy||miss.length?'disabled':''}>${CB.busy?'Saving…':'Set call back in Mindbody'}</button></div>${CB.err?`<p class="chk bad">${esc(CB.err)}</p>`:''}<p class="note">Saves one note on their Mindbody profile (new or existing) with this follow-up date. They come up on the call list that day. No booking, no text.</p></div>`}
-document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('[data-cbf]');if(!f)return;CB[f.dataset.cbf]=f.value;if(f.dataset.cbf!=='note')render()});
+document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('[data-cbf="date"]');if(f&&/^\d{4}-\d\d-\d\d$/.test(f.value)&&f.value>=cbYmd(new Date())){CB.date=f.value;render()}});
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('[data-cbf]');if(!f)return;CB[f.dataset.cbf]=f.value;if(f.dataset.cbf==='reason')render()});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cb]');if(!b)return;const a=b.dataset.cb;
  if(a==='open'){CB.open=true;CB.err='';render()}else if(a==='close'){CB.open=false;render()}
  else if(a==='save'&&!CB.busy){CB.busy=true;CB.err='';render();
-  try{const p=mbPeople().slice(0,1);const ch=MB.res&&MB.res.people&&MB.res.people[0]&&MB.res.people[0].chosen;if(p[0]&&ch&&ch!=='new')p[0].chosen=ch;
+  try{let p=mbPeople().slice(0,1);if(!p.length||kid())p=[{key:'caller',first:D.first,last:D.last,mobile:D.mobile,email:D.email,emailFromCaller:false,u18:false,referredBy:MB.ref.caller||mbRefFor(),refNote:''}];const uc=MB.use&&(MB.use[p[0].key]||MB.use.caller);if(uc&&uc!=='new')p[0].useClientId=uc;
    const j=await mbCall('/callback',{people:p,date:CB.date||cbDefault(),reason:CB.reason,note:CB.note,callerName:[D.first,D.last].filter(Boolean).join(' '),logText:mbLog()});
    if(j.error)CB.err=j.error;else CB.res=j}catch(err){CB.err=err.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':err.message}
   CB.busy=false;render()}});
@@ -1178,7 +1179,7 @@ document.addEventListener('change',e=>{if(e.target.dataset.casual!==undefined){D
  const k=e.target.dataset.t;if(!k)return;const v=e.target.dataset.v;
  if(Array.isArray(D[k])){D[k]=e.target.checked?[...D[k],v]:D[k].filter(x=>x!==v)}else D[k]=v;
  if(k==='who'){D.over18='';D.kids=[{name:'',age:'',yrs:''}];D.slot=null;D.slot2=null}if(k==='styles'){D.slot=null;D.slot2=null}if(k==='over18'&&v==='yes')D.parentComing='';render()});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cb)return;
  if(b.dataset.si){SI.name=b.dataset.si;SI.err='';siRender();return}
  if(b.dataset.siGo){siGo();return}
  if(b.dataset.siSkip){SI.open=false;siRender();return}
@@ -1595,9 +1596,9 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20261230-0520';
+const BUILD='20261230-0530';
 (function(){let ready=null,ban=null;
- const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||D.first||D.last||D.mobile||D.email)}catch(_){return true}};
+ const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
  const tryGo=()=>{if(!ready)return;if(!busy())return go();if(!ban){ban=document.createElement('button');ban.type='button';ban.id='upd-ban';ban.textContent='Update ready: reloads after this call (click to reload now)';ban.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:90;background:#fff7e6;color:#7a5200;border:1px solid #f5d48a;border-radius:8px;padding:8px 14px;font:600 13px/1.3 system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)';ban.onclick=()=>{if(!busy()||confirm('Reload now? Anything typed for this call will be cleared.'))go()};document.body.appendChild(ban)}};
  async function check(){if(ready)return tryGo();try{const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]>BUILD){ready=m[1];tryGo()}}catch(_){}}
