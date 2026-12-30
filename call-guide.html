@@ -3,6 +3,8 @@
 #ov .box{grid-template-rows:56px auto 1fr}
 .obprac{background:#fbf0dc;color:#8a5a00;border-bottom:1px solid #f0dcb0;padding:7px 18px;font-size:13.5px;line-height:1.35}
 .obprac b{font-weight:700}
+.cbk{margin-top:16px}
+.cbk.box{background:var(--panel);border:1px solid var(--line);display:grid;gap:10px}
 </style></head><body>
 <title>Extreme MMA Call Guide</title>
 <meta name="robots" content="noindex,nofollow">
@@ -984,6 +986,27 @@ async function mbRun(silent){if(MB.busy||mbBlockers().length)return;MB.busy=true
  MB.busy=false;silent?mbSafeRender():render()}
 async function mbCheck(){const ids=((MB.res&&MB.res.people)||[]).map(p=>p.chosen).filter(x=>x&&x!=='new');if(!ids.length||MB.busy)return;MB.busy=true;MB.err='';render();
  try{const j=await mbCall('/check',{clientIds:ids});j.clients.forEach(c=>{MB.texts[c.id]=c.flags})}catch(e){MB.err=e.message}MB.busy=false;render()}
+// Inbound "Not ready to book? Schedule a call back" (Paul 30 Dec): saves ONE contact log with a follow-up date. No booking, no text.
+const CB={open:false,date:'',reason:'',note:'',busy:false,res:null,err:''};
+const cbYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function cbDefault(){const d=new Date();d.setDate(d.getDate()+7);return cbYmd(d)}
+function cbHtml(){const d=CB.date||cbDefault();const dd=new Date(d+'T12:00:00');const day=dd.toLocaleDateString('en-AU',{weekday:'long'});
+ if(CB.res&&CB.res.ok)return `<div class="cbk box ok"><b>Call back set for ${dd.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'})}${CB.res.due&&CB.res.due!==d?' (moved to '+esc(CB.res.due)+', the next working day)':''}.</b> ${esc((CB.res.done||[]).join(' · '))}${CB.res.checked?' · checked in Mindbody':''} · <a href="${esc(CB.res.profileUrl||'#')}" target="_blank" rel="noopener">Open profile</a></div>`;
+ if(!CB.open)return `<div class="cbk"><button type="button" class="back" data-cb="open">Not ready to book? Schedule a call back</button></div>`;
+ const miss=[];if(!SES.get())miss.push('sign in with your PIN');if(!D.first||!D.last)miss.push('first and last name');if(!D.mobile)miss.push('mobile');
+ return `<div class="cbk box"><b>Schedule a call back</b><p class="say">"No worries at all. I'll give you a call on ${esc(day)} to see how you're going. Is that a good time?"</p>
+ <div class="fields"><label class="f">Call back on<input type="date" data-cbf="date" value="${d}" min="${cbYmd(new Date())}"></label><label class="f">Note (optional)<input data-cbf="note" value="${esc(CB.note)}" placeholder="e.g. wants the all-styles price"></label></div>
+ <div class="group"><span>Why not booking yet?</span><div class="ticks">${['Wants prices first','Thinking about it','Checking with partner','Timing'].map(r=>`<label><input type="radio" name="cbr" data-cbf="reason" value="${r}" ${CB.reason===r?'checked':''}> ${r}</label>`).join('')}</div></div>
+ ${miss.length?`<p class="chk bad">Needed first: ${miss.join(', ')}.</p>`:''}
+ <div class="nav"><button type="button" class="back" data-cb="close">Cancel</button><button type="button" class="next" data-cb="save" ${CB.busy||miss.length?'disabled':''}>${CB.busy?'Saving…':'Set call back in Mindbody'}</button></div>${CB.err?`<p class="chk bad">${esc(CB.err)}</p>`:''}<p class="note">Saves one note on their Mindbody profile (new or existing) with this follow-up date. They come up on the call list that day. No booking, no text.</p></div>`}
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('[data-cbf]');if(!f)return;CB[f.dataset.cbf]=f.value;if(f.dataset.cbf!=='note')render()});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cb]');if(!b)return;const a=b.dataset.cb;
+ if(a==='open'){CB.open=true;CB.err='';render()}else if(a==='close'){CB.open=false;render()}
+ else if(a==='save'&&!CB.busy){CB.busy=true;CB.err='';render();
+  try{const p=mbPeople().slice(0,1);const ch=MB.res&&MB.res.people&&MB.res.people[0]&&MB.res.people[0].chosen;if(p[0]&&ch&&ch!=='new')p[0].chosen=ch;
+   const j=await mbCall('/callback',{people:p,date:CB.date||cbDefault(),reason:CB.reason,note:CB.note,callerName:[D.first,D.last].filter(Boolean).join(' '),logText:mbLog()});
+   if(j.error)CB.err=j.error;else CB.res=j}catch(err){CB.err=err.message==='Failed to fetch'?'Couldn\'t reach the booking tool. Check the internet and try again.':err.message}
+  CB.busy=false;render()}});
 // REAL bookings: step 1 /prepare (profiles + $0 pass), step 2 /book (Text must read back ON first), then confirmations.
 async function mbReal(){if(MB.busy||!MB.res)return;
  if(!(MB.done&&MB.done.booked)&&((MB.prep&&mbSig()!==MB.prepSig)||(!MB.prep&&mbSig()!==MB.sig))){mbReset();MB.open=true;await mbRun();MB.err=MB.err||'Details changed, so Mindbody was checked again. Look over the result, then press Book for real again.';render();return}
@@ -1111,6 +1134,7 @@ function bookStep(){const mixed=youngKids()&&teenKids();const first=kid()&&(youn
  <div class="slots"><div class="week">${[0,1,2,3,4,5,6,7,8,9].map(i=>{const d=new Date();d.setDate(d.getDate()+i*7);return `<button data-w="${i}" class="${week===i?'pick':''}">${i===0?'Next 7 days':'From '+d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}</button>`}).join('')}<span class="note">${gradingNote()}Live from Mindbody (updated ${esc(LIVE_AT)}): cancelled classes are hidden and spots left are real. Limit: 3 introduction lesson bookings per front desk consultant on shift. A group coming together counts as 1.</span></div>
  ${mixed?`<div class="group"><span>${esc(kidNames(k=>KIDAGES.includes(k.age)))} (kids class)</span></div>`:''}${slotGrid(first,'slot')}
  ${mixed?`<div class="group"><span>${esc(kidNames(k=>k.age==='13+'))} (13+, adults intro, from 6pm)</span></div>${slotGrid('adult','slot2')}`:''}</div>
+ ${cbHtml()}
  <div class="note"><ul><li>Wants mornings or lunch? Suggest an evening or weekend introduction lesson first: "Our introduction lessons have designated coaches who teach people their first lesson. Morning and lunch classes only have one coach, so it\'s not the same experience."</li><li>Under 18? Don\'t book them into the morning (6:45am) classes. Their first class is an evening class, with the parent there to sign in person. Only exception: the parent comes to the morning class with them.</li><li>If mornings or lunch are a deal breaker, book it without fuss. Mornings: Wednesday or Friday at 6:45am, and take their email for the waiver. Lunch: 12pm Muay Thai Monday to Thursday, BJJ No-Gi Monday to Friday (adults).</li><li>Neither time works? If they ask for a day ("Anything on Friday?"), check that day and book it. Flat out this week? Tap "The week after" and offer two spots then.</li><li>Unsure: "We book out fast. Let's pencil you in, and if you can't make it, just let us know."</li></ul></div>`}
 // Casual visitor (Paul 29 Dec): in Melbourne under 3 months. Booked with no free trial pass, pays a casual pass at
 // reception, doesn't count towards the 3 intros an hour. Log heading "CASUAL VISITOR – ...".
@@ -1363,7 +1387,7 @@ setInterval(()=>{if(!SES.get()&&D.staff&&!SI.open){D.staff='';render();siOpen('Y
 const OV={open:false,inner:false,ids:[],i:0,step:'script',home:null,y:0};
 function ovIds(){const D2=CL.data||{};const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]);const out=[];for(const k of Object.keys(CL_G)){let rs=rows.filter(r=>r.group===k);if(k==='callback'&&!CL.showOld)rs=rs.filter(r=>!r.older);out.push(...rs.map(r=>r.id))}return out}
 function addDays(n){const d=new Date(whoToday()+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
-function ovFresh(){Object.assign(D,{first:'',last:'',mobile:'',email:'',email2:'',source:[],who:'',over18:'',styles:[],kids:[{name:'',age:'',yrs:''}],slot:null,slot2:null,friends:[]});KNOWN={};if(typeof mbReset==='function')mbReset();seen.clear();OUT.date='';OUT.note=''}
+function ovFresh(){Object.assign(D,{first:'',last:'',mobile:'',email:'',email2:'',source:[],who:'',over18:'',styles:[],kids:[{name:'',age:'',yrs:''}],slot:null,slot2:null,friends:[]});if(typeof CB!=='undefined')Object.assign(CB,{open:false,date:'',reason:'',note:'',busy:false,res:null,err:''});KNOWN={};if(typeof mbReset==='function')mbReset();seen.clear();OUT.date='';OUT.note=''}
 async function ovOpen(id){if(!OV.open)OV.y=scrollY;OV.ids=ovIds();OV.i=Math.max(0,OV.ids.indexOf(id));OV.open=true;OV.step='script';ovUnmount();ovFresh();
  document.getElementById('ov').hidden=false;document.body.style.overflow='hidden';ovRender();
  await clStart(id);
