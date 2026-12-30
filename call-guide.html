@@ -250,6 +250,12 @@ body.compact #menu-panel{display:none}
 .board .bctl .ini{width:32px;height:32px;border-radius:50%;border:1px solid #f6caca;background:#fdecec;color:#c8101a;font-weight:700;font-size:12px;cursor:pointer}
 .board .bctl .ini:hover{background:#e3121b;color:#fff;border-color:#e3121b}
 #fs-tip{position:fixed;right:18px;top:62px;z-index:80;background:#fff;color:#4a5160;border:1px solid #e5e7eb;padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.board .ch .qh{position:relative;width:18px;height:18px;margin-left:6px;border-radius:50%;border:1px solid #d1d5db;background:#fff;color:#4a5160;font:600 11px/16px Inter,-apple-system,sans-serif;padding:0;cursor:help;vertical-align:2px}
+.board .ch .qh:hover,.board .ch .qh.open{border-color:#f6caca;background:#fdecec;color:#c8101a}
+.board .ch .qh::after{content:attr(data-tip);position:absolute;left:-6px;top:24px;width:220px;z-index:30;background:#fff;color:#4a5160;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;font:400 12.5px/1.4 Inter,-apple-system,sans-serif;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.12);white-space:normal;opacity:0;pointer-events:none;transition:opacity .12s}
+.board .ch .qh:hover::after,.board .ch .qh.open::after{opacity:1}
+.board .col:last-child .ch .qh::after,.board .col:nth-last-child(2) .ch .qh::after{left:auto;right:-6px}
+.board .ch .cht{display:flex;align-items:center;width:100%}.board .ch .cht b{display:inline}
 
 </style>
 
@@ -1191,6 +1197,7 @@ document.addEventListener('keydown',e=>{if(OV.open&&e.key==='Escape')ovClose()},
 // Prospects (new leads + call-backs) are split by temperature. New = not spoken to yet. Hot = spoke, keen, wants to book within
 // 7 days or asked for times. Warm = interested but not ready (call back within 30 days). Cold = no answer after 6 tries, or call-back
 // more than 30 days out. Mindbody's Hot/Warm/Cold log types are used when the note doesn't say.
+const BD_HELP={new:'Enquired, not spoken to yet. Call within 5 minutes.',hot:'Spoke to them and they are keen to book within a week.',warm:'Interested but not ready. Call back within a month.',cold:'11 calls with no answer, or a call-back more than a month away.',noshow:"Booked but didn't come and isn't signed in. Check with the consultant if the sheet is blank.",cancelled:'Cancelled or replied N. Offer a new time.',trial:"Came in about a month ago but didn't join. Ask what held them back."};
 const BD_COLS=[['new','New','#d93025'],['hot','Hot','#e8710a'],['warm','Warm','#f9ab00'],['cold','Cold','#4a90d9'],['noshow','No-shows','#7b5cc4'],['cancelled','Cancelled','#5f6368'],['trial','Trial members','#1e8e3e']];
 const BD={q:'',open:{},list:false};
 // ==== Hot / Warm / Cold rules (Paul 30 Dec): change these to change the board ====
@@ -1223,11 +1230,13 @@ function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase(
  const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
  let h=`<div class="board"><div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
  for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
-  h+=`<div class="col"><div class="ch" style="--c:${c}"><b>${l}</b><span class="n">${rs.length}</span>${due?`<span class="due">${due} due today</span>`:''}</div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
+  h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button></span><span class="n">${rs.length}</span>${due?`<span class="due">${due} due today</span>`:''}</div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
  h+=`</div><div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
 document.addEventListener('input',e=>{if(e.target.id==='bd-q'){BD.q=e.target.value;const p=e.target.selectionStart;outRender();const n=document.getElementById('bd-q');if(n){n.focus();n.setSelectionRange(p,p)}}});
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tile[data-clstart]');if(t&&e.key==='Enter')clStart(t.dataset.clstart)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bdlist]');if(b){BD.list=b.dataset.bdlist==='1';outRender();if(!BD.list)document.body.classList.add('board-on')}});
+
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('.qh');document.querySelectorAll('.qh.open').forEach(x=>{if(x!==q)x.classList.remove('open')});if(q){e.stopPropagation();q.classList.toggle('open')}},true);
 
 // ---- Outbound board header controls + full screen (Paul 30 Dec: no banner, no left rail; pilot staff only) ----
 // On Outbound the guide's banner is hidden and its few controls sit in the board's header row. Inbound looks as before.
