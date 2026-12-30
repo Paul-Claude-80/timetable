@@ -244,6 +244,23 @@ body.board-on{overflow:hidden}
 #ov .quick button.corr:hover{background:#fdecec}
 #ov .chk.warn{background:#fff7e6;border:1px solid #f5d48a;color:#7a5200;padding:10px 12px;border-radius:8px}
 #ov .ovsay .say{font-size:1.25rem;font-weight:600;margin:6px 0}
+/* Paul 30 Dec: notes in point form; whole script column scrolls; slim end bar */
+#ov .who .notes .orig{display:flex;gap:8px;align-items:baseline;margin:2px 0 4px;font-size:.9rem}
+#ov .who .notes .orig span{color:var(--muted);min-width:104px;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+#ov .who .notes .orig i{color:var(--muted);font-style:normal;font-size:.8rem}
+#ov .who .notes ul.pts{margin:2px 0 8px;padding-left:18px}#ov .who .notes ul.pts li{margin:1px 0;line-height:1.3}
+#ov .who .notes .nh{display:block;margin:8px 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+#ov .who .notes p{margin:4px 0 0}
+#ov .flow{overflow-y:auto;overflow-x:hidden;display:block;padding-bottom:0}
+#ov .bookwrap{flex:none;overflow:visible;min-height:0}
+#ov .bookwrap .grid.inb{height:auto;align-items:start}
+#ov .bookwrap .rail{max-height:none;position:sticky;top:0}
+#ov .bookwrap .main{overflow:visible;padding-bottom:16px}
+#ov .ovend{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:8px -24px 0;padding:6px 24px;border-top:1px solid var(--line);gap:8px;flex-wrap:nowrap;white-space:nowrap;box-shadow:0 -6px 14px rgba(0,0,0,.06)}
+#ov .ovend .lbl{font-size:.9rem}
+#ov .ovend .end{font-size:.9rem;padding:6px 12px;border-radius:8px;border-width:1px;font-weight:600}
+#ov .ovend .small{font-size:.8rem;margin-left:auto;white-space:nowrap}
+#ov .flow .scroll{overflow:visible;flex:none}
 /* Outbound: no banner; controls live in the board header (Paul 30 Dec). Pilot staff only. */
 body.compact #menu-panel{display:none}
 .board .bctl{display:inline-flex;align-items:center;gap:8px;margin-left:6px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -1024,7 +1041,7 @@ function obClass(){const r=OUT.fromList||{},w=String(r.why||'');const m=w.match(
 function obScript(){const g=OUT.group,say=t=>`<p class="say">"${esc(obFill(t))}"</p>`,rep=t=>`<p class="note" style="margin:-4px 0 8px 14px">(${esc(t)})</p>`,K=obKnown(),me=D.staff&&D.staff!=='Other'?D.staff:'[your name]';
  const kidP=!!(OUT.pick&&OUT.pick.kid),par=kidP&&OUT.pick.parent&&OUT.pick.parent.name?String(OUT.pick.parent.name).split(' ')[0]:'',talk=par||(OUT.pick&&OUT.pick.first)||'[first name]';
  const missed=obMissedWhen(),lesson=kidP?`${OUT.pick.first}'s introduction lesson`:'your introduction lesson';
- const why={noshow:`I was just calling regarding ${lesson}. We missed you ${missed}. And I was calling just to see, would you like to reschedule for another day?`,prospect:"I was just calling regarding your online enquiry you made with us.",cancelled:`I was just giving you a call. I noticed that you ended up cancelling your booking ${obCancelWhen()}. I was just seeing if you wanted to reschedule. We've got some spots available this week.`,callback:"You asked us to give you a call back, so I'm just calling you back.",trial:"You came in for a trial about a month ago, and I just wanted to see how you found it."}[g]||'';
+ const why={noshow:`I was just calling regarding ${lesson}. We missed you ${missed}. And I was calling just to see, would you like to reschedule for another day?`,prospect:(()=>{const r=OUT.fromList||{};const ch=typeof OV_CHAN!=="undefined"?OV_CHAN[ovOrigin(r)]:"";return `I'm just following up regarding the enquiry you made with us${ch?" through "+ch:" online"}.`})(),cancelled:`I was just giving you a call. I noticed that you ended up cancelling your booking ${obCancelWhen()}. I was just seeing if you wanted to reschedule. We've got some spots available this week.`,callback:(()=>{const r=OUT.fromList||{};const ch=typeof OV_CHAN!=='undefined'?OV_CHAN[ovOrigin(r)]:'';const sp=typeof ovSpoken==='function'?ovSpoken(ovPoints((r.enq&&r.enq.text)||(r.last&&r.last.text)||'')):'';return `I'm just following up regarding the enquiry you made with us${ch?' through '+ch:''}.`+(sp?` It says here ${sp}. Is that right?`:'')})(),trial:"You came in for a trial about a month ago, and I just wanted to see how you found it."}[g]||'';
  let h=`<h3 class="obh">Opening</h3>`+say(g==='noshow'||g==='cancelled'?`Hi, is this ${talk}?`:`Hi, is that ${talk}?`)+rep('Wait: "Yes, it is."')+say(`Hi ${talk}, it's ${me}${g==='noshow'||g==='cancelled'?' calling':''} from Extreme Mixed Martial Arts. How are you today?`)+rep('Wait: "Good, thanks."')+(why?say(why):'');
  if(g==='prospect'){if(K.who==='child'&&K.age)h+=say(`I noticed you're enquiring about your child who's ${K.age} years old. Is that correct?`)+rep('"Fantastic."');else if(K.who==='child')h+=say("I noticed you're enquiring for your child. Is that correct?")+rep('"Fantastic."');if(K.style&&K.style!=='MMA')h+=say(`I noticed you said you're interested in trying our ${K.style} class. Is that right?`)+rep('"Yes." "Great."');else if(K.style==='MMA')h+=say("I noticed you mentioned MMA. We do Muay Thai, BJJ and Wrestling, which make up MMA. Which one would you like to start with?")}
  if(arguments[0]==='open')return h;
@@ -1088,7 +1105,7 @@ function clHtml(){const D2=CL.data;let h=`<div class="card" style="padding:16px 
  for(const k of Object.keys(CL_G)){let rs=rows.filter(r=>r.group===k);const old=rs.filter(r=>r.older);if(k==='callback'&&!CL.showOld)rs=rs.filter(r=>!r.older);
   h+=`<h3 class="obh">${CL_G[k][0]} ${CL_G[k][1]} <span style="font-weight:400">(${rs.length})</span></h3>`;
   if(!rs.length&&!(k==='callback'&&old.length))h+=`<p class="meta">${k==='cancelled'&&(D2.notes||[]).some(n=>/booking sheet/.test(n))?'Comes from the booking sheet (not connected yet in this test version).':'No one today.'}</p>`;
-  h+=rs.map(r=>`<div class="clrow${CL.next===r.id?' next':''}" data-row="${esc(r.id)}"${r.came?' style="background:#e8f4ea"':r.check?' style="background:#fff3cd"':''}>${phHtml(r.photo,r.name)}<div class="clmain"><a href="#" class="clname" title="Click to call" data-clstart="${esc(r.id)}"><b>${esc(r.name)}</b></a>${CL.tag&&CL.tag[r.id]?`<span class="cltag ${CL.tag[r.id].cls}">${esc(CL.tag[r.id].t)}</span>`:''}${CL.next===r.id?'<span class="cltag good">Next up →</span>':''} ${r.mobile?`<a class="cltel" href="tel:${esc(r.mobile)}" title="Click to call (dials too)" data-clstart="${esc(r.id)}" data-cltel="1">${esc(fmtNum(r.mobile.replace(/\D/g,'')))}</a>`:'<span class="meta">no mobile</span>'} ${r.came?'<div class="c" style="color:#1b5e20;font-weight:700">Came but not signed in: sign them in to the class in Mindbody. Not a no-show, no call needed.</div>':r.check?'<div class="c" style="color:#8a5a00;font-weight:700">Check with the consultant first: no sign-in and no result recorded on the booking sheet. Only call if they really didn\'t come.</div>':''}<span class="meta">· Call ${r.callN} of 20${/^Follow-up /.test(r.why)?'':' · '+esc(r.why)}</span>${r.followup?` <span class="meta ${r.followup<t?'due':''}">· Follow up ${esc(whoDate(r.followup))}${r.followup<t?' (overdue)':''}</span>`:''}
+  h+=rs.map(r=>`<div class="clrow${CL.next===r.id?' next':''}" data-row="${esc(r.id)}"${r.came?' style="background:#e8f4ea"':r.check?' style="background:#fff3cd"':''}>${phHtml(r.photo,r.name)}<div class="clmain"><a href="#" class="clname" title="Click to call" data-clstart="${esc(r.id)}"><b>${esc(r.name)}</b></a>${CL.tag&&CL.tag[r.id]?`<span class="cltag ${CL.tag[r.id].cls}">${esc(CL.tag[r.id].t)}</span>`:''}${CL.next===r.id?'<span class="cltag good">Next up →</span>':''} ${r.mobile?`<a class="cltel" href="tel:${esc(r.mobile)}" title="Click to call (dials too)" data-clstart="${esc(r.id)}" data-cltel="1">${esc(fmtNum(r.mobile.replace(/\D/g,'')))}</a>`:'<span class="meta">no mobile</span>'} ${r.came?'<div class="c" style="color:#1b5e20;font-weight:700">Came but not signed in: sign them in to the class in Mindbody. Not a no-show, no call needed.</div>':r.check?'<div class="c" style="color:#8a5a00;font-weight:700">Check with the consultant first: no sign-in and no result recorded on the booking sheet. Only call if they really didn\'t come.</div>':''}<span class="meta">· Call ${r.callN} of 11${/^Follow-up /.test(r.why)?'':' · '+esc(r.why)}</span>${r.followup?` <span class="meta ${r.followup<t?'due':''}">· Follow up ${esc(whoDate(r.followup))}${r.followup<t?' (overdue)':''}</span>`:''}
    ${(r.also||[]).length?`<div class="c meta">Also: ${esc(r.also.join(' · '))}</div>`:''}${r.last?`<div class="c meta"><b>${esc(whoDate(r.last.at))}${r.last.by?' '+esc(r.last.by):''}:</b> ${esc(r.last.text.length>160?r.last.text.slice(0,160)+'…':r.last.text)}</div>`:'<div class="c meta">No notes yet.</div>'}</div><button type="button" class="copy" style="width:auto;margin:0" data-clstart="${esc(r.id)}">Start</button></div>`).join('');
   if(k==='callback'&&old.length&&!CL.showOld)h+=`<button type="button" class="skip" data-clold="1">Show ${old.length} older overdue (2 to 4 weeks)</button>`}
  if((D2.deskFix||[]).length)h+=`<h3 class="obh" style="margin-top:14px">Desk to fix (not calls)</h3>`+D2.deskFix.map(x=>`<p class="meta">• <b>${esc(x.name)}</b>: ${esc(x.text)}</p>`).join('');
@@ -1101,7 +1118,7 @@ function outRender(){const el=document.getElementById('outbound');if(!el)return;
  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="ob-q" value="${esc(OUT.q)}" placeholder="0412 345 678 or Jane Smith" style="flex:1;min-width:220px;font-size:1.1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)"><button type="button" class="copy" style="width:auto;margin:0" data-obfind="1" ${OUT.busy&&!R?'disabled':''}>Find</button></div>
  ${OUT.err?`<p class="chk bad">${esc(OUT.err)}</p>`:''}${OUT.busy&&!R?'<p class="note">Looking them up in Mindbody…</p>':''}</div>`;
  if(R&&!p){h+=`<div class="who" style="margin-top:12px">${(R.people||[]).length?(R.people.map(x=>`<div>${whoCard(x)}<button type="button" class="copy" style="width:auto;margin:6px 0 0" data-obpick="${esc(x.id)}">Call ${esc(x.first||x.name)}</button></div>`).join('')+(R.more?`<p class="meta">${R.more} more match. Add more of the name or use the mobile.</p>`:'')):`<div class="wc"><div class="nm2">No one found</div><p class="meta">Check the spelling, or try the mobile.</p></div>`}</div>`}
- if(p){h+=`<div class="who" id="ob-calling" style="margin-top:12px"><div class="top" style="justify-content:space-between"><b>Calling</b><span><b style="font-size:1.1rem">Call ${OUT.n||'…'} of 20</b> ${(R.people||[]).length>1?'<button type="button" class="skip" data-obback="1">Pick someone else</button>':''}</span></div>${whoCard(p)}</div>
+ if(p){h+=`<div class="who" id="ob-calling" style="margin-top:12px"><div class="top" style="justify-content:space-between"><b>Calling</b><span><b style="font-size:1.1rem">Call ${OUT.n||'…'} of 11</b> ${(R.people||[]).length>1?'<button type="button" class="skip" data-obback="1">Pick someone else</button>':''}</span></div>${whoCard(p)}</div>
   <div class="card" style="margin-top:12px;padding:16px 18px"><h3 class="obh">Why are we calling?</h3><div class="obbtns">${OB_GRP.map(([k,l])=>`<button type="button" class="obo ${OUT.group===k?'on':''}" data-obg="${k}">${l}</button>`).join('')}</div>${OUT.group?'':'<p class="note">Pick one. (Pre-picked from their log when we can tell.)</p>'}${OUT.group?obScript():''}</div>
   <div class="card" style="margin-top:12px;padding:16px 18px">${obOutcomeHtml()}</div>`}
  el.innerHTML=h}
@@ -1159,20 +1176,40 @@ function ovFinish(){const id=OV.ids[OV.i];if((MB.done&&MB.done.booked)||OUT.outc
 // One-tap outcomes (didn't pick up): save, then straight back to the dashboard. Saving follows OUTBOUND_WRITES (off = preview only).
 async function ovQuick(o){OUT.outcome=o;OUT.reason='';OUT.note='';OUT.prev=null;OUT.saved=null;
  try{OUT.prev=await mbCall('/outbound-log',obBody(true));if(OUT.mode==='live'||OUT.mode==='test')await obSave()}catch(_){}ovFinish()}
+
+// Notes for the caller in point form (Paul 30 Dec): how they first enquired, then short points from the enquiry note.
+function ovOrigin(r){if(r.origin)return r.origin;const w=String(r.why||'')+' '+((r.enq&&r.enq.text)||'')+' '+((r.last&&r.last.text)||'');
+ if(/\bmia\b|chat ?bot/i.test(w))return 'Website chat (Mia)';if(/website enquiry|booking form|web ?form/i.test(w))return 'Web form';if(/\bemail/i.test(w))return 'Email';return ''}
+function ovPoints(t){t=String(t||'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();if(!t)return [];const out=[];
+ const par=[];t=t.replace(/\(([^)]{6,})\)/g,(m,x)=>{par.push(x);return '.'});
+ const junk=/^(outbound call|call \d|following up|no answer|left (a )?voicemail|lvm|called|auto-created|website enquiry|chatbot lead)/i;
+ const push=s=>{s=s.replace(/^[\s,;.+\-–]+|[\s,;.]+$/g,'').replace(/^(and|plus)\s+/i,'');if(s.length<3||junk.test(s))return;s=s.replace(/^WEBSITE ENQUIRY\s*[–-]\s*/i,'');s=s.charAt(0).toUpperCase()+s.slice(1);if(!out.some(x=>x.toLowerCase()===s.toLowerCase()))out.push(s)};
+ for(const p of par)p.split(/;|\s\+\s|\splus\s/i).forEach(push);
+ t.split(/(?<=[.!?])\s+|;/).forEach(s=>{s=s.replace(/^Outbound call following up on [^.]*?(email|enquiry|form)\s*/i,'');push(s)});
+ return out.slice(0,7)}
+function ovSpoken(pts){const said=[];for(let p of pts){if(/^asked about|^left|^no answer/i.test(p))continue;p=p.replace(/&/g,'and').replace(/\//g,' and ').replace(/\b(\d+)\s?yo\b/i,'$1-year-old').replace(/\bJan\b/,'January').replace(/\bFeb\b/,'February');
+ let m;if((m=p.match(/^(\d+)-year-old (son|daughter|boy|girl) (\w+)/i)))p=`you've got ${/^(8|11|18)\b/.test(m[1])?'an':'a'} ${m[1]}-year-old ${m[2].toLowerCase()}, ${m[3]}`;
+ else if(/^complete beginner|^beginner/i.test(p))p="you're a "+p.charAt(0).toLowerCase()+p.slice(1);
+ else if(/^(interested|keen|looking|moving|new to|wanting|after)\b/i.test(p))p="you're "+p.charAt(0).toLowerCase()+p.slice(1);
+ else p=p.charAt(0).toLowerCase()+p.slice(1);said.push(p);if(said.length>=3)break}
+ return said.length?said.length===1?said[0]:said.slice(0,-1).join(', ')+', and '+said[said.length-1]:''}
+const OV_CHAN={'Web form':'our web form','Website chat (Mia)':'the chat on our website','Text (SMS)':'a text message','Email':'email','Missed call / voicemail':'a phone message','Phone call':'a phone call','Walk-in':'when you dropped in','Social media message':'social media'};
 function ovWho(){const r=OUT.fromList||{},p=OUT.pick||{},L=p.log;const name=p.name||r.name||'';const tel=p.mobile||r.mobile||'';
  const notes=[];if(L){notes.push([L.created||'',L.by||'',L.text||'']);for(const c of (L.comments||[]))notes.push([c.at||c.created||'',c.by||'',c.text||''])}else if(r.last)notes.push([r.last.at,r.last.by,r.last.text]);
  notes.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
  return `${phHtml(p.photo||r.photo,name)}<h2>${esc(name)}</h2>${tel?`<a class="tel" href="tel:${esc(tel.replace(/\s/g,''))}">${esc(tel)}</a>`:''}
  <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 11':''}</div><div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
- <div class="notes"><b>Latest notes</b>${notes.slice(0,6).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b> ${esc(String(n[2]).slice(0,260))}</p>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
+ <div class="notes"><div class="orig"><span>Original enquiry</span><b>${esc(ovOrigin(r)||'Unknown')}</b>${r.enq&&r.enq.at?`<i>${esc(whoDate(r.enq.at))}</i>`:''}</div>${r.heard?`<div class="orig"><span>Heard about us</span><b>${esc(r.heard)}</b></div>`:''}
+ ${(()=>{const pts=ovPoints((r.enq&&r.enq.text)||(notes.length?notes[notes.length-1][2]:''));return pts.length?`<ul class="pts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''})()}
+ <b class="nh">Since then</b>${notes.filter(n=>!(r.enq&&String(n[0]).slice(0,16)===String(r.enq.at).slice(0,16)&&notes.length>1)).slice(0,5).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b></p><ul class="pts">${(ovPoints(n[2]).length?ovPoints(n[2]):[String(n[2]).slice(0,160)]).slice(0,4).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
 function ovTop(){if(!OV.open)return;const n=OV.ids.length,r=OUT.fromList||{};const done=(MB.done&&MB.done.booked)||(OUT.saved&&OUT.saved.ok);
  document.getElementById('ov-bar').innerHTML=`<button type="button" data-ov="prev" ${OV.i<=0?'disabled':''} aria-label="Previous person">←</button><b>${esc(r.name||'')}</b><span class="meta" style="color:#cfd4d8">${OV.i+1} of ${n} · ${esc((CL_G[r.group]||['',''])[1])}</span><button type="button" data-ov="next" ${OV.i>=n-1?'disabled':''} aria-label="Next person">→</button><span class="sp"></span>
   <button type="button" data-ov="finish" class="${done?'fin':''}">${done?'Done → back to list':'Back to list'}</button><button type="button" class="x" data-ov="close" aria-label="Close">✕</button>`;
  document.getElementById('ov-who').innerHTML=OUT.pick||r.name?ovWho():'';
  const e=document.getElementById('ov-end');if(e)e.innerHTML=ovEnd()}
 function ovEnd(){const booked=MB.done&&MB.done.booked;return `<span class="lbl">How did it end?</span>
- <button type="button" class="end ${booked?'yes':''}" data-ov="booked" ${booked?'':'title="Finish the booking steps above first"'}>${booked?'Booked ✓ → back to list':'Booked (finish the steps above)'}</button>
- <button type="button" class="end" data-ov="d:callback">Requested a call back 📅</button><button type="button" class="end" data-ov="d:notready">Not ready / too busy 📅</button>
+ <button type="button" class="end ${booked?'yes':''}" data-ov="booked" ${booked?'':'title="Finish the booking steps above first"'}>${booked?'Booked ✓ → back to list':'Booked'}</button>
+ <button type="button" class="end" data-ov="d:callback">Call back 📅</button><button type="button" class="end" data-ov="d:notready">Not ready 📅</button>
  <span class="small"><a href="#" data-ov="d:notinterested">Not interested</a> · <a href="#" data-ov="d:nofit">Not a good fit</a> · <a href="#" data-ov="d:optout">Opted out (STOP)</a></span>`}
 function ovRender(){if(!OV.open)return;const r=OUT.fromList||{},f=document.getElementById('ov-flow');
  if(!OUT.pick){ovUnmount();f.innerHTML=`<p class="note">${OUT.busy?'Looking them up in Mindbody…':esc(OUT.err||'Loading…')}</p>`;ovTop();return}
