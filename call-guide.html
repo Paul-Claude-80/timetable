@@ -261,6 +261,17 @@ body.board-on{overflow:hidden}
 #ov .ovend .end{font-size:.9rem;padding:6px 12px;border-radius:8px;border-width:1px;font-weight:600}
 #ov .ovend .small{font-size:.8rem;margin-left:auto;white-space:nowrap}
 #ov .flow .scroll{overflow:visible;flex:none}
+#ov .nrb{margin:14px 0 4px;border-top:1px dashed #d5d9de;padding-top:10px}
+#ov .nrb .nrt{background:none;border:0;color:#4a5160;font-weight:600;font-size:.95rem;cursor:pointer;padding:4px 0}
+#ov .nrb .nrbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+#ov .nrb .nro{border:1px solid #d5d9de;background:#fff;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}
+#ov .nrb .nro.on{background:#fdecec;border-color:#f6caca;color:#c8101a}
+#ov .nrb .small{font-size:.82rem;margin-left:6px}#ov .nrb .small a{color:var(--muted)}
+#ov .nrb .nrf{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:6px}
+#ov .nrb .nrf label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:3px}
+#ov .nrb .nrf input{padding:7px 9px;border:1px solid #d5d9de;border-radius:8px;font-size:.95rem}
+#ov .nrb .nrsave{background:#1e7a3a;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+#ov .nrb .nrsave:disabled{opacity:.4;cursor:default}
 /* Outbound: no banner; controls live in the board header (Paul 30 Dec). Pilot staff only. */
 body.compact #menu-panel{display:none}
 .board .bctl{display:inline-flex;align-items:center;gap:8px;margin-left:6px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -278,6 +289,7 @@ body.compact #menu-panel{display:none}
 .board .ch .qh:hover::after,.board .ch .qh.open::after{opacity:1}
 .board .col:last-child .ch .qh::after,.board .col:nth-last-child(2) .ch .qh::after{left:auto;right:-6px}
 .board .ch .cht{display:flex;align-items:center;width:100%}.board .ch .cht b{display:inline}
+#cg-home{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;margin-right:12px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#4a5160;font:500 13px Inter,-apple-system,sans-serif;text-decoration:none;vertical-align:middle}#cg-home:hover{background:#fdecec;color:#c8101a}
 
 </style>
 
@@ -1230,13 +1242,16 @@ function ovRender(){if(!OV.open)return;const r=OUT.fromList||{},f=document.getEl
   <div class="bigbtns"><button type="button" data-ov="script">← Back to the script</button><button type="button" class="yes" data-ov="savefinish">Save → back to list</button></div>`;ovTop();return}
  if(!document.getElementById('ov-book')){f.innerHTML=`<div class="quick"><span class="lbl">Didn't pick up?</span><button type="button" data-ov="q:voicemail">Left voicemail</button><button type="button" data-ov="q:noanswer">No answer</button><button type="button" class="sm" data-ov="q:wrongnumber">Wrong number</button><span class="qsep"></span><span class="lbl">Our list is wrong?</span><button type="button" class="corr" data-ov="c:joined">Already joined</button><button type="button" class="corr" data-ov="c:came">Already came in</button><span class="meta">${esc((OUT.fromList&&OUT.fromList.tryHint)||"")} One tap saves it, books the next try and goes back to the list.</span></div>
   <details class="ovopen" open><summary><b>Opening</b> <span class="meta">· ${esc((CL_G[r.group]||['',''])[1])} · say this first, then carry on with the script below</span></summary><div class="ovsay">${obScript('open').replace('<h3 class="obh">Opening</h3>','')}</div></details>
-  <div class="bookwrap" id="ov-book"></div><div class="ovend" id="ov-end"></div>`;ovMount()}
+  <div class="bookwrap" id="ov-book"></div>`;ovMount()}
  ovTop()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.ov;
  if(a==='close')return ovClose();if(a==='prev')return ovGo(-1);if(a==='next')return ovGo(1);if(a==='finish')return ovFinish();
  if(a==='booked'){if(MB.done&&MB.done.booked)ovFinish();return}
  if(a==='script'){OV.step='script';OUT.outcome='';ovRender();render();return}
  if(a.startsWith('q:'))return ovQuick(a.slice(2));
+ if(a==='nr:open'){NR.open=!NR.open;render();return}
+ if(a==='nr:callback'||a==='nr:notready'){NR.o=a.slice(3);if(NR.o==='notready'&&!NR.date)NR.date=addDays(14);if(NR.o==='callback'&&NR.date===addDays(14))NR.date='';render();return}
+ if(a==='nr:save'){if(NR.date)nrSave();return}
  if(a.startsWith('c:')){OUT.outcome=a.slice(2);OUT.prev=null;OUT.saved=null;OUT.reason='';OUT.note='';OV.step='corr';ovRender();
   (async()=>{try{OUT.prev=await mbCall('/outbound-log',{...obBody(true),name:OUT.pick.name||''})}catch(err){OUT.prev={error:'Couldn\'t check Mindbody: '+err.message}}ovRender()})();return}
  if(a==='corrsave'||a==='corrgo'){(async()=>{const P=OUT.prev||{};if(P.comment&&(OUT.mode==='live'||OUT.mode==='test'))await obSave();
@@ -1248,7 +1263,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!
 document.addEventListener('keydown',e=>{if(OV.open&&e.key==='Escape')ovClose()},true);
 // Keep the overlay in step: outcome previews redraw the outcome page; script steps refresh the bar and the end row.
 {const _or=outRender;outRender=function(){_or();if(!OV.open)return;if(OV.step==='outcome'){const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.obf))ovRender()}else ovTop()}}
-{const _r=render;render=function(){_r();if(OV.open)ovTop()}}
+// Endings live inside the script (Paul 30 Dec): Booked = the booking step finishing; "Not ready to book?" sits on the times steps.
+const NR={open:false,o:'',date:'',note:''};
+function nrHtml(){const say=t=>`<p class="say" style="margin:4px 0">"${esc(t)}"</p>`;
+ if(!NR.open)return `<div class="nrb"><button type="button" class="nrt" data-ov="nr:open">Not ready to book? ▾</button></div>`;
+ const opt=(k,l)=>`<button type="button" class="nro ${NR.o===k?'on':''}" data-ov="nr:${k}">${l}</button>`;
+ let h=`<div class="nrb open"><button type="button" class="nrt" data-ov="nr:open">Not ready to book? ▴</button><div class="nrbtns">${opt('callback','Call back on a date 📅')}${opt('notready','Not ready / too busy 📅')}<span class="small"><a href="#" data-ov="d:notinterested">Not interested</a> · <a href="#" data-ov="d:nofit">Not a good fit</a> · <a href="#" data-ov="d:optout">Opted out (STOP)</a></span></div>`;
+ if(NR.o){h+=NR.o==='callback'?say("No worries at all. When's a good time for me to give you a call back?"):say("That's totally fine. How about I give you a call in a couple of weeks to see how you're going?");
+  h+=`<div class="nrf"><label>Call back on <input type="date" data-nrf="date" value="${esc(NR.date)}" min="${whoToday()}"></label><label>What they said <input data-nrf="note" value="${esc(NR.note)}" placeholder="${NR.o==='notready'?'e.g. busy with work until February':'e.g. call after 5pm'}"></label><button type="button" class="nrsave" data-ov="nr:save" ${NR.date?'':'disabled'}>Save → back to list</button></div>${OUT.mode==='live'?'':`<p class="note">${OUT.mode==='test'?'TEST: only the test profiles save for now.':'Test version: saving is off, so this is a preview only.'}</p>`}`}
+ return h+'</div>'}
+async function nrSave(){OUT.outcome=NR.o;OUT.date=NR.date;OUT.note=NR.note;OUT.reason='';OUT.prev=null;OUT.saved=null;
+ try{OUT.prev=await mbCall('/outbound-log',obBody(true));if(!OUT.prev.error&&(OUT.mode==='live'||OUT.mode==='test'))await obSave()}catch(_){}ovFinish()}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.nrf;if(!k)return;NR[k]=e.target.value;const b=document.querySelector('.nrsave');if(b)b.disabled=!NR.date},true);
+{const _r=render;render=function(){_r();if(!OV.open)return;ovTop();const s=steps[cur],card=document.getElementById('card');if(!card)return;
+ if(/^(Free trial|Book it)$/.test(s.t)&&!(MB.done&&MB.done.booked)){const nav=card.querySelector('.nav');const d=document.createElement('div');d.innerHTML=nrHtml();nav?card.insertBefore(d.firstChild,nav):card.appendChild(d.firstChild)}
+ if(cur===steps.length-1){const nx=card.querySelector('.nav .next');if(nx){nx.textContent='Done → back to the list';nx.dataset.ov='finish'}}}}
+{const _oo=ovOpen;ovOpen=async function(id){NR.open=false;NR.o='';NR.date='';NR.note='';return _oo(id)}}
 
 // ---- Board (DRAFT 30 Dec, Paul): New | Hot | Warm | Cold | No-shows | Cancelled | Trial members ----
 // Prospects (new leads + call-backs) are split by temperature. New = not spoken to yet. Hot = spoke, keen, wants to book within
@@ -1304,7 +1334,10 @@ document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest
  const sv=(p)=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
  const I={fs:sv('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>'),
   fsx:sv('<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>'),
-  rs:sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')};
+  rs:sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),home:sv('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>')};
+ const framed=(()=>{try{return window.top!==window}catch(_){return true}})();
+ const DESK='https://desk.extrememma.workers.dev/';
+ const RS=framed?DESK+'call':'https://booking-sheet.extrememma.workers.dev/call';
  const pilot=()=>{try{return typeof outOn==='function'&&outOn()&&OUTBOUND_STAFF.length>0}catch(_){return false}};
  const who=()=>{try{return (JSON.parse(localStorage.getItem('cgSession')||'{}').name)||''}catch(_){return ''}};
  const browserFs=()=>!document.fullscreenElement&&Math.abs(window.innerHeight-screen.height)<4&&Math.abs(window.innerWidth-screen.width)<4;
@@ -1314,13 +1347,16 @@ document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest
  const goFs=()=>{if(document.fullscreenElement){document.exitFullscreen();return}if(browserFs()){tip('Press '+key+' to leave full screen.');return}const el=document.documentElement;if(!el.requestFullscreen||document.fullscreenEnabled===false){tip('Full screen is blocked here. Press '+key+' instead.');return}el.requestFullscreen().catch(()=>tip('Full screen is blocked here. Press '+key+' instead.'))};
  // Controls for the board header (board.js calls this).
  window.boardCtl=()=>{const n=who(),ini=n?n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase():'?',f=fsOn();
-  return `<span class="bctl"><span class="seg"><button type="button" data-mode="in">Inbound</button><button type="button" data-mode="out" class="on">Outbound</button></span>`
-  +`<a class="cbtn" href="https://booking-sheet.extrememma.workers.dev/call" target="_blank" rel="noopener" title="Reschedule / cancel">${I.rs}<span>Reschedule</span></a>`
+  return `<span class="bctl">${framed?'':`<a class="cbtn" href="${DESK}" target="_top" title="Front desk home">${I.home}<span>Home</span></a>`}<span class="seg"><button type="button" data-mode="in">Inbound</button><button type="button" data-mode="out" class="on">Outbound</button></span>`
+  +`<a class="cbtn" href="${RS}" ${framed?'target="_self"':'target="_blank" rel="noopener"'} title="Reschedule / cancel">${I.rs}<span>Reschedule</span></a>`
   +`<button type="button" class="ini" data-si-switch="1" title="${n?'Signed in: '+n+'. Click to switch staff':'Sign in'}">${ini}</button>`
-  +`<button type="button" class="cbtn ic" data-bdfs="1" title="${f?'Exit full screen':'Full screen'}">${f?I.fsx:I.fs}</button></span>`};
+  +(framed?'':`<button type="button" class="cbtn ic" data-bdfs="1" title="${f?'Exit full screen':'Full screen'}">${f?I.fsx:I.fs}</button>`)+'</span>'};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-bdfs]'))goFs()});
  const refreshFs=()=>{document.querySelectorAll('[data-bdfs]').forEach(b=>{const f=fsOn();b.innerHTML=f?I.fsx:I.fs;b.title=f?'Exit full screen':'Full screen'})};
  document.addEventListener('fullscreenchange',refreshFs);window.addEventListener('resize',refreshFs);
+ {const a=document.querySelector('a.resched');if(a&&framed){a.href=RS;a.target='_self'}
+  if(!framed&&hdr&&!document.getElementById('cg-home')){const h=document.createElement('a');h.id='cg-home';h.href=DESK;h.target='_top';h.title='Front desk home';h.innerHTML=I.home+'<span>Home</span>';hdr.insertBefore(h,hdr.firstChild)}}
+ if(framed)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="booking-sheet.extrememma.workers.dev/call"]');if(a){e.preventDefault();e.stopPropagation();location.href=RS}},true); // stay inside the desk frame
  const apply=()=>{document.body.classList.toggle('compact',pilot()&&document.body.classList.contains('mode-out'))};
  let autoL=false;const auto=()=>{if(!autoL&&pilot()&&document.body.classList.contains('mode-out')&&typeof CL!=='undefined'&&!CL.data){autoL=true;try{clLoad(false)}catch(_){}}};
  const _sm=setMode;setMode=function(m){_sm(m);apply();auto()};
