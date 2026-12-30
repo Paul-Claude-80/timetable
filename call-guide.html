@@ -14,6 +14,43 @@
 #ov .bookwrap .nav{position:sticky;bottom:0;z-index:4;background:var(--panel);padding:8px 0;margin-top:10px;border-top:1px solid var(--line)}
 body.xm-new #ov .bookwrap .nav{background:var(--xm-card)}
 .vpill{display:inline-block;margin:6px 4px 0 0;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}.vpill b{display:inline;margin:0}.vpill.ok{background:#e3f6e8;color:#17663a;border:1px solid #9fd8b0}.vpill.warn{background:#fff3d6;color:#8a5a00;border:1px solid #f0c96a}
+
+/* Paul 31 Dec: bigger, full-screen call flow */
+details.tt{margin:0}details.tt summary{display:inline-block;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 12px;list-style:none}details.tt summary::-webkit-details-marker{display:none}details.tt summary::before{content:"\25B8  "}details.tt[open] summary::before{content:"\25BE  "}details.tt{position:relative}details.tt>div{position:absolute;right:0;top:calc(100% + 6px);z-index:50;width:min(560px,80vw);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px 14px;font-size:15px;line-height:1.5;color:var(--ink)}
+body.xm-new .wrap{max-width:none;padding:0 6px;gap:10px}
+body.xm-new .wrap>.grid.inb{grid-template-columns:200px minmax(0,1fr) 260px;gap:12px;align-items:stretch;min-height:calc(100vh - 110px)}
+body.xm-new .wrap>.grid.inb .main{display:flex;flex-direction:column}
+body.xm-new .wrap>.grid.inb #card{flex:1;display:flex;flex-direction:column;font-size:18px;padding:22px 28px;gap:18px;align-content:start}
+body.xm-new .wrap>.grid.inb #card h3{font-size:34px}
+body.xm-new .wrap>.grid.inb .eyebrow{font-size:1rem}
+body.xm-new .wrap>.grid.inb .say{font-size:24px;line-height:1.45;max-width:none}
+body.xm-new .wrap>.grid.inb .note,body.xm-new .wrap>.grid.inb .meta{font-size:17px;max-width:none}
+body.xm-new .wrap>.grid.inb #card button,body.xm-new .wrap>.grid.inb #card label{font-size:18px}
+body.xm-new .wrap>.grid.inb #card button{min-height:52px;padding:10px 20px;border-radius:10px}
+body.xm-new .wrap>.grid.inb #card input,body.xm-new .wrap>.grid.inb #card select,body.xm-new .wrap>.grid.inb #card textarea{font-size:18px;padding:10px 12px}
+body.xm-new .wrap>.grid.inb #card .nav{position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px;margin-top:auto;border-top:1px solid var(--line);z-index:3}
+body.xm-new .wrap>.grid.inb .rail{font-size:16px}
+body.xm-new .wrap>.grid.inb .rail button{font-size:16px;padding:7px 8px}
+body.xm-new .wrap>.grid.inb .profile{font-size:16px}
+/* v2 31 Dec: Back/Next at top, narrow reference columns, bigger centre */
+body.xm-new .wrap>.grid.inb{grid-template-columns:190px minmax(0,1fr) 210px}
+body.xm-new .wrap>.grid.inb #card>*{order:3}body.xm-new .wrap>.grid.inb #card>.eyebrow,body.xm-new .wrap>.grid.inb #card>h3{order:0}
+body.xm-new .wrap>.grid.inb #card>.nav{order:1;position:sticky;top:0;bottom:auto;margin-top:0;border-top:0;border-bottom:1px solid var(--line);padding:4px 0 12px}
+body.xm-new .wrap>.grid.inb #card h3{font-size:38px}
+body.xm-new .wrap>.grid.inb .say{font-size:28px}
+body.xm-new .wrap>.grid.inb #card{font-size:20px}
+body.xm-new .wrap>.grid.inb #card button,body.xm-new .wrap>.grid.inb #card label{font-size:20px}
+body.xm-new .wrap>.grid.inb #card label{padding-top:12px;padding-bottom:12px}
+body.xm-new .wrap>.grid.inb .note,body.xm-new .wrap>.grid.inb .meta{font-size:18px}
+body.xm-new .wrap>.grid.inb .rail,body.xm-new .wrap>.grid.inb .rail button,body.xm-new .wrap>.grid.inb .profile{font-size:17px}
+body.xm-new .wrap>.grid.inb .rail{padding:10px 8px}body.xm-new .wrap>.grid.inb .rail button{padding:6px 6px}
+body.xm-new .wrap>.grid.inb .profile dl{grid-template-columns:1fr;gap:0 0;margin:0 2px}body.xm-new .wrap>.grid.inb .profile dt{font-size:14px;color:var(--muted);font-weight:400;margin-top:8px}body.xm-new .wrap>.grid.inb .profile dd{font-size:17px;font-weight:400;color:var(--ink);margin:0;overflow-wrap:anywhere}
+details.tt>#tt-panel{position:fixed;left:12px;right:12px;top:58px;width:auto;max-height:calc(100vh - 72px);overflow:auto}
+.tth{margin:0 0 8px;font-size:15px}.ttgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.ttd h4{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--xm-red,#c8102e)}
+.ttr{font-size:13px;line-height:1.3;padding:4px 6px;border-radius:6px;margin-bottom:3px;background:#f6f5f3}
+.ttr .tm{font-weight:700}.ttr.kid{background:#e8f0fb;color:#1d4f91}.ttr.intro{background:#fff3d6;border:1px solid #f0c96a}
+.tag{background:#c8102e;color:#fff;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.kidkey{background:#e8f0fb;color:#1d4f91;padding:0 6px;border-radius:4px}
 </style></head><body>
 <title>Extreme MMA Call Guide</title>
 <meta name="robots" content="noindex,nofollow">
@@ -507,6 +544,7 @@ body.compact #menu-panel{display:none}
         </select>
       </label>
       <a class="resched" href="https://booking-sheet.extrememma.workers.dev/call">Reschedule / cancel</a>
+      <details class="times inb tt" style="display:inline-block;vertical-align:middle"><summary>Timetable</summary><div id="tt-panel">Loading the timetable…</div></details>
       <span class="rule">Always end with a question</span>
       <span class="draft">Test: real class times, Mindbody spots not live yet</span>
     </div>
@@ -514,7 +552,7 @@ body.compact #menu-panel{display:none}
   <div id="modebar-wrap" style="margin:0 0 2px"><span class="modebar" role="tablist"><button type="button" data-mode="in" class="on">Inbound</button><button type="button" data-mode="out">Outbound</button></span> <span class="draft" style="margin-left:6px">Outbound: TEST version</span></div>
   <p class="incoming inb" id="incoming" hidden></p>
   <section class="who inb" id="whocall" aria-live="polite" hidden></section>
-  <p class="times inb">Intro lessons (may change): <b>Muay Thai</b> Mon, Wed, Fri 6pm · Tue, Thu 7:30pm &nbsp;·&nbsp; <b>BJJ</b> Mon to Thu 7pm, Fri 6pm, Sat 11am (all 1 hour) &nbsp;·&nbsp; <b>Saturday</b> adult Muay Thai intros (confirm time) &nbsp;·&nbsp; <b>Mornings</b> Wed, Fri 6:45am &nbsp;·&nbsp; <b>Kids</b> Tue, Thu 4:30pm</p>
+  
 
   <section id="outbound" aria-live="polite"></section>
   <div id="ov" hidden role="dialog" aria-modal="true" aria-label="Outbound call"><div class="box"><div class="bar" id="ov-bar"></div><div id="ov-prac"></div><div class="body"><aside class="who" id="ov-who"></aside><section class="flow" id="ov-flow"></section></div></div></div>
@@ -852,6 +890,17 @@ let LIVE_FROM=LIVE[0].date,LIVE_TO=LIVE[LIVE.length-1].date;
 const applyLive=d=>{if(!d||!Array.isArray(d.rows))return;const rows=parseLive(d.rows).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));if(!rows.length)return;LIVE=rows;LIVE_FROM=rows[0].date;LIVE_TO=rows[rows.length-1].date;if(typeof d.at==='string')LIVE_AT=d.at.slice(0,40);if(Array.isArray(d.events))EVENTS=d.events.map(r=>{const [date,start,end,name]=String(r).split('|');return {date,start,end,name:name||''}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date)&&/^\d\d:\d\d$/.test(e.start));try{render()}catch(e){}};
 const pullLive=async()=>{try{let r=null;try{r=await fetch('https://extrememma-timetable.extrememma.workers.dev/timetable.json?t='+Date.now(),{cache:'no-store'})}catch(e){}if(!r||!r.ok)r=await fetch('timetable.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();applyLive({at:j.updated,rows:(j.classes||[]).concat(j.classes_ahead||[]).map(c=>[c.date,c.start,c.class,c.coach||'',c.booked,c.capacity,c.id||''].join('|')),events:(j.events||[]).map(e=>[e.date,e.start,e.end,e.name,e.booked,e.capacity].join('|'))})}catch(e){}};
 pullLive();setInterval(pullLive,60*1000);
+// Paul 31 Dec: Timetable button shows the live Mindbody timetable (next 7 days), intro classes tagged.
+function ttHtml(){const today=new Date();const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const days=[...new Set(LIVE.map(l=>l.date))].filter(d=>d>=iso(today)).sort().slice(0,7);
+ const t12=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+ap};
+ const kidsRe=/kids|\(\d+-\d+\)/i;
+ const intro=l=>{if(kidsRe.test(l.name))return false;if(/intro|beginner/i.test(l.name))return true;return l.date>=HOLI_FROM&&l.date<=HOLI_TO&&l.start==='18:00'&&/^(Muay Thai|BJJ).*All Levels/i.test(l.name)};
+ const col=d=>{const dt=new Date(d+'T00:00');const nowT=String(today.getHours()).padStart(2,'0')+':'+String(today.getMinutes()).padStart(2,'0');const rows=LIVE.filter(l=>l.date===d&&(d!==iso(today)||l.start>=nowT)).sort((a,b)=>a.start.localeCompare(b.start));
+  return `<div class="ttd"><h4>${dt.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}</h4>${rows.map(l=>{const k=kidsRe.test(l.name),it=intro(l);return `<div class="ttr${k?' kid':''}${it?' intro':''}"><span class="tm">${t12(l.start)}</span> ${esc(l.name.replace(/ - /,' '))}${it?' <b class="tag">Intro</b>':''}</div>`}).join('')||'<div class="meta">No classes</div>'}</div>`};
+ return `<div class="tth"><b>Timetable</b> <span class="meta">live from Mindbody${typeof LIVE_AT==='string'&&LIVE_AT?' · updated '+esc(LIVE_AT):''} · <b class="tag">Intro</b> = new adults can start here · <span class="kidkey">kids classes</span></span></div><div class="ttgrid">${days.map(col).join('')}</div>`}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.matches&&e.target.matches('details.tt')&&e.target.open){const p=document.getElementById('tt-panel');if(p)p.innerHTML=ttHtml()}},true);
+
 // Max new-person presentations per clock hour (Paul's rule). Counts come from the booking sheet (numbers only, no names).
 const INTRO_CAP=3;let INTRO=null;
 const pullIntro=async()=>{try{const r=await fetch('https://booking-sheet.extrememma.workers.dev/intro-counts.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&(j.slots||j.hours)&&typeof (j.slots||j.hours)==='object'){INTRO=j;if(typeof render==='function'&&!document.activeElement.matches('input,textarea,select'))render()}}catch(e){}};
@@ -1629,7 +1678,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20261231-0910';
+const BUILD='20261231-0930';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
