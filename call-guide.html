@@ -1270,8 +1270,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const RS_URL='https://booking-sheet.extrememma.workers.dev/call';
  const sendCtl=()=>{if(!framed||!pilot())return;const out=document.body.classList.contains('mode-out');const ini=document.getElementById('rail-ini').textContent;
   const items=[{id:'inbound',label:'Inbound',icon:'📞',on:!out},{id:'outbound',label:'Outbound calls',icon:'📤',on:out},{id:'resched',label:'Reschedule',icon:'🔁'},{id:'staff',label:'Switch staff ('+ini+')',icon:'👤'},{id:'more',label:'More',icon:'☰',on:document.body.classList.contains('menu-open')},{id:'full',label:'Full screen',icon:'⛶'}];
-  const k=JSON.stringify(items);if(k===lastSent)return;lastSent=k;try{window.parent.postMessage({type:'desk-controls',items},'*');document.body.classList.add('framed')}catch(_){}};
- window.addEventListener('message',e=>{if(!framed||e.source!==window.parent||!e.data||e.data.type!=='desk-control')return;const id=e.data.id;
+  const k=JSON.stringify(items);if(k===lastSent)return;lastSent=k;try{window.parent.postMessage({type:'desk-controls',items},'*')}catch(_){}};
+ window.addEventListener('message',e=>{if(!framed||e.source!==window.parent||!e.data)return;if(e.data.type==='desk-controls-ack'){document.body.classList.add('framed');return}if(e.data.type!=='desk-control')return;const id=e.data.id;
   if(id==='inbound')setMode('in');else if(id==='outbound')setMode('out');else if(id==='resched')window.open(RS_URL,'_blank','noopener');
   else if(id==='staff'){const b=document.querySelector('#whoami [data-si-switch],#whoami button');b&&b.click()}else if(id==='more')document.body.classList.toggle('menu-open');
   else if(id==='full'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}sendCtl()});
