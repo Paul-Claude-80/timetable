@@ -145,6 +145,101 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--accent);outline
 .whoami{display:flex;align-items:center;gap:8px;font-weight:600}
 .whoami button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .18s ease-out}@keyframes in{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
+/* Outbound call overlay (DRAFT 30 Dec, Paul): one landscape screen, no page scrolling */
+#ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,14,.55);display:flex;align-items:center;justify-content:center}
+#ov .box{background:var(--bg);width:min(1440px,100vw);height:min(900px,100vh);display:grid;grid-template-rows:56px 1fr;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#ov .bar{display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--ink);color:#fff}
+#ov .bar b{font-family:var(--display);font-size:1.35rem;letter-spacing:.02em}
+#ov .bar .sp{flex:1}
+#ov .bar button{background:#2c3238;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:1rem;cursor:pointer}
+#ov .bar button:disabled{opacity:.35;cursor:default}
+#ov .bar .x{font-size:1.3rem;padding:6px 14px;background:#b3261e}
+#ov .body{display:grid;grid-template-columns:330px 1fr;min-height:0}
+#ov .who{border-right:1px solid var(--line);padding:16px;overflow:hidden;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+#ov .who>.ph{width:110px;height:110px;font-size:2.2rem}
+#ov .who .ph img.big{display:none!important}
+#ov .who h2{margin:4px 0 0;font-family:var(--display);font-size:1.8rem;line-height:1.05}
+#ov .who .tel{font-size:1.25rem;font-weight:700}
+#ov .who .why{background:#fff3cd;border-radius:8px;padding:8px 10px;font-size:.95rem}
+#ov .who .notes{overflow:auto;min-height:0;flex:1;font-size:.88rem;border-top:1px solid var(--line);padding-top:6px}
+#ov .who .notes p{margin:0 0 7px}
+#ov .flow{padding:18px 24px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+#ov .flow .eyebrow{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+#ov .flow h3.big{font-family:var(--display);font-size:1.7rem;margin:2px 0 10px}
+#ov .flow .say{font-size:1.15rem}
+#ov .flow .scroll{overflow:auto;min-height:0;flex:1}
+#ov .bigbtns{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+#ov .bigbtns button{font-size:1.15rem;padding:14px 26px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+#ov .bigbtns .yes{background:#1e7a3a;color:#fff;border-color:#1e7a3a}
+#ov .bigbtns .no{background:#fbe9e7;border-color:#e0a59e}
+#ov .steps{display:flex;gap:6px;margin-bottom:10px}
+#ov .steps span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+#ov .steps span.on{background:var(--ink)}
+#ov .bookwrap{min-height:0;flex:1;overflow:hidden}
+#ov .bookwrap .grid.inb{display:grid!important;grid-template-columns:210px 1fr;gap:14px;height:100%;margin:0}
+#ov .bookwrap .profile,#ov .bookwrap details.help{display:none}
+#ov .bookwrap .rail{max-height:100%;overflow:auto;font-size:.85rem}
+#ov .bookwrap .main{overflow:auto;min-height:0}
+#ov .bar .fin{background:#1e7a3a}
+#ov .quick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#ov .quick .lbl,#ov .ovend .lbl{font-weight:700;margin-right:4px}
+#ov .quick button{font-size:1rem;padding:8px 16px;border-radius:8px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+#ov .quick button.sm{font-size:.85rem;padding:6px 10px;font-weight:400}
+#ov details.ovopen{background:#fffaf0;border:1px solid #ecd9a8;border-radius:10px;padding:6px 12px;margin-bottom:8px}
+#ov details.ovopen .say{font-size:1.05rem;margin:4px 0}
+#ov details.ovopen .note{margin:0 0 4px 14px!important}
+#ov .ovend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:10px;margin-top:8px}
+#ov .ovend .end{font-size:1.05rem;padding:11px 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+#ov .ovend .end.yes{background:#1e7a3a;color:#fff;border-color:#1e7a3a}
+#ov .ovend .small{font-size:.85rem;margin-left:auto}
+#ov .ovend .small a{color:var(--muted)}
+.clrow.next{outline:3px solid #1e7a3a;outline-offset:2px;border-radius:8px}
+.cltag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:10px;background:#e6e8ea;margin-left:6px}
+.cltag.good{background:#d7f0dc;color:#1b5e20}.cltag.warn{background:#fdecc8;color:#7a4b00}
+#ov details.ovopen{padding:4px 12px}
+#ov details.ovopen summary{display:flex;gap:8px;align-items:baseline;cursor:pointer}
+#ov .ovsay{columns:2;column-gap:28px}
+#ov .ovsay .say{font-size:1rem!important;margin:2px 0;break-inside:avoid}
+#ov .ovsay .note{font-size:.82rem;margin:0 0 4px 14px!important;break-inside:avoid}
+/* Board (DRAFT 30 Dec, Paul): columns left to right, each scrolls on its own; the page itself doesn't scroll */
+body.board-on{overflow:hidden}
+.board{position:fixed;inset:0;z-index:40;background:#f6f7f9;display:grid;grid-template-rows:auto 1fr auto;font-size:14px}
+.board .bh{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #e4e7eb}
+.board .bh h2{margin:0;font-family:var(--display);font-size:1.7rem}
+.board .bh input{flex:0 1 320px;padding:8px 12px;border:1px solid #d5d9de;border-radius:20px;font-size:.95rem}
+.board .bh .sp{flex:1}
+.board .bh button{padding:7px 14px;border-radius:8px;border:1px solid #d5d9de;background:#fff;cursor:pointer}
+.board .cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:12px 14px;min-height:0}
+.board .col{display:flex;flex-direction:column;min-height:0;background:#eef0f3;border-radius:12px}
+.board .ch{padding:10px 12px 6px;border-top:4px solid var(--c,#9aa3ad);border-radius:12px 12px 0 0}
+.board .ch b{display:block;font-size:1rem}
+.board .ch .n{font-size:1.6rem;font-weight:800;line-height:1.1}
+.board .ch .due{font-size:.78rem;color:#b3261e;font-weight:700;margin-left:6px}
+.board .tiles{overflow-y:auto;min-height:0;padding:4px 8px 10px;display:flex;flex-direction:column;gap:8px}
+.board .tile{flex:none;position:relative;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(16,24,40,.12);padding:10px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;gap:4px}
+.board .tile:hover{box-shadow:0 3px 10px rgba(16,24,40,.18)}
+.board .tile.next{outline:3px solid #1e7a3a}
+.board .tile .top{display:flex;gap:8px;align-items:center}
+.board .tile .ph{width:40px;height:40px;flex:none;font-size:.9rem}
+.board .tile .nm{font-weight:700;line-height:1.15;padding-right:12px}
+.board .tile .rs{font-size:.8rem;color:#5c646b;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.board .tile .dot{position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:#c9ced4}
+.board .tile .dot.over{background:#d93025}.board .tile .dot.due{background:#f29900}.board .tile .dot.new{background:#d93025;box-shadow:0 0 0 3px #fde3e1}
+.board .tile .ft{display:flex;align-items:center;gap:6px;margin-top:auto}
+.board .tile .ft .when{font-size:.75rem;font-weight:700;color:#5c646b;margin-right:auto}
+.board .tile .ft .when.red{color:#b3261e}
+.board .tile .ft a,.board .tile .ft span.ic{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e8f0fe;color:#1a56c4;text-decoration:none;font-size:.9rem}
+.board .tile .ft span.ic{background:#f1f3f4;color:#b0b5ba}
+.board .tile .tag{font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:#e6e8ea;align-self:flex-start}
+.board .tile .tag.good{background:#d7f0dc;color:#1b5e20}.board .tile .tag.warn{background:#fdecc8;color:#7a4b00}
+.board .tile.amber{background:#fffaf0}
+.board .more{font-size:.8rem;text-align:center;color:#5c646b;padding:4px;cursor:pointer}
+.board .bf{display:flex;gap:18px;padding:8px 18px;background:#fff;border-top:1px solid #e4e7eb;font-size:.85rem;color:#5c646b}
+.board .bf b{color:#16191c}
+#ov .flow .scroll [data-obsave]{display:none}
+.board .bf button{padding:4px 10px;border:1px solid #d5d9de;border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem}
+@media (max-width:1366px){.board .cols{gap:7px;padding:10px}.board .tile{padding:8px;min-height:96px}.board .tile .ph{width:34px;height:34px}.board .ch .n{font-size:1.35rem}.board .tile .nm{font-size:.92rem}}
+
 </style>
 
 <div id="signin" class="signin" hidden></div>
@@ -170,6 +265,7 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--accent);outline
   <p class="times inb">Intro lessons (may change): <b>Muay Thai</b> Mon, Wed, Fri 6pm · Tue, Thu 7:30pm &nbsp;·&nbsp; <b>BJJ</b> Mon to Thu 7pm, Fri 6pm, Sat 11am (all 1 hour) &nbsp;·&nbsp; <b>Saturday</b> adult Muay Thai intros (confirm time) &nbsp;·&nbsp; <b>Mornings</b> Wed, Fri 6:45am &nbsp;·&nbsp; <b>Kids</b> Tue, Thu 4:30pm</p>
 
   <section id="outbound" aria-live="polite"></section>
+  <div id="ov" hidden role="dialog" aria-modal="true" aria-label="Outbound call"><div class="box"><div class="bar" id="ov-bar"></div><div class="body"><aside class="who" id="ov-who"></aside><section class="flow" id="ov-flow"></section></div></div></div>
   <div class="grid inb">
     <nav class="rail" id="rail" aria-label="Call steps"></nav>
     <div class="main">
@@ -909,6 +1005,7 @@ function obScript(){const g=OUT.group,say=t=>`<p class="say">"${esc(obFill(t))}"
  const why={noshow:`I was just calling regarding ${lesson}. We missed you ${missed}. And I was calling just to see, would you like to reschedule for another day?`,prospect:"I was just calling regarding your online enquiry you made with us.",cancelled:`I was just giving you a call. I noticed that you ended up cancelling your booking ${obCancelWhen()}. I was just seeing if you wanted to reschedule. We've got some spots available this week.`,callback:"You asked us to give you a call back, so I'm just calling you back.",trial:"You came in for a trial about a month ago, and I just wanted to see how you found it."}[g]||'';
  let h=`<h3 class="obh">Opening</h3>`+say(g==='noshow'||g==='cancelled'?`Hi, is this ${talk}?`:`Hi, is that ${talk}?`)+rep('Wait: "Yes, it is."')+say(`Hi ${talk}, it's ${me}${g==='noshow'||g==='cancelled'?' calling':''} from Extreme Mixed Martial Arts. How are you today?`)+rep('Wait: "Good, thanks."')+(why?say(why):'');
  if(g==='prospect'){if(K.who==='child'&&K.age)h+=say(`I noticed you're enquiring about your child who's ${K.age} years old. Is that correct?`)+rep('"Fantastic."');else if(K.who==='child')h+=say("I noticed you're enquiring for your child. Is that correct?")+rep('"Fantastic."');if(K.style&&K.style!=='MMA')h+=say(`I noticed you said you're interested in trying our ${K.style} class. Is that right?`)+rep('"Yes." "Great."');else if(K.style==='MMA')h+=say("I noticed you mentioned MMA. We do Muay Thai, BJJ and Wrestling, which make up MMA. Which one would you like to start with?")}
+ if(arguments[0]==='open')return h;
  const kn=[K.source&&'how they heard ('+K.source+')',K.who&&(K.who==='child'?'for a child'+(K.age?' ('+K.age+')':''):'for themselves'+(K.over18==='yes'?' (18+)':'')),K.style&&K.style!=='MMA'&&'style ('+K.style+')'].filter(Boolean);
  if(g==='prospect')h+=`<p class="note">Then off you go with the phone script: tap <b>Booked</b> below. Their name, mobile and email are filled in${kn.length?', and so is '+esc(kn.join(', ')):''}. Those steps show greyed as "Already known" so you can still check them.</p>`;
   if(g==='cancelled')h+=`<h3 class="obh">Cancelled booking</h3><p class="note"><b>Yes:</b> tap <b>Booked</b> below to go through the booking steps (or use Reschedule if they still have a booking). Offer two times: "I've got ___ or ___. Which one is better?"</p><p class="note">Too busy?</p>`+say("No worries. Would you like us to call you back in two weeks, or in the new year once things have settled down?")+`<p class="note"><b>Never end without a rebooking or a call-back date.</b></p>`;
@@ -937,13 +1034,14 @@ let obPT=null;function obPreview(){clearTimeout(obPT);const o=OUT.outcome;if(!o|
  obPT=setTimeout(async()=>{OUT.busy=true;outRender();try{OUT.prev=await mbCall('/outbound-log',obBody(true))}catch(e){OUT.prev={error:e.message}}OUT.busy=false;outRender()},250)}
 const obBody=dry=>({flagId:OUT.fromList&&OUT.fromList.flagId||undefined,clientId:OUT.pick.id,group:OUT.group||'prospect',sub:OUT.group==='trial'?OUT.sub:'',outcome:OUT.outcome,date:OUT.date,reason:OUT.reason,note:OUT.note,dry});
 async function obSave(){if(OUT.saving||!OUT.prev)return;OUT.saving=true;outRender();try{const j=await mbCall('/outbound-log',obBody(false));OUT.saved=j.dry?{ok:false,error:'Saving is switched off in this test version. Nothing was written.'}:j;if(j.ok){if(OUT.fromList&&String(OUT.fromList.id)===String(OUT.pick.id))CL.done[OUT.fromList.id]=1;WHO.res=null;const r=await mbCall('/caller',OUT.res.byName?{name:OUT.q}:{phone:OUT.q.replace(/\D/g,''),fresh:true});OUT.res=r;OUT.pick=(r.people||[]).find(x=>String(x.id)===String(OUT.pick.id))||OUT.pick}}catch(e){OUT.saved={ok:false,error:e.message}}OUT.saving=false;outRender()}
-function obBooked(){const p=OUT.pick;if(!p)return;if(p.noFit&&!confirm('Not a good fit'+(p.dutyOfCare?' (duty of care)':'')+'. Has Paul OK\'d booking them in?')){OUT.outcome='';outRender();return}Object.assign(D,{first:p.first,last:p.last,email:p.email||D.email,email2:p.email||D.email2});if(p.mobile){D.mobile=p.mobile;D.fromPhone=true;D.mobileOk=true}MB.use.caller=p.id;
+function obBooked(){if(obPrepBook()===false)return;setMode('in');cur=steps.findIndex(s=>!KNOWN[s.t]&&!['Soften'].includes(s.t));if(cur<0)cur=0;render();window.scrollTo({top:0})}
+function obPrepBook(){const p=OUT.pick;if(!p)return false;if(p.noFit&&!confirm('Not a good fit'+(p.dutyOfCare?' (duty of care)':'')+'. Has Paul OK\'d booking them in?')){OUT.outcome='';outRender();return false}Object.assign(D,{first:p.first,last:p.last,email:p.email||D.email,email2:p.email||D.email2});if(p.mobile){D.mobile=p.mobile;D.fromPhone=true;D.mobileOk=true}MB.use.caller=p.id;
  const K=obKnown();KNOWN={};KNOWN['Greeting']='name '+p.first;KNOWN['Take the lead']='last name '+(p.last||'');if(p.mobile)KNOWN['Mobile']=p.mobile;if(p.email)KNOWN['Email']=p.email;
  if(K.source){D.source=[K.source];KNOWN['How they heard']=K.source}
  if(K.who==='self'){D.who='self';if(K.over18){D.over18=K.over18;KNOWN["Who it's for"]='for themselves'+(K.over18==='yes'?', 18 or over':', under 18')}}
  if(K.who==='child'){D.who='child';if(p.kid){D.kids=[{name:p.first,age:K.age!=null?String(K.age):'',yrs:''}];KNOWN["Who it's for"]=`child, ${p.first}${K.age!=null?', '+K.age:''}`}}
  const sm={'Muay Thai':'Muay Thai','BJJ (no-gi)':'BJJ (no-gi)','Wrestling':'Wrestling','Strength & Fitness':'Strength & Fitness'}[K.style];if(sm){D.styles=[sm];KNOWN['Style']=sm}
- setMode('in');cur=steps.findIndex(s=>!KNOWN[s.t]&&!['Soften'].includes(s.t));if(cur<0)cur=0;render();window.scrollTo({top:0})}
+ return true}
 const CL={busy:false,err:'',data:null,done:{},showOld:false};
 const CL_G={newlead:['1','New leads'],noshow:['2',"Yesterday's no-shows"],cancelled:['3','Cancelled bookings'],callback:['4','Call-backs due'],trial:['5','Trial members (about a month on)']};
 const CL_TO={newlead:'prospect',noshow:'noshow',cancelled:'cancelled',callback:'callback',trial:'trial'};
@@ -961,14 +1059,14 @@ async function clLoad(fresh){if(!SES.get()){CL.err='Sign in with your PIN first.
       rs.forEach((r,j)=>{if(r.error)throw new Error(r.error);Object.assign(V,r.verify||{});items.push(...ch[i+j].filter(x=>(r.left||[]).includes(x.id)))})}}
     CL.step='Finishing…';outRender();d=await mbCall('/calllist',{part:'final',base:d,verify:V})}}
   if(d.error)throw new Error(d.error);CL.data=d}catch(e){CL.err=e.message}CL.busy=false;CL.step='';outRender()}
-async function clStart(id){const r=(CL.data.rows||[]).find(x=>x.id===id);if(!r)return;OUT.q=r.mobile||r.name;OUT.fromList=r;OUT.pick=null;OUT.res=null;OUT.outcome='';OUT.prev=null;OUT.saved=null;{const el=document.getElementById('ob-q');if(el)el.value=OUT.q}await obFind();if(OUT.res&&OUT.res.people){const p=OUT.res.people.find(x=>String(x.id)===id);if(p)await obPick(p.id,true)}OUT.group=CL_TO[r.group];outRender();(document.getElementById('ob-calling')||document.getElementById('outbound')).scrollIntoView({behavior:'smooth'})}
+async function clStart(id){if(typeof OV!=='undefined'&&!OV.inner){OV.inner=true;try{await ovOpen(id)}finally{OV.inner=false}return}const r=(CL.data.rows||[]).find(x=>x.id===id);if(!r)return;OUT.q=r.mobile||r.name;OUT.fromList=r;OUT.pick=null;OUT.res=null;OUT.outcome='';OUT.prev=null;OUT.saved=null;{const el=document.getElementById('ob-q');if(el)el.value=OUT.q}await obFind();if(OUT.res&&OUT.res.people){const p=OUT.res.people.find(x=>String(x.id)===id);if(p)await obPick(p.id,true)}OUT.group=CL_TO[r.group];outRender();if(!(typeof OV!=='undefined'&&OV.open))(document.getElementById('ob-calling')||document.getElementById('outbound')).scrollIntoView({behavior:'smooth'})}
 function clHtml(){const D2=CL.data;let h=`<div class="card" style="padding:16px 18px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-family:var(--display)">Today's call list</h2><span>${D2?`<span class="meta">Updated ${esc(new Date(D2.at).toLocaleTimeString('en-AU',{timeZone:'Australia/Melbourne',hour:'numeric',minute:'2-digit'}))}${D2.cached?'':' · '+D2.calls+' Mindbody calls'}</span> `:''}<button type="button" class="skip" data-clload="${D2?'fresh':'1'}" ${CL.busy?'disabled':''}>${CL.busy?(CL.step||'Loading…'):D2?'Refresh':'Load today\'s list'}</button></span></div>${CL.err?`<p class="chk bad">${esc(CL.err)}</p>`:''}`;
  if(!D2)return h+`<p class="note">New leads, yesterday's no-shows, cancelled bookings, call-backs due, then trial members.</p></div>`;
  const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]);const t=whoToday();
  for(const k of Object.keys(CL_G)){let rs=rows.filter(r=>r.group===k);const old=rs.filter(r=>r.older);if(k==='callback'&&!CL.showOld)rs=rs.filter(r=>!r.older);
   h+=`<h3 class="obh">${CL_G[k][0]} ${CL_G[k][1]} <span style="font-weight:400">(${rs.length})</span></h3>`;
   if(!rs.length&&!(k==='callback'&&old.length))h+=`<p class="meta">${k==='cancelled'&&(D2.notes||[]).some(n=>/booking sheet/.test(n))?'Comes from the booking sheet (not connected yet in this test version).':'No one today.'}</p>`;
-  h+=rs.map(r=>`<div class="clrow"${r.came?' style="background:#e8f4ea"':r.check?' style="background:#fff3cd"':''}>${phHtml(r.photo,r.name)}<div class="clmain"><a href="#" class="clname" title="Click to call" data-clstart="${esc(r.id)}"><b>${esc(r.name)}</b></a> ${r.mobile?`<a class="cltel" href="tel:${esc(r.mobile)}" title="Click to call (dials too)" data-clstart="${esc(r.id)}" data-cltel="1">${esc(fmtNum(r.mobile.replace(/\D/g,'')))}</a>`:'<span class="meta">no mobile</span>'} ${r.came?'<div class="c" style="color:#1b5e20;font-weight:700">Came but not signed in: sign them in to the class in Mindbody. Not a no-show, no call needed.</div>':r.check?'<div class="c" style="color:#8a5a00;font-weight:700">Check with the consultant first: no sign-in and no result recorded on the booking sheet. Only call if they really didn\'t come.</div>':''}<span class="meta">· Call ${r.callN} of 20${/^Follow-up /.test(r.why)?'':' · '+esc(r.why)}</span>${r.followup?` <span class="meta ${r.followup<t?'due':''}">· Follow up ${esc(whoDate(r.followup))}${r.followup<t?' (overdue)':''}</span>`:''}
+  h+=rs.map(r=>`<div class="clrow${CL.next===r.id?' next':''}" data-row="${esc(r.id)}"${r.came?' style="background:#e8f4ea"':r.check?' style="background:#fff3cd"':''}>${phHtml(r.photo,r.name)}<div class="clmain"><a href="#" class="clname" title="Click to call" data-clstart="${esc(r.id)}"><b>${esc(r.name)}</b></a>${CL.tag&&CL.tag[r.id]?`<span class="cltag ${CL.tag[r.id].cls}">${esc(CL.tag[r.id].t)}</span>`:''}${CL.next===r.id?'<span class="cltag good">Next up →</span>':''} ${r.mobile?`<a class="cltel" href="tel:${esc(r.mobile)}" title="Click to call (dials too)" data-clstart="${esc(r.id)}" data-cltel="1">${esc(fmtNum(r.mobile.replace(/\D/g,'')))}</a>`:'<span class="meta">no mobile</span>'} ${r.came?'<div class="c" style="color:#1b5e20;font-weight:700">Came but not signed in: sign them in to the class in Mindbody. Not a no-show, no call needed.</div>':r.check?'<div class="c" style="color:#8a5a00;font-weight:700">Check with the consultant first: no sign-in and no result recorded on the booking sheet. Only call if they really didn\'t come.</div>':''}<span class="meta">· Call ${r.callN} of 20${/^Follow-up /.test(r.why)?'':' · '+esc(r.why)}</span>${r.followup?` <span class="meta ${r.followup<t?'due':''}">· Follow up ${esc(whoDate(r.followup))}${r.followup<t?' (overdue)':''}</span>`:''}
    ${(r.also||[]).length?`<div class="c meta">Also: ${esc(r.also.join(' · '))}</div>`:''}${r.last?`<div class="c meta"><b>${esc(whoDate(r.last.at))}${r.last.by?' '+esc(r.last.by):''}:</b> ${esc(r.last.text.length>160?r.last.text.slice(0,160)+'…':r.last.text)}</div>`:'<div class="c meta">No notes yet.</div>'}</div><button type="button" class="copy" style="width:auto;margin:0" data-clstart="${esc(r.id)}">Start</button></div>`).join('');
   if(k==='callback'&&old.length&&!CL.showOld)h+=`<button type="button" class="skip" data-clold="1">Show ${old.length} older overdue (2 to 4 weeks)</button>`}
  if((D2.deskFix||[]).length)h+=`<h3 class="obh" style="margin-top:14px">Desk to fix (not calls)</h3>`+D2.deskFix.map(x=>`<p class="meta">• <b>${esc(x.name)}</b>: ${esc(x.text)}</p>`).join('');
@@ -1009,6 +1107,119 @@ if(CALLER){WHO.phone=CALLER;if(SES.get())whoLookup(CALLER);else whoRender()}
 outGate();setInterval(outGate,3000);
 try{if(!CALLER&&(sessionStorage.getItem('cgMode')==='out'||/[?&#]mode=out/.test(location.search+location.hash)))setMode('out')}catch(_){}
 setInterval(()=>{if(!SES.get()&&D.staff&&!SI.open){D.staff='';render();siOpen('Your sign-in ended at midnight. Please sign in again.')}},60*1000);
+
+// ---- Outbound call screen (DRAFT 30 Dec, Paul) ----
+// The Outbound tab is the dashboard. Clicking a person opens the REAL phone script full screen (the same steps[], render() and
+// booking panel as an incoming call, moved into this overlay), with the outbound opening at the top and known steps skipped.
+// Didn't pick up: one tick (Left voicemail / No answer / Wrong number) saves and goes back to the dashboard.
+// Picked up: the script ends in Booked, Requested a call back (date) or Not ready / too busy (date, default 2 weeks).
+// Not interested / Not a good fit / Opted out are small links at the end. Finishing returns to the dashboard at the same spot,
+// tags the row and highlights the next person.
+const OV={open:false,inner:false,ids:[],i:0,step:'script',home:null,y:0};
+function ovIds(){const D2=CL.data||{};const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]);const out=[];for(const k of Object.keys(CL_G)){let rs=rows.filter(r=>r.group===k);if(k==='callback'&&!CL.showOld)rs=rs.filter(r=>!r.older);out.push(...rs.map(r=>r.id))}return out}
+function addDays(n){const d=new Date(whoToday()+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function ovFresh(){Object.assign(D,{first:'',last:'',mobile:'',email:'',email2:'',source:[],who:'',over18:'',styles:[],kids:[{name:'',age:'',yrs:''}],slot:null,slot2:null,friends:[]});KNOWN={};if(typeof mbReset==='function')mbReset();seen.clear();OUT.date='';OUT.note=''}
+async function ovOpen(id){if(!OV.open)OV.y=scrollY;OV.ids=ovIds();OV.i=Math.max(0,OV.ids.indexOf(id));OV.open=true;OV.step='script';ovUnmount();ovFresh();
+ document.getElementById('ov').hidden=false;document.body.style.overflow='hidden';ovRender();
+ await clStart(id);
+ if(OUT.pick&&!OUT.signed&&obPrepBook()!==false){cur=steps.findIndex(s=>!KNOWN[s.t]&&!['Soften'].includes(s.t));if(cur<0)cur=0}
+ ovRender();render()}
+function ovClose(){OV.open=false;ovUnmount();document.getElementById('ov').hidden=true;document.body.style.overflow='';setMode('out');outRender();window.scrollTo({top:OV.y})}
+function ovGo(d){const j=OV.i+d;if(j<0||j>=OV.ids.length)return;ovOpen(OV.ids[j])}
+function ovMount(){const g=document.querySelector('.grid.inb');const w=document.getElementById('ov-book');if(!g||!w)return;if(!OV.home){OV.home=document.createComment('grid-home');g.parentNode.insertBefore(OV.home,g)}w.appendChild(g)}
+function ovUnmount(){const g=document.querySelector('.grid.inb');if(OV.home&&g&&g.parentNode!==OV.home.parentNode)OV.home.parentNode.insertBefore(g,OV.home)}
+const OV_LBL={voicemail:'left voicemail',noanswer:'no answer',wrongnumber:'wrong number',callback:'call back',notready:'not ready',notinterested:'not interested',nofit:'not a good fit',optout:'opted out'};
+function ovTag(){const o=OUT.outcome,t=new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',timeZone:'Australia/Melbourne'}).replace(/\s/g,'');
+ if(MB.done&&MB.done.booked)return {cls:'good',t:'Booked ✓ '+t};
+ return {cls:/voicemail|noanswer/.test(o)?'':'warn',t:`Called ${t} – ${OV_LBL[o]||'done'}${OUT.date&&/callback|notready/.test(o)?' '+whoDate(OUT.date):''}`}}
+function ovFinish(){const id=OV.ids[OV.i];if((MB.done&&MB.done.booked)||OUT.outcome){CL.tag=CL.tag||{};CL.tag[id]=ovTag()}CL.next=OV.ids[OV.i+1]||'';ovClose();
+ const el=document.querySelector(`.clrow[data-row="${CL.next}"]`);if(el){const b=el.getBoundingClientRect();if(b.bottom>innerHeight||b.top<0)el.scrollIntoView({block:'center'})}}
+// One-tap outcomes (didn't pick up): save, then straight back to the dashboard. Saving follows OUTBOUND_WRITES (off = preview only).
+async function ovQuick(o){OUT.outcome=o;OUT.reason='';OUT.note='';OUT.prev=null;OUT.saved=null;
+ try{OUT.prev=await mbCall('/outbound-log',obBody(true));if(OUT.mode==='live'||OUT.mode==='test')await obSave()}catch(_){}ovFinish()}
+function ovWho(){const r=OUT.fromList||{},p=OUT.pick||{},L=p.log;const name=p.name||r.name||'';const tel=p.mobile||r.mobile||'';
+ const notes=[];if(L){notes.push([L.created||'',L.by||'',L.text||'']);for(const c of (L.comments||[]))notes.push([c.at||c.created||'',c.by||'',c.text||''])}else if(r.last)notes.push([r.last.at,r.last.by,r.last.text]);
+ notes.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+ return `${phHtml(p.photo||r.photo,name)}<h2>${esc(name)}</h2>${tel?`<a class="tel" href="tel:${esc(tel.replace(/\s/g,''))}">${esc(tel)}</a>`:''}
+ <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 20':''}</div><div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
+ <div class="notes"><b>Latest notes</b>${notes.slice(0,6).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b> ${esc(String(n[2]).slice(0,260))}</p>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
+function ovTop(){if(!OV.open)return;const n=OV.ids.length,r=OUT.fromList||{};const done=(MB.done&&MB.done.booked)||(OUT.saved&&OUT.saved.ok);
+ document.getElementById('ov-bar').innerHTML=`<button type="button" data-ov="prev" ${OV.i<=0?'disabled':''} aria-label="Previous person">←</button><b>${esc(r.name||'')}</b><span class="meta" style="color:#cfd4d8">${OV.i+1} of ${n} · ${esc((CL_G[r.group]||['',''])[1])}</span><button type="button" data-ov="next" ${OV.i>=n-1?'disabled':''} aria-label="Next person">→</button><span class="sp"></span>
+  <button type="button" data-ov="finish" class="${done?'fin':''}">${done?'Done → back to list':'Back to list'}</button><button type="button" class="x" data-ov="close" aria-label="Close">✕</button>`;
+ document.getElementById('ov-who').innerHTML=OUT.pick||r.name?ovWho():'';
+ const e=document.getElementById('ov-end');if(e)e.innerHTML=ovEnd()}
+function ovEnd(){const booked=MB.done&&MB.done.booked;return `<span class="lbl">How did it end?</span>
+ <button type="button" class="end ${booked?'yes':''}" data-ov="booked" ${booked?'':'title="Finish the booking steps above first"'}>${booked?'Booked ✓ → back to list':'Booked (finish the steps above)'}</button>
+ <button type="button" class="end" data-ov="d:callback">Requested a call back 📅</button><button type="button" class="end" data-ov="d:notready">Not ready / too busy 📅</button>
+ <span class="small"><a href="#" data-ov="d:notinterested">Not interested</a> · <a href="#" data-ov="d:nofit">Not a good fit</a> · <a href="#" data-ov="d:optout">Opted out (STOP)</a></span>`}
+function ovRender(){if(!OV.open)return;const r=OUT.fromList||{},f=document.getElementById('ov-flow');
+ if(!OUT.pick){ovUnmount();f.innerHTML=`<p class="note">${OUT.busy?'Looking them up in Mindbody…':esc(OUT.err||'Loading…')}</p>`;ovTop();return}
+ if(OUT.signed){ovUnmount();f.innerHTML=`<div class="chk bad" style="font-size:1.2rem;padding:14px"><b>Signed up – don't call.</b> ${esc(OUT.signed)}. They're a member now, so they come off every outbound list.</div><div class="bigbtns"><button type="button" data-ov="next">Next person →</button></div>`;ovTop();return}
+ if(OV.step==='outcome'){ovUnmount();const o=OUT.outcome,dated=o==='callback'||o==='notready';
+  f.innerHTML=`<div class="eyebrow">Picked up, not booked</div><h3 class="big">${{callback:'Requested a call back',notready:'Not ready to book / too busy',notinterested:'Not interested',nofit:'Not a good fit',optout:'Opted out (STOP)'}[o]}</h3>
+  ${dated?`<div class="fields"><label class="f">Call back on<input type="date" data-obf="date" value="${esc(OUT.date)}" min="${whoToday()}"></label><label class="f">What they said<input data-obf="note" value="${esc(OUT.note)}" placeholder="${o==='notready'?'e.g. busy with work until February':'e.g. call after 5pm on the 12th'}"></label></div>${o==='notready'?'<p class="note">Default is 2 weeks, so nobody is lost. Change it if they gave a date.</p>':''}`:''}
+  <div class="scroll">${obOutcomeHtml().replace(/<h3 class="obh">How did it go\?<\/h3><div class="obbtns">[\s\S]*?<\/div>/,'').replace(/<div class="fields"><label class="f">Call back on[\s\S]*?<\/div>/,'')}</div>
+  <div class="bigbtns"><button type="button" data-ov="script">← Back to the script</button><button type="button" class="yes" data-ov="savefinish">Save → back to list</button></div>`;ovTop();return}
+ if(!document.getElementById('ov-book')){f.innerHTML=`<div class="quick"><span class="lbl">Didn't pick up?</span><button type="button" data-ov="q:voicemail">Left voicemail</button><button type="button" data-ov="q:noanswer">No answer</button><button type="button" class="sm" data-ov="q:wrongnumber">Wrong number</button><span class="meta">${esc((OUT.fromList&&OUT.fromList.tryHint)||"")} One tap saves it, books the next try and goes back to the list.</span></div>
+  <details class="ovopen" open><summary><b>Opening</b> <span class="meta">· ${esc((CL_G[r.group]||['',''])[1])} · say this first, then carry on with the script below</span></summary><div class="ovsay">${obScript('open').replace('<h3 class="obh">Opening</h3>','')}</div></details>
+  <div class="bookwrap" id="ov-book"></div><div class="ovend" id="ov-end"></div>`;ovMount()}
+ ovTop()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.ov;
+ if(a==='close')return ovClose();if(a==='prev')return ovGo(-1);if(a==='next')return ovGo(1);if(a==='finish')return ovFinish();
+ if(a==='booked'){if(MB.done&&MB.done.booked)ovFinish();return}
+ if(a==='script'){OV.step='script';OUT.outcome='';ovRender();render();return}
+ if(a.startsWith('q:'))return ovQuick(a.slice(2));
+ if(a==='savefinish'){(async()=>{if(OUT.prev&&!OUT.prev.error&&(OUT.mode==='live'||OUT.mode==='test'))await obSave();ovFinish()})();return}
+ if(a.startsWith('d:')){const o=a.slice(2);OUT.outcome=o;OUT.prev=null;OUT.saved=null;OUT.reason='';if(o==='notready'&&!OUT.date)OUT.date=addDays(14);OV.step='outcome';ovRender();obPreview();return}},true);
+document.addEventListener('keydown',e=>{if(OV.open&&e.key==='Escape')ovClose()},true);
+// Keep the overlay in step: outcome previews redraw the outcome page; script steps refresh the bar and the end row.
+{const _or=outRender;outRender=function(){_or();if(!OV.open)return;if(OV.step==='outcome'){const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.obf))ovRender()}else ovTop()}}
+{const _r=render;render=function(){_r();if(OV.open)ovTop()}}
+
+// ---- Board (DRAFT 30 Dec, Paul): New | Hot | Warm | Cold | No-shows | Cancelled | Trial members ----
+// Prospects (new leads + call-backs) are split by temperature. New = not spoken to yet. Hot = spoke, keen, wants to book within
+// 7 days or asked for times. Warm = interested but not ready (call back within 30 days). Cold = no answer after 6 tries, or call-back
+// more than 30 days out. Mindbody's Hot/Warm/Cold log types are used when the note doesn't say.
+const BD_COLS=[['new','New','#d93025'],['hot','Hot','#e8710a'],['warm','Warm','#f9ab00'],['cold','Cold','#4a90d9'],['noshow','No-shows','#7b5cc4'],['cancelled','Cancelled','#5f6368'],['trial','Trial members','#1e8e3e']];
+const BD={q:'',open:{},list:false};
+// ==== Hot / Warm / Cold rules (Paul 30 Dec): change these to change the board ====
+const BD_RULES={
+ hotDays:7,      // Hot = spoke, keen, call-back within this many days
+ warmDays:30,    // Warm = interested, not ready, call-back within this many days (further out = Cold)
+ coldTries:11,   // Cold = all 11 calls done with no answer (the worker's STEPS list)
+ hot:/keen|asked (for|about) (the )?(times|a time|timetable)|wants? to (book|start|come)|ready to (book|start)|this week|after pay ?day|send (him|her|them) (the )?times/i,
+ notReady:/not ready|too busy|thinking|talk to (his|her|their|my) |away (until|till)|after (christmas|new year|the holidays)|exams|injur|sick|will (call|ring) us|ring us back|call us back|get back to us/i,
+ noAnswer:/no answer|\blvm\b|left (a )?(vm|voicemail)|didn.?t (answer|pick up)|no response|not answering/i
+};
+function bdTemp(r){if(r.temp)return r.temp;if(r.group==='newlead')return 'new';
+ const t=String((r.last&&r.last.text)||''),ty=(r.types||[]).map(x=>String(x).trim()).join(' ');
+ const days=r.followup?Math.round((new Date(r.followup)-new Date(whoToday()))/864e5):0,tries=Math.max(0,(r.callN||1)-1);
+ if(days>BD_RULES.warmDays)return 'cold';
+ if(tries>=BD_RULES.coldTries)return 'cold';
+ if(BD_RULES.hot.test(t)&&!BD_RULES.notReady.test(t)&&days<=BD_RULES.hotDays)return 'hot';
+ if(BD_RULES.notReady.test(t))return 'warm';
+ if(/\bhot\b/i.test(ty))return 'hot';if(/\bcold\b/i.test(ty))return 'cold';
+ return 'warm'}
+function bdCol(r){return r.group==='noshow'?'noshow':r.group==='cancelled'?'cancelled':r.group==='trial'?'trial':bdTemp(r)}
+function bdAge(r){const at=r.enquiredAt||r.logAt||(r.last&&r.last.at)||r.created||'';if(!at)return '';const m=Math.max(0,Math.round((Date.now()-new Date(at.slice(0,16)+'+11:00'))/6e4));return m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'}
+function bdDue(r){const t=whoToday(),fu=r.followup||'';if(r.group==='newlead'&&bdTemp(r)==='new')return {k:'new',t:bdAge(r)+' since enquiry',red:true};
+ if(r.group==='noshow'||r.group==='cancelled')return {k:'due',t:'Due today'};if(!fu)return {k:'',t:''};if(fu<t)return {k:'over',t:'Overdue '+whoDate(fu),red:true};if(fu===t)return {k:'due',t:'Due today'};return {k:'',t:'Due '+whoDate(fu)}}
+function bdTile(r){const d=bdDue(r),tg=CL.tag&&CL.tag[r.id];return `<div class="tile${CL.next===r.id?' next':''}${r.check?' amber':''}" data-clstart="${esc(r.id)}" role="button" tabindex="0"><span class="dot ${d.k}" title="${esc(d.t)}"></span>
+ <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(r.check?'Check with the consultant first':r.why.replace(/^New enquiry .*/,'Website enquiry').replace(/^Follow-up .*/,(r.last&&r.last.text)||'Call-back'))}</div>
+ ${tg?`<span class="tag ${tg.cls}">${esc(tg.t)}</span>`:CL.next===r.id?'<span class="tag good">Next up →</span>':''}
+ <div class="ft"><span class="when${d.red?' red':''}">${esc(d.t)}</span>${r.mobile?`<a href="tel:${esc(r.mobile.replace(/\s/g,''))}" data-clstart="${esc(r.id)}" data-cltel="1" title="Call (opens the script too)">📞</a>`:''}<span class="ic" title="Email (coming later)">✉️</span></div></div>`}
+function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q)));
+ const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
+ let h=`<div class="board"><div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button></div><div class="cols">`;
+ for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
+  h+=`<div class="col"><div class="ch" style="--c:${c}"><b>${l}</b><span class="n">${rs.length}</span>${due?`<span class="due">${due} due today</span>`:''}</div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
+ h+=`</div><div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
+document.addEventListener('input',e=>{if(e.target.id==='bd-q'){BD.q=e.target.value;const p=e.target.selectionStart;outRender();const n=document.getElementById('bd-q');if(n){n.focus();n.setSelectionRange(p,p)}}});
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tile[data-clstart]');if(t&&e.key==='Enter')clStart(t.dataset.clstart)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bdlist]');if(b){BD.list=b.dataset.bdlist==='1';outRender();if(!BD.list)document.body.classList.add('board-on')}});
+
+// Draft: the Outbound tab shows the board when there's a list.
+{const _c=clHtml;clHtml=function(){const b=BD.list?'':boardHtml();document.body.classList.toggle('board-on',!!b&&document.body.classList.contains('mode-out'));return b||(BD.list&&CL.data?'<p><button type=button data-bdlist=0>← Back to the board</button></p>':'')+_c()}}
 </script>
 
 </body></html>
