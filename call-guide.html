@@ -1,4 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ov .altslots,.altslots{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.board.practice{grid-template-rows:auto auto 1fr auto}
+#ov .box{grid-template-rows:56px auto 1fr}
+.obprac{background:#fbf0dc;color:#8a5a00;border-bottom:1px solid #f0dcb0;padding:7px 18px;font-size:13.5px;line-height:1.35}
+.obprac b{font-weight:700}
 </style></head><body>
 <title>Extreme MMA Call Guide</title>
 <meta name="robots" content="noindex,nofollow">
@@ -502,7 +506,7 @@ body.compact #menu-panel{display:none}
   <p class="times inb">Intro lessons (may change): <b>Muay Thai</b> Mon, Wed, Fri 6pm · Tue, Thu 7:30pm &nbsp;·&nbsp; <b>BJJ</b> Mon to Thu 7pm, Fri 6pm, Sat 11am (all 1 hour) &nbsp;·&nbsp; <b>Saturday</b> adult Muay Thai intros (confirm time) &nbsp;·&nbsp; <b>Mornings</b> Wed, Fri 6:45am &nbsp;·&nbsp; <b>Kids</b> Tue, Thu 4:30pm</p>
 
   <section id="outbound" aria-live="polite"></section>
-  <div id="ov" hidden role="dialog" aria-modal="true" aria-label="Outbound call"><div class="box"><div class="bar" id="ov-bar"></div><div class="body"><aside class="who" id="ov-who"></aside><section class="flow" id="ov-flow"></section></div></div></div>
+  <div id="ov" hidden role="dialog" aria-modal="true" aria-label="Outbound call"><div class="box"><div class="bar" id="ov-bar"></div><div id="ov-prac"></div><div class="body"><aside class="who" id="ov-who"></aside><section class="flow" id="ov-flow"></section></div></div></div>
   <div class="grid inb">
     <nav class="rail" id="rail" aria-label="Call steps"></nav>
     <div class="main">
@@ -1208,7 +1212,10 @@ const OB_GRP=[['prospect','1 New lead'],['noshow','2 No-show'],['cancelled','3 C
 const OB_SUB=['2nd class','7-day','30-day','Thinking'];
 const OB_WHY={notinterested:['Price','Timing','Found another gym','Too far','Not for them','Other'],nofit:['Leaving / moving','Age','Injury','Schedule','Other']};
 // Pilot gate for the Outbound tab: only these sign-ins see the switch ([] = everyone).
-const OUTBOUND_STAFF=['Paul'];
+const OUTBOUND_STAFF=['Paul','Mary'];
+// Practice mode (Paul 30 Dec): worker OUTBOUND_WRITES is off, so outbound outcomes don't save. Set false when it goes live.
+const OB_PRACTICE=true;
+const OB_PRACTICE_HTML='<div class="obprac"><b>Practice mode:</b> nothing saves to Mindbody yet. Log every call in Mindbody by hand (comment on their contact log + follow-up date). Booking a class still works as normal.</div>';
 const outOn=()=>{if(!OUTBOUND_STAFF.length)return true;const s=SES.get();return !!s&&OUTBOUND_STAFF.includes(s.name)};
 function outGate(){const b=document.getElementById('modebar-wrap');if(b)b.hidden=!outOn();if(!outOn()&&document.body.classList.contains('mode-out'))setMode('in')}
 function setMode(m){if(m==='out'&&!outOn())m='in';document.body.classList.toggle('mode-out',m==='out');try{sessionStorage.setItem('cgMode',m)}catch(_){}document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));if(m==='out')outRender();else render()}
@@ -1402,7 +1409,7 @@ function ovWho(){const r=OUT.fromList||{},p=OUT.pick||{},L=p.log;const name=p.na
  ${(()=>{const pts=ovPoints((r.enq&&r.enq.text)||(notes.length?notes[notes.length-1][2]:''));return pts.length?`<ul class="pts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''})()}
  <b class="nh">Since then</b>${notes.filter(n=>!(r.enq&&String(n[0]).slice(0,16)===String(r.enq.at).slice(0,16)&&notes.length>1)).slice(0,5).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b></p><ul class="pts">${(ovPoints(n[2]).length?ovPoints(n[2]):[String(n[2]).slice(0,160)]).slice(0,4).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
 function ovTop(){if(!OV.open)return;const n=OV.ids.length,r=OUT.fromList||{};const done=(MB.done&&MB.done.booked)||(OUT.saved&&OUT.saved.ok);
- document.getElementById('ov-bar').innerHTML=`<button type="button" data-ov="prev" ${OV.i<=0?'disabled':''} aria-label="Previous person">←</button><b>${esc(r.name||'')}</b><span class="meta" style="color:#cfd4d8">${OV.i+1} of ${n} · ${esc((CL_G[r.group]||['',''])[1])}</span><button type="button" data-ov="next" ${OV.i>=n-1?'disabled':''} aria-label="Next person">→</button><span class="sp"></span>
+ {const pe=document.getElementById('ov-prac');if(pe)pe.innerHTML=OB_PRACTICE?OB_PRACTICE_HTML:''}document.getElementById('ov-bar').innerHTML=`<button type="button" data-ov="prev" ${OV.i<=0?'disabled':''} aria-label="Previous person">←</button><b>${esc(r.name||'')}</b><span class="meta" style="color:#cfd4d8">${OV.i+1} of ${n} · ${esc((CL_G[r.group]||['',''])[1])}</span><button type="button" data-ov="next" ${OV.i>=n-1?'disabled':''} aria-label="Next person">→</button><span class="sp"></span>
   <button type="button" data-ov="finish" class="${done?'fin':''}">${done?'Done → back to list':'Back to list'}</button><button type="button" class="x" data-ov="close" aria-label="Close">✕</button>`;
  document.getElementById('ov-who').innerHTML=OUT.pick||r.name?ovWho():'';
  const e=document.getElementById('ov-end');if(e)e.innerHTML=ovEnd()}
@@ -1502,7 +1509,7 @@ function bdTile(r){const d=bdDue(r),tg=CL.tag&&CL.tag[r.id];return `<div class="
  <div class="ft"><span class="when${d.red?' red':''}">${esc(d.t)}</span>${r.mobile?`<a href="tel:${esc(r.mobile.replace(/\s/g,''))}" data-clstart="${esc(r.id)}" data-cltel="1" title="Call (opens the script too)">📞</a>`:''}<span class="ic" title="Email (coming later)">✉️</span></div></div>`}
 function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q)));
  const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
- let h=`<div class="board"><div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
+ let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
  for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
   h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button></span><span class="n">${rs.length}</span>${due?`<span class="due">${due} due today</span>`:''}</div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
  h+=`</div><div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
