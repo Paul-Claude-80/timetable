@@ -239,22 +239,27 @@ body.board-on{overflow:hidden}
 #ov .flow .scroll [data-obsave]{display:none}
 .board .bf button{padding:4px 10px;border:1px solid #d5d9de;border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem}
 @media (max-width:1366px){.board .cols{gap:7px;padding:10px}.board .tile{padding:8px;min-height:96px}.board .tile .ph{width:34px;height:34px}.board .ch .n{font-size:1.35rem}.board .tile .nm{font-size:.92rem}}
-/* Slim bar + ☰ menu + full screen (Paul 30 Dec, pilot only) */
-#slim{display:none}
-body.compact #slim{display:flex;position:fixed;top:0;left:0;right:0;height:44px;z-index:70;align-items:center;gap:12px;padding:0 14px;background:var(--ink,#16191c);color:#fff}
-#slim button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;height:32px;min-width:36px;font-size:1.1rem;cursor:pointer}
-#slim button:hover{background:rgba(255,255,255,.1)}
-#slim .t{font-family:var(--display);font-size:1.25rem;letter-spacing:.02em}
-#slim .t span{color:var(--red,#d0021b)}
-#slim .sp{flex:1}
-#slim .ini{width:32px;height:32px;border-radius:50%;background:#fff;color:#16191c;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
-body.compact{padding-top:44px}
+/* Left icon rail + ☰ more panel + full screen (Paul 30 Dec, pilot only). No top banner. */
+#rail{display:none}
+body.compact #rail{display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;width:48px;z-index:70;background:#111;color:#fff;padding:8px 0;gap:4px;transition:width .15s;overflow:hidden}
+body.compact #rail:hover,body.compact.rail-pin #rail{width:170px;box-shadow:4px 0 18px rgba(0,0,0,.25)}
+#rail .it{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;margin:0 4px;border-radius:8px;color:#fff;background:none;border:0;cursor:pointer;text-decoration:none;font:inherit;font-size:.9rem;font-weight:600;white-space:nowrap;text-align:left}
+#rail .it:hover{background:rgba(255,255,255,.12)}
+#rail .it.on{background:#fff;color:#16191c}
+#rail .ic{width:24px;flex:none;text-align:center;font-size:1.05rem}
+#rail .lb{opacity:0;transition:opacity .1s}
+body.compact #rail:hover .lb,body.compact.rail-pin #rail .lb{opacity:1}
+#rail .it.rs .ic{color:#ff6b6b}
+#rail .ini{width:26px;height:26px;border-radius:50%;background:#fff;color:#16191c;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex:none;margin-left:-1px}
+#rail .sp{flex:1}
+#rail .logo{font-family:var(--display);font-size:1.15rem;color:var(--red,#d0021b);padding:2px 0 8px 15px;white-space:nowrap}
+body.compact{padding-left:48px}
 body.compact #menu-panel{display:none}
-body.compact.menu-open #menu-panel{display:block;position:fixed;top:44px;left:0;right:0;z-index:69;background:var(--bg,#f3f3f1);padding:14px 22px 10px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-height:calc(100vh - 44px);overflow:auto}
-body.compact .board{top:44px}
-body.compact #ov{top:44px}
-body.compact #ov .box{width:100vw;height:calc(100vh - 44px)}
-#slim .seg{display:inline-flex;margin-left:10px}#slim .seg button{border-radius:0;font-size:.9rem;padding:0 14px;font-weight:700}#slim .seg button:first-child{border-radius:8px 0 0 8px}#slim .seg button:last-child{border-radius:0 8px 8px 0}#slim .seg button.on{background:#fff;color:#16191c}
+body.compact.menu-open #menu-panel{display:block;position:fixed;top:0;left:48px;width:min(760px,calc(100vw - 48px));z-index:69;background:var(--bg,#f3f3f1);padding:14px 22px 10px;box-shadow:12px 0 30px rgba(0,0,0,.25);max-height:100vh;overflow:auto}
+body.compact .board{left:48px}
+body.compact #ov{left:48px}
+body.compact #ov .box{width:calc(100vw - 48px);height:100vh}
+body.compact.framed #rail{display:none}body.compact.framed{padding-left:0}body.compact.framed .board,body.compact.framed #ov{left:0}body.compact.framed #ov .box{width:100vw}body.compact.framed.menu-open #menu-panel{left:0}
 
 </style>
 
@@ -1234,23 +1239,43 @@ document.addEventListener('input',e=>{if(e.target.id==='bd-q'){BD.q=e.target.val
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tile[data-clstart]');if(t&&e.key==='Enter')clStart(t.dataset.clstart)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bdlist]');if(b){BD.list=b.dataset.bdlist==='1';outRender();if(!BD.list)document.body.classList.add('board-on')}});
 
-// ---- Slim bar, ☰ menu and full screen (Paul 30 Dec: more room on screen; pilot staff only) ----
+// ---- Left icon rail, ☰ more panel and full screen (Paul 30 Dec: more room on screen, no top banner; pilot staff only) ----
 (function(){
  const panel=document.createElement('div');panel.id='menu-panel';
  const hdr=document.querySelector('body > header')||document.querySelector('header');const mb=document.getElementById('modebar-wrap');const tm=document.querySelector('p.times');
  if(!hdr)return;hdr.parentNode.insertBefore(panel,hdr);[hdr,mb,tm].forEach(n=>n&&panel.appendChild(n));
- const bar=document.createElement('div');bar.id='slim';
- bar.innerHTML='<button type="button" id="slim-menu" title="Menu: staff, Inbound / Outbound, reschedule">☰</button><span class="t">Enquiry <span>Call Flow</span></span><span class="seg"><button type="button" data-mode="in">Inbound</button><button type="button" data-mode="out">Outbound calls</button></span><span class="sp"></span><span class="ini" id="slim-ini" title=""></span><button type="button" id="slim-fs" title="Full screen (Esc to leave)">⛶</button>';
- document.body.insertBefore(bar,document.body.firstChild);
+ const rail=document.createElement('nav');rail.id='rail';
+ const it=(attrs,ic,lb)=>`<button type="button" class="it" ${attrs}><span class="ic">${ic}</span><span class="lb">${lb}</span></button>`;
+ rail.innerHTML=it('data-mode="in" title="Inbound"','☎︎','Inbound')+it('data-mode="out" title="Outbound calls"','📞','Outbound calls')
+  +'<a class="it rs" href="https://booking-sheet.extrememma.workers.dev/call" title="Reschedule / cancel"><span class="ic">↺</span><span class="lb">Reschedule / cancel</span></a>'
+  +'<span class="sp"></span>'
+  +'<button type="button" class="it" data-si-switch="1" title="Switch staff"><span class="ini" id="rail-ini">?</span><span class="lb" id="rail-who">Switch staff</span></button>'
+  +it('id="rail-more" title="More: reminder, test notes, full banner"','☰','More')
+  +it('id="rail-pin" title="Keep this bar open"','📌','Keep open')
+  +it('id="rail-fs" title="Full screen (Esc to leave)"','⛶','Full screen');
+ document.body.insertBefore(rail,document.body.firstChild);
  const pilot=()=>{try{return typeof outOn==='function'&&outOn()&&OUTBOUND_STAFF.length>0}catch(_){return false}};
- const ini=()=>{let n='';try{n=(JSON.parse(localStorage.getItem('cgSession')||'{}').name)||''}catch(_){}const e=document.getElementById('slim-ini');e.textContent=n?n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase():'?';e.title=n?'Signed in: '+n:'Not signed in'};
- const apply=()=>{const out=document.body.classList.contains('mode-out');bar.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',(b.dataset.mode==='out')===out));const on=pilot()&&localStorage.getItem('cgCompact')!=='0';document.body.classList.toggle('compact',on);if(!on)document.body.classList.remove('menu-open');ini()};
- document.getElementById('slim-menu').addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('menu-open')});
- document.getElementById('slim-fs').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})});
- document.addEventListener('click',e=>{if(!document.body.classList.contains('menu-open'))return;if(e.target.closest('#menu-panel')){if(e.target.closest('[data-mode],a.resched'))document.body.classList.remove('menu-open');return}if(!e.target.closest('#slim'))document.body.classList.remove('menu-open')});
+ const ini=()=>{let n='';try{n=(JSON.parse(localStorage.getItem('cgSession')||'{}').name)||''}catch(_){}document.getElementById('rail-ini').textContent=n?n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase():'?';document.getElementById('rail-who').textContent=n?n+' · Switch':'Sign in'};
+ let apply=()=>{const on=pilot();document.body.classList.toggle('compact',on);document.body.classList.toggle('rail-pin',on&&localStorage.getItem('cgRailPin')==='1');if(!on)document.body.classList.remove('menu-open');
+  const out=document.body.classList.contains('mode-out');rail.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',(b.dataset.mode==='out')===out));ini()};
+ document.getElementById('rail-more').addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('menu-open')});
+ document.getElementById('rail-pin').addEventListener('click',()=>{localStorage.setItem('cgRailPin',localStorage.getItem('cgRailPin')==='1'?'0':'1');apply()});
+ document.getElementById('rail-fs').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})});
+ document.addEventListener('click',e=>{if(!document.body.classList.contains('menu-open'))return;if(e.target.closest('#menu-panel')){if(e.target.closest('[data-mode],a.resched'))document.body.classList.remove('menu-open');return}if(!e.target.closest('#rail-more'))document.body.classList.remove('menu-open')});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu-open')});
  let autoL=false;const auto=()=>{if(!autoL&&pilot()&&document.body.classList.contains('mode-out')&&typeof CL!=='undefined'&&!CL.data){autoL=true;try{clLoad(false)}catch(_){}}};
  const _sm=setMode;setMode=function(m){_sm(m);apply();auto()};
+ // Inside the desk page: send our controls to the desk's one sidebar and hide our rail (desk "desk-controls" protocol).
+ const framed=(()=>{try{return window.top!==window}catch(_){return true}})();let lastSent='';
+ const RS_URL='https://booking-sheet.extrememma.workers.dev/call';
+ const sendCtl=()=>{if(!framed||!pilot())return;const out=document.body.classList.contains('mode-out');const ini=document.getElementById('rail-ini').textContent;
+  const items=[{id:'inbound',label:'Inbound',icon:'📞',on:!out},{id:'outbound',label:'Outbound calls',icon:'📤',on:out},{id:'resched',label:'Reschedule',icon:'🔁'},{id:'staff',label:'Switch staff ('+ini+')',icon:'👤'},{id:'more',label:'More',icon:'☰',on:document.body.classList.contains('menu-open')},{id:'full',label:'Full screen',icon:'⛶'}];
+  const k=JSON.stringify(items);if(k===lastSent)return;lastSent=k;try{window.parent.postMessage({type:'desk-controls',items},'*');document.body.classList.add('framed')}catch(_){}};
+ window.addEventListener('message',e=>{if(!framed||e.source!==window.parent||!e.data||e.data.type!=='desk-control')return;const id=e.data.id;
+  if(id==='inbound')setMode('in');else if(id==='outbound')setMode('out');else if(id==='resched')window.open(RS_URL,'_blank','noopener');
+  else if(id==='staff'){const b=document.querySelector('#whoami [data-si-switch],#whoami button');b&&b.click()}else if(id==='more')document.body.classList.toggle('menu-open');
+  else if(id==='full'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}sendCtl()});
+ const _ap=apply;apply=()=>{_ap();sendCtl()};
  window.addEventListener('storage',apply);setInterval(()=>{apply();auto()},3000);apply();setTimeout(auto,300);
 })();
 
