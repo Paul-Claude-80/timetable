@@ -1260,7 +1260,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const out=document.body.classList.contains('mode-out');rail.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',(b.dataset.mode==='out')===out));ini()};
  document.getElementById('rail-more').addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('menu-open')});
  document.getElementById('rail-pin').addEventListener('click',()=>{localStorage.setItem('cgRailPin',localStorage.getItem('cgRailPin')==='1'?'0':'1');apply()});
- document.getElementById('rail-fs').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})});
+ const fsTip=()=>{let t=document.getElementById('fs-tip');if(!t){t=document.createElement('div');t.id='fs-tip';t.style.cssText='position:fixed;left:60px;bottom:16px;z-index:80;background:#111;color:#fff;padding:10px 14px;border-radius:8px;font-size:.9rem;box-shadow:0 4px 14px rgba(0,0,0,.3)';document.body.appendChild(t)}t.textContent=/Mac/.test(navigator.platform)?'Full screen is blocked here. Press Ctrl + Cmd + F instead.':'Full screen is blocked here. Press F11 instead.';t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000)};
+ const goFs=()=>{if(document.fullscreenElement){document.exitFullscreen();return}const el=document.documentElement;if(!el.requestFullscreen||document.fullscreenEnabled===false){fsTip();return}el.requestFullscreen().catch(fsTip)};
+ document.getElementById('rail-fs').addEventListener('click',goFs);
  document.addEventListener('click',e=>{if(!document.body.classList.contains('menu-open'))return;if(e.target.closest('#menu-panel')){if(e.target.closest('[data-mode],a.resched'))document.body.classList.remove('menu-open');return}if(!e.target.closest('#rail-more'))document.body.classList.remove('menu-open')});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu-open')});
  let autoL=false;const auto=()=>{if(!autoL&&pilot()&&document.body.classList.contains('mode-out')&&typeof CL!=='undefined'&&!CL.data){autoL=true;try{clLoad(false)}catch(_){}}};
@@ -1274,7 +1276,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  window.addEventListener('message',e=>{if(!framed||e.source!==window.parent||!e.data)return;if(e.data.type==='desk-controls-ack'){document.body.classList.add('framed');return}if(e.data.type!=='desk-control')return;const id=e.data.id;
   if(id==='inbound')setMode('in');else if(id==='outbound')setMode('out');else if(id==='resched')window.open(RS_URL,'_blank','noopener');
   else if(id==='staff'){const b=document.querySelector('#whoami [data-si-switch],#whoami button');b&&b.click()}else if(id==='more')document.body.classList.toggle('menu-open');
-  else if(id==='full'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}sendCtl()});
+  else if(id==='full')goFs();sendCtl()});
  const _ap=apply;apply=()=>{_ap();sendCtl()};
  window.addEventListener('storage',apply);setInterval(()=>{apply();auto()},3000);apply();setTimeout(auto,300);
 })();
