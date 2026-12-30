@@ -1410,6 +1410,9 @@ async function ovQuick(o){OUT.outcome=o;OUT.reason='';OUT.note='';OUT.prev=null;
 // Notes for the caller in point form (Paul 30 Dec): how they first enquired, then short points from the enquiry note.
 function ovOrigin(r){if(r.origin)return r.origin;const w=String(r.why||'')+' '+((r.enq&&r.enq.text)||'')+' '+((r.last&&r.last.text)||'');
  if(/\bmia\b|chat ?bot/i.test(w))return 'Website chat (Mia)';if(/website enquiry|booking form|web ?form/i.test(w))return 'Web form';if(/\bemail/i.test(w))return 'Email';return ''}
+// A note written as "- " lines (e.g. NOTES FOR <date> CALL) shows in full, one point per line (Paul 30 Dec).
+function ovNotePts(t){t=String(t||'').replace(/&amp;/g,'&');if(/(^|\n)\s*[-•]\s/.test(t))return t.split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
+ const p=ovPoints(t);return (p.length?p:[t.slice(0,160)]).slice(0,4)}
 function ovPoints(t){t=String(t||'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();if(!t)return [];const out=[];
  const par=[];t=t.replace(/\(([^)]{6,})\)/g,(m,x)=>{par.push(x);return '.'});
  const junk=/^(outbound call|call \d|following up|no answer|left (a )?voicemail|lvm|called|auto-created|website enquiry|chatbot lead)/i;
@@ -1431,7 +1434,7 @@ function ovWho(){const r=OUT.fromList||{},p=OUT.pick||{},L=p.log;const name=p.na
  <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 11':''}</div><div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
  <div class="notes"><div class="orig"><span>Original enquiry</span><b>${esc(ovOrigin(r)||'Unknown')}</b>${r.enq&&r.enq.at?`<i>${esc(whoDate(r.enq.at))}</i>`:''}</div>${r.heard?`<div class="orig"><span>Heard about us</span><b>${esc(r.heard)}</b></div>`:''}
  ${(()=>{const pts=ovPoints((r.enq&&r.enq.text)||(notes.length?notes[notes.length-1][2]:''));return pts.length?`<ul class="pts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''})()}
- <b class="nh">Since then</b>${notes.filter(n=>!(r.enq&&String(n[0]).slice(0,16)===String(r.enq.at).slice(0,16)&&notes.length>1)).slice(0,5).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b></p><ul class="pts">${(ovPoints(n[2]).length?ovPoints(n[2]):[String(n[2]).slice(0,160)]).slice(0,4).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
+ <b class="nh">Since then</b>${notes.filter(n=>!(r.enq&&String(n[0]).slice(0,16)===String(r.enq.at).slice(0,16)&&notes.length>1)).slice(0,5).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b></p><ul class="pts">${ovNotePts(n[2]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
 function ovTop(){if(!OV.open)return;const n=OV.ids.length,r=OUT.fromList||{};const done=(MB.done&&MB.done.booked)||(OUT.saved&&OUT.saved.ok);
  {const pe=document.getElementById('ov-prac');if(pe)pe.innerHTML=OB_PRACTICE?OB_PRACTICE_HTML:''}document.getElementById('ov-bar').innerHTML=`<button type="button" data-ov="prev" ${OV.i<=0?'disabled':''} aria-label="Previous person">←</button><b>${esc(r.name||'')}</b><span class="meta" style="color:#cfd4d8">${OV.i+1} of ${n} · ${esc((CL_G[r.group]||['',''])[1])}</span><button type="button" data-ov="next" ${OV.i>=n-1?'disabled':''} aria-label="Next person">→</button><span class="sp"></span>
   <button type="button" data-ov="finish" class="${done?'fin':''}">${done?'Done → back to list':'Back to list'}</button><button type="button" class="x" data-ov="close" aria-label="Close">✕</button>`;
