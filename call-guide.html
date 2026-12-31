@@ -1645,13 +1645,15 @@ function bdTemp(r){if(r.temp)return r.temp;if(r.group==='newlead')return 'new';
  if(BD_RULES.notReady.test(t))return 'warm';
  if(/\bhot\b/i.test(ty))return 'hot';if(/\bcold\b/i.test(ty))return 'cold';
  return 'warm'}
-function bdCol(r){return r.group==='noshow'?'noshow':r.group==='cancelled'?'cancelled':r.group==='trial'?'trial':bdTemp(r)}
+// Paul 31 Dec: anyone listed because of a missed class (incl. the catch-up "No-show: …" entries) goes in No-shows; due date unchanged.
+function bdCol(r){return r.group==='noshow'||r.missed||r.kind==='noshow'||/^no-?show\b/i.test(String(r.why||''))?'noshow':r.group==='cancelled'?'cancelled':r.group==='trial'?'trial':bdTemp(r)}
 function bdAge(r){const at=r.enquiredAt||r.logAt||(r.last&&r.last.at)||r.created||'';if(!at)return '';const m=Math.max(0,Math.round((Date.now()-new Date(at.slice(0,16)+'+11:00'))/6e4));return m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'}
 function bdDue(r){const t=whoToday(),fu=r.followup||'';if(r.group==='newlead'&&bdTemp(r)==='new')return {k:'new',t:bdAge(r)+' since enquiry',red:true};
  if(r.group==='noshow'||r.group==='cancelled')return {k:'due',t:'Due today'};if(!fu)return {k:'',t:''};if(fu<t)return {k:'over',t:'Overdue since '+ovDay(fu),red:true};if(fu===t)return {k:'due',t:'Due today'};return {k:'',t:'Due '+ovDay(fu)}}
 function ovDay(iso){const d=String(iso||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(d))return String(iso||'');return new Date(d+'T12:00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(/,/g,'')}
 // Tile line (Paul 31 Dec): where from + program, then where it was left, in plain words with real dates.
-function bdLine(r){if(r.check)return 'Check with the consultant first';if(!/^Follow-up /.test(r.why||''))return String(r.why||'').replace(/^New enquiry .*/,()=>ovOriginFull(r)||'Website enquiry');
+function bdLine(r){const ms=r.missed&&!/^no-?show/i.test(r.why||'')?'Missed '+r.missed.cls+' '+ovDay(r.missed.at)+(r.missed.sure?'':' (?)')+'. ':'';return ms+bdLine0(r)}
+function bdLine0(r){if(r.check)return 'Check with the consultant first';if(!/^Follow-up /.test(r.why||''))return String(r.why||'').replace(/^New enquiry .*/,()=>ovOriginFull(r)||'Website enquiry');
  const src=ovOriginFull(r);const L=r.last||{};let t=ovRel(String(L.text||'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),L.at);
  const ss=t.split(/(?<=[.!?])\s+/);const k=ss.find(x=>/call (us |me |you )?back|after (christmas|new year)|new year|next week|talk to|think about|check with|let us know|get back|will (come|book)|away|holiday/i.test(x))||ss[ss.length-1]||'';
  let left=k.replace(/^(mentioned|said|says)\s+/i,'Said ').replace(/\.$/,'');if(/^(call|outbound call)\s*\d*$/i.test(left))left='Called '+(L.by?'by '+L.by+' ':'')+ovDay(L.at)+', no answer logged';
@@ -1721,7 +1723,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20261231-2200';
+const BUILD='20261231-2230';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
