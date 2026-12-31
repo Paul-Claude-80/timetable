@@ -154,7 +154,7 @@ body.xm-new .xm-pill.red{background:var(--xm-red-soft);color:var(--xm-red)}
 /* People: round photo on the left, grows on hover */
 body.xm-new .xm-person{display:flex;align-items:center;gap:12px;min-width:0}
 body.xm-new .xm-av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#ebe8e4;color:var(--xm-muted);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;transition:transform .15s}
-body.xm-new .xm-av:hover{transform:scale(2.2);position:relative;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+
 body.xm-new .xm-name{font-weight:600;color:var(--xm-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.xm-new .xm-meta{font-size:13px;color:var(--xm-muted)}
 body.xm-new .xm-meta a,body.xm-new .xm-tel{color:var(--xm-ink);text-decoration:none;font-weight:500}
@@ -532,6 +532,16 @@ body.compact #menu-panel{display:none}
 .board .ch .cht{display:flex;align-items:center;width:100%}.board .ch .cht b{display:inline}
 #cg-home{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;margin-right:12px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#4a5160;font:500 13px Inter,-apple-system,sans-serif;text-decoration:none;vertical-align:middle}#cg-home:hover{background:#fdecec;color:#c8101a}
 
+
+/* Paul 31 Dec: bigger group headings, one count on the right (due today; "/total" only when some aren't due yet). */
+body .board .ch{padding:10px 10px 8px}
+body .board .ch .cht{display:flex;align-items:center;gap:6px;width:100%;min-width:0;white-space:nowrap}
+body.xm-new .board .ch .cht b,body .board .ch .cht b{font-size:22px;line-height:1.15;flex:0 1 auto;min-width:0;overflow:visible;white-space:nowrap}
+body .board .ch .qh{flex:0 0 26px;width:26px;height:26px;margin-left:0;font:700 15px/24px Inter,-apple-system,sans-serif;vertical-align:0}
+body .board .ch .qh::after{top:32px}
+body .board .ch .cht .n{margin-left:auto;font:800 24px/1 var(--xm-display,inherit);color:var(--c,#b3261e);flex:0 0 auto}
+body .board .ch .cht .n small{font-size:14px;font-weight:700;color:#6b7280;margin-left:1px}
+.board .ch .due{display:none}
 </style>
 
 <div id="signin" class="signin" hidden></div>
@@ -1278,7 +1288,7 @@ async function whoLookup(phone,fresh){if(!phone||!SES.get()||WHO.busy||!whoOn())
 // Existing adult prospect: fill in their details and point the booking at their profile (staff still check them).
 function whoApply(){if(WHO.applied||!WHO.res)return;WHO.applied=true;const ps=WHO.res.people||[];const ad=ps.filter(p=>!p.kid&&p.kind==='prospect');
  if(ps.length&&ad.length===1&&ps.every(p=>p.kind==='prospect'||p.kid)){const p=ad[0];if(!D.first){D.first=p.first;D.last=p.last}if(!D.email&&p.email)D.email=p.email;MB.use.caller=p.id;render()}}
-function phHtml(url,name){const ini=esc(String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?');if(!url||!/^https:\/\/[a-z0-9.-]*mindbodyonline\.com\//i.test(url))return `<span class="ph" aria-hidden="true">${ini}</span>`;const u=esc(url);return `<span class="ph"><img class="sm" src="${u}" loading="lazy" alt="" onerror="this.parentNode.textContent='${ini}'"><img class="big" src="${u}" loading="lazy" alt="Photo of ${esc(name)}"></span>`}
+function phHtml(url,name){const ini=esc(String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?');if(!url||!/^https:\/\/[a-z0-9.-]*mindbodyonline\.com\//i.test(url))return `<span class="ph" aria-hidden="true">${ini}</span>`;const u=esc(url);return `<span class="ph"><img class="sm" data-pop src="${u}" loading="lazy" alt="Photo of ${esc(name)}" onerror="this.parentNode.textContent='${ini}'"></span>`}
 function whoCard(p){const t=whoToday(),L=p.log;
  const pill={member:'Member',prospect:'Prospect',ex:'Ex-member'}[p.kind];
  const tip=p.kind==='member'?'Member: this is member care, not the booking script. Help them, or take a message for Paul or Amanda.':p.kind==='ex'?'Ex-member: welcome them back. Ask what they\'re after before booking.':p.next?`Already booked in: ${whoWhen(p.next.at)} ${p.next.name}. Calling to change it? Use Reschedule / cancel at the top.`:L?'Already enquired: the booking comment goes on their existing log.':'On file, no notes yet. Book as normal.';
@@ -1308,7 +1318,7 @@ function setMode(m){if(m==='out'&&!outOn())m='in';document.body.classList.toggle
 const obMelbHM=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return +p.hour*60+ +p.minute};
 async function obFind(){const q=(document.getElementById('ob-q')||{}).value||OUT.q;OUT.q=q.trim();if(!OUT.q)return;if(!SES.get()){OUT.err='Sign in with your PIN first (top of the page).';outRender();return}
  Object.assign(OUT,{busy:true,err:'',res:null,pick:null,n:null,outcome:'',prev:null,saved:null});outRender();
- const d=OUT.q.replace(/\D/g,'');try{OUT.res=await mbCall('/caller',d.length>=8?{phone:d,fresh:true}:{name:OUT.q});if(OUT.res.people&&OUT.res.people.length===1)await obPick(OUT.res.people[0].id,true)}
+ const d=OUT.q.replace(/\D/g,'');try{OUT.res=await mbCall('/caller',d.length>=8?{phone:d,fresh:true,summary:true}:{name:OUT.q,summary:true});if(OUT.res.people&&OUT.res.people.length===1)await obPick(OUT.res.people[0].id,true)}
  catch(e){OUT.err=e.message==='Failed to fetch'?'Couldn\'t reach Mindbody. Try again.':e.message}OUT.busy=false;outRender()}
 async function obPick(id,quiet){const p=(OUT.res.people||[]).find(x=>String(x.id)===String(id));if(!p)return;Object.assign(OUT,{pick:p,group:p.guess||'',sub:'',outcome:'',prev:null,saved:null,n:null,signed:''});if(!quiet)outRender();
  try{const j=await mbCall('/outbound-log',{clientId:p.id,outcome:'noanswer',group:OUT.group||'prospect',dry:true});OUT.n=j.n;OUT.mode=j.mode}catch(_){}
@@ -1364,7 +1374,7 @@ function obOutcomeHtml(){if(OUT.signed)return `<div class="chk bad" style="font-
 let obPT=null;function obPreview(){clearTimeout(obPT);const o=OUT.outcome;if(!o||o==='booked'||!OUT.pick)return;if(o==='callback'&&!OUT.date){OUT.prev={error:'Pick the call-back date.'};outRender();return}
  obPT=setTimeout(async()=>{OUT.busy=true;outRender();try{OUT.prev=await mbCall('/outbound-log',obBody(true))}catch(e){OUT.prev={error:e.message}}OUT.busy=false;outRender()},250)}
 const obBody=dry=>({flagId:OUT.fromList&&OUT.fromList.flagId||undefined,clientId:OUT.pick.id,group:OUT.group||'prospect',sub:OUT.group==='trial'?OUT.sub:'',outcome:OUT.outcome,date:OUT.date,reason:OUT.reason,note:OUT.note,dry});
-async function obSave(){if(OUT.saving||!OUT.prev)return;OUT.saving=true;outRender();try{const j=await mbCall('/outbound-log',obBody(false));OUT.saved=j.dry?{ok:false,error:'Saving is switched off in this test version. Nothing was written.'}:j;if(j.ok){if(OUT.fromList&&String(OUT.fromList.id)===String(OUT.pick.id))CL.done[OUT.fromList.id]=1;WHO.res=null;const r=await mbCall('/caller',OUT.res.byName?{name:OUT.q}:{phone:OUT.q.replace(/\D/g,''),fresh:true});OUT.res=r;OUT.pick=(r.people||[]).find(x=>String(x.id)===String(OUT.pick.id))||OUT.pick}}catch(e){OUT.saved={ok:false,error:e.message}}OUT.saving=false;outRender()}
+async function obSave(){if(OUT.saving||!OUT.prev)return;OUT.saving=true;outRender();try{const j=await mbCall('/outbound-log',obBody(false));OUT.saved=j.dry?{ok:false,error:'Saving is switched off in this test version. Nothing was written.'}:j;if(j.ok){if(OUT.fromList&&String(OUT.fromList.id)===String(OUT.pick.id))CL.done[OUT.fromList.id]=1;WHO.res=null;const r=await mbCall('/caller',OUT.res.byName?{name:OUT.q,summary:true}:{phone:OUT.q.replace(/\D/g,''),fresh:true,summary:true});OUT.res=r;OUT.pick=(r.people||[]).find(x=>String(x.id)===String(OUT.pick.id))||OUT.pick}}catch(e){OUT.saved={ok:false,error:e.message}}OUT.saving=false;outRender()}
 function obBooked(){if(obPrepBook()===false)return;setMode('in');cur=steps.findIndex(s=>!KNOWN[s.t]&&!['Soften'].includes(s.t));if(cur<0)cur=0;render();window.scrollTo({top:0})}
 function obPrepBook(){const p=OUT.pick;if(!p)return false;if(p.noFit&&!confirm('Not a good fit'+(p.dutyOfCare?' (duty of care)':'')+'. Has Paul OK\'d booking them in?')){OUT.outcome='';outRender();return false}Object.assign(D,{first:p.first,last:p.last,email:p.email||D.email,email2:p.email||D.email2});if(p.mobile){D.mobile=p.mobile;D.fromPhone=true;D.mobileOk=true}MB.use.caller=p.id;
  const K=obKnown();KNOWN={};KNOWN['Greeting']='name '+p.first;KNOWN['Take the lead']='last name '+(p.last||'');if(p.mobile)KNOWN['Mobile']=p.mobile;if(p.email)KNOWN['Email']=p.email;
@@ -1492,14 +1502,37 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 {const _oo2=ovOpen;ovOpen=async function(id){const p=_oo2(id);undoRender();return p}}
 // Notes for the caller in point form (Paul 30 Dec): how they first enquired, then short points from the enquiry note.
 function ovOrigin(r){if(r.origin)return r.origin;const w=String(r.why||'')+' '+((r.enq&&r.enq.text)||'')+' '+((r.last&&r.last.text)||'');
- if(/\bmia\b|chat ?bot/i.test(w))return 'Website chat (Mia)';if(/website enquiry|booking form|web ?form/i.test(w))return 'Web form';if(/\bemail/i.test(w))return 'Email';return ''}
+ if(/\bmia\b|chat ?bot/i.test(w))return 'Website chat (Mia)';if(/website enquiry|web (booking )?enquiry|booking form|web ?form/i.test(w))return 'Web form';if(/\bemail/i.test(w))return 'Email';return ''}
 // A note written as "- " lines (e.g. NOTES FOR <date> CALL) shows in full, one point per line (Paul 30 Dec).
-function ovNotePts(t){t=String(t||'').replace(/&amp;/g,'&');if(/(^|\n)\s*[-•]\s/.test(t))return t.split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
+// Paul 31 Dec: show where they came from (ad), what they asked about, and the goal.
+function ovProg(r){const w=String(r.why||'')+' '+((r.enq&&r.enq.text)||'')+' '+((r.last&&r.last.text)||'')+' '+(r.cls||'');const k=/\b(kids?|son|daughter|child(ren)?)\b|\b([3-9]|1[0-2]) ?(yo|year)/i.test(w)?'kids ':'';
+ if(/muay thai|\bMT\b|kickbox/i.test(w))return k+'Muay Thai';if(/\bbjj\b|jiu|no-?gi|grappl/i.test(w))return k+'BJJ';if(/wrestl/i.test(w))return k+'Wrestling';if(/\bmma\b/i.test(w))return k+'MMA';return ''}
+function ovOriginFull(r){const o=ovOrigin(r);const w=((r.enq&&r.enq.text)||'')+' '+String(r.why||'');const ad=(w.match(/\b(google|facebook|instagram|meta|tiktok) ?ads?\b/i)||[])[0];const p=ovProg(r);
+ return [o,ad?ad.charAt(0).toUpperCase()+ad.slice(1).toLowerCase().replace(/ads?$/,'ad'):'',p].filter(Boolean).join(' · ')}
+// "today", "tonight", "tomorrow" become the real day, from the date the note was written (Paul 31 Dec).
+function ovRel(t,at){const d=String(at||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(d))return t;const f=n=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(/,/g,'')};
+ return String(t).replace(/\b(today|tonight|this (evening|arvo|afternoon|morning))\s*\(\d{1,2}\/\d{1,2}\)/gi,'$1').replace(/\b(today|tonight|this (evening|arvo|afternoon|morning))\b/gi,m=>(/night|evening/i.test(m)?'':'')+f(0)).replace(/\btomorrow\b/gi,()=>f(1)).replace(/\byesterday\b/gi,()=>f(-1))}
+// Card summary (Paul 31 Dec): someone who's never seen this person understands it without the log.
+// 1 what they asked about + where from, 2 what's happened (real dates), 3 where it was left, 4 the goal.
+function ovSummary(r,p,notes){const out=[];const e=r.enq||{};const src=ovOriginFull(r);
+ const ask=ovPoints(e.text||'',e.at).filter(x=>!/^(web|website|online) (booking )?enquiry\b/i.test(x)).slice(0,1)[0]||'';
+ out.push(((src||'Enquiry')+(e.at?', '+ovDay(e.at):''))+(ask&&!/^(no message|muay thai|bjj)\.?$/i.test(ask)?'. '+ask:''));
+ const n=Math.max(0,(OUT.n||r.callN||1)-1),vis=p&&p.visits&&p.visits.text||'';const last=notes.length?notes[0]:null;
+ const hap=[vis,n?n+' call'+(n>1?'s':'')+' so far':'',last?'last note '+ovDay(last[0])+(last[1]?' by '+last[1]:''):''].filter(Boolean).join(', ');if(hap)out.push(hap.charAt(0).toUpperCase()+hap.slice(1));
+ if(last){const t=ovRel(String(last[2]||'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),last[0]);const ss=t.split(/(?<=[.!?])\s+/).filter(x=>x.length>3);
+  const k=ss.filter(x=>/call (us |me |you )?back|after (christmas|new year)|new year|next week|talk to|think about|check with|let us know|get back|will (come|book|call)|away|holiday|not interested|removed|cancel|reschedul|replied/i.test(x)).slice(0,2);
+  const left=(k.length?k:ss.slice(-1)).join(' ').replace(/^(mentioned|said|says)\s+/i,'Said ');if(left&&!/^(call|outbound call)\s*\d*\.?$/i.test(left))out.push('Left: '+left.slice(0,200));else if(left)out.push('Left: no answer on the last call');}
+ if(r.followup)out.push((r.followup<whoToday()?'Call-back was due ':'Call back ')+ovDay(r.followup));
+ const pg=ovProg(r);out.push(pg?'Goal: book a '+pg+' intro':'Goal: get them booked in for an intro');return out}
+// AI summary (Paul 31 Dec): the worker writes it in the background; ask again a few times, then redraw the card.
+function ovSumPoll(p){if(p.__poll)return;p.__poll=1;let n=0;const go=async()=>{n++;try{const j=await mbCall('/summary',{key:p.summary.key});if(j&&Array.isArray(j.lines)){p.summary={lines:j.lines,key:p.summary.key};if(OUT.pick===p&&typeof outRender==='function')outRender();return}if(j&&j.error)return}catch(_){}if(n<5)setTimeout(go,[8000,8000,10000,15000,20000][n]||20000)};setTimeout(go,8000)}
+function ovNotePts(t,at){t=ovRel(String(t||'').replace(/&amp;/g,'&'),at);if(/(^|\n)\s*[-•]\s/.test(t))return t.split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
  const p=ovPoints(t);return (p.length?p:[t.slice(0,160)]).slice(0,4)}
-function ovPoints(t){t=String(t||'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();if(!t)return [];const out=[];
- const par=[];t=t.replace(/\(([^)]{6,})\)/g,(m,x)=>{par.push(x);return '.'});
- const junk=/^(outbound call|call \d|following up|no answer|left (a )?voicemail|lvm|called|auto-created|website enquiry|chatbot lead)/i;
- const push=s=>{s=s.replace(/^[\s,;.+\-–]+|[\s,;.]+$/g,'').replace(/^(and|plus)\s+/i,'');if(s.length<3||junk.test(s))return;s=s.replace(/^WEBSITE ENQUIRY\s*[–-]\s*/i,'');s=s.charAt(0).toUpperCase()+s.slice(1);if(!out.some(x=>x.toLowerCase()===s.toLowerCase()))out.push(s)};
+function ovPoints(t,at){t=ovRel(String(t||'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),at);if(!t)return [];const out=[];
+ // Only split out bracketed lists; a short aside like "(also booked for 6pm)" stays in its sentence.
+ const par=[];t=t.replace(/\(([^)]{6,})\)/g,(m,x)=>{if(!/;|\s\+\s|\splus\s/i.test(x))return m;par.push(x);return '.'});
+ const junk=/^(outbound call|call \d|following up|no answer|left (a )?voicemail|lvm|called|auto-created|website enquiry|chatbot lead|follow ?up\b|call again|offer (two|2) (intro )?times)|offer (two|2) intro times/i;
+ const push=s=>{s=s.replace(/^[\s,;.+\-–]+|[\s,;.]+$/g,'').replace(/^(and|plus)\s+/i,'');if(s.length<3||junk.test(s)&&!(s.length>40&&/^called\b/i.test(s)))return;s=s.replace(/^WEBSITE ENQUIRY\s*[–-]\s*/i,'');s=s.charAt(0).toUpperCase()+s.slice(1);if(!out.some(x=>x.toLowerCase()===s.toLowerCase()))out.push(s)};
  for(const p of par)p.split(/;|\s\+\s|\splus\s/i).forEach(push);
  t.split(/(?<=[.!?])\s+|;/).forEach(s=>{s=s.replace(/^Outbound call following up on [^.]*?(email|enquiry|form)\s*/i,'');push(s)});
  return out.slice(0,7)}
@@ -1515,10 +1548,10 @@ function ovWho(){const r=OUT.fromList||{},p=OUT.pick||{},L=p.log;const name=p.na
  const notes=[];if(L){notes.push([L.created||'',L.by||'',L.text||'']);for(const c of (L.comments||[]))notes.push([c.at||c.created||'',c.by||'',c.text||''])}else if(r.last)notes.push([r.last.at,r.last.by,r.last.text]);
  notes.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
  return `${phHtml(p.photo||r.photo,name)}<h2>${esc(name)}</h2>${tel?`<a class="tel" href="tel:${esc(tel.replace(/\s/g,''))}">${esc(tel)}</a>`:''}
- <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 11':''}</div>${visHtml(p)}<div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}</div>
- <div class="notes"><div class="orig"><span>Original enquiry</span><b>${esc(ovOrigin(r)||'Unknown')}</b>${r.enq&&r.enq.at?`<i>${esc(whoDate(r.enq.at))}</i>`:''}</div>${r.heard?`<div class="orig"><span>Heard about us</span><b>${esc(r.heard)}</b></div>`:''}
- ${(()=>{const pts=ovPoints((r.enq&&r.enq.text)||(notes.length?notes[notes.length-1][2]:''));return pts.length?`<ul class="pts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''})()}
- <b class="nh">Since then</b>${notes.filter(n=>!(r.enq&&String(n[0]).slice(0,16)===String(r.enq.at).slice(0,16)&&notes.length>1)).slice(0,5).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b></p><ul class="pts">${ovNotePts(n[2]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
+ <div class="meta">${esc((CL_G[r.group]||['',''])[1])}${OUT.n?' · Call '+OUT.n+' of 11':''}</div>${visHtml(p)}<div class="why">${esc(r.why||'')}${(r.also||[]).map(a=>`<div class="meta">${esc(a)}</div>`).join('')}${(r.mbMatch||[]).filter(m=>/^https:\/\//.test(m.url||'')).map(m=>`<div class="meta"><a href="${esc(m.url)}" target="_blank" rel="noopener">Open ${esc(m.name)} in Mindbody</a></div>`).join('')}</div>
+ <div class="notes"><div class="orig"><span>Original enquiry</span><b>${esc(ovOriginFull(r)||'Unknown')}</b>${r.enq&&r.enq.at?`<i>${esc(whoDate(r.enq.at))}</i>`:''}</div>${r.heard?`<div class="orig"><span>Heard about us</span><b>${esc(r.heard)}</b></div>`:''}
+ ${(()=>{const pts=(p&&p.summary&&Array.isArray(p.summary.lines)&&p.summary.lines.length?p.summary.lines.slice():ovSummary(r,p,notes));if(p&&p.summary&&p.summary.pending)ovSumPoll(p);return pts.length?`<ul class="pts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''})()}
+ <b class="nh">Since then</b>${notes.filter(n=>!(r.enq&&String(n[0]).slice(0,16)===String(r.enq.at).slice(0,16)&&notes.length>1)).slice(0,5).map(n=>`<p><b>${esc(whoDate(n[0]))}${n[1]?' '+esc(n[1]):''}:</b></p><ul class="pts">${ovNotePts(n[2],n[0]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')||'<p class="meta">No notes yet.</p>'}</div>`}
 function ovTop(){if(!OV.open)return;const n=OV.ids.length,r=OUT.fromList||{};const done=(MB.done&&MB.done.booked)||(OUT.saved&&OUT.saved.ok);
  {const pe=document.getElementById('ov-prac');if(pe)pe.innerHTML=OB_PRACTICE?OB_PRACTICE_HTML:''}document.getElementById('ov-bar').innerHTML=`<button type="button" data-ov="prev" ${OV.i<=0?'disabled':''} aria-label="Previous person">←</button><b>${esc(r.name||'')}</b><span class="meta" style="color:#cfd4d8">${OV.i+1} of ${n} · ${esc((CL_G[r.group]||['',''])[1])}</span><button type="button" data-ov="next" ${OV.i>=n-1?'disabled':''} aria-label="Next person">→</button><span class="sp"></span>
   <button type="button" data-ov="finish" class="${done?'fin':''}">${done?'Done → back to list':'Back to list'}</button><button type="button" class="x" data-ov="close" aria-label="Close">✕</button>`;
@@ -1615,16 +1648,23 @@ function bdTemp(r){if(r.temp)return r.temp;if(r.group==='newlead')return 'new';
 function bdCol(r){return r.group==='noshow'?'noshow':r.group==='cancelled'?'cancelled':r.group==='trial'?'trial':bdTemp(r)}
 function bdAge(r){const at=r.enquiredAt||r.logAt||(r.last&&r.last.at)||r.created||'';if(!at)return '';const m=Math.max(0,Math.round((Date.now()-new Date(at.slice(0,16)+'+11:00'))/6e4));return m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'}
 function bdDue(r){const t=whoToday(),fu=r.followup||'';if(r.group==='newlead'&&bdTemp(r)==='new')return {k:'new',t:bdAge(r)+' since enquiry',red:true};
- if(r.group==='noshow'||r.group==='cancelled')return {k:'due',t:'Due today'};if(!fu)return {k:'',t:''};if(fu<t)return {k:'over',t:'Overdue '+whoDate(fu),red:true};if(fu===t)return {k:'due',t:'Due today'};return {k:'',t:'Due '+whoDate(fu)}}
+ if(r.group==='noshow'||r.group==='cancelled')return {k:'due',t:'Due today'};if(!fu)return {k:'',t:''};if(fu<t)return {k:'over',t:'Overdue since '+ovDay(fu),red:true};if(fu===t)return {k:'due',t:'Due today'};return {k:'',t:'Due '+ovDay(fu)}}
+function ovDay(iso){const d=String(iso||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(d))return String(iso||'');return new Date(d+'T12:00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(/,/g,'')}
+// Tile line (Paul 31 Dec): where from + program, then where it was left, in plain words with real dates.
+function bdLine(r){if(r.check)return 'Check with the consultant first';if(!/^Follow-up /.test(r.why||''))return String(r.why||'').replace(/^New enquiry .*/,()=>ovOriginFull(r)||'Website enquiry');
+ const src=ovOriginFull(r);const L=r.last||{};let t=ovRel(String(L.text||'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),L.at);
+ const ss=t.split(/(?<=[.!?])\s+/);const k=ss.find(x=>/call (us |me |you )?back|after (christmas|new year)|new year|next week|talk to|think about|check with|let us know|get back|will (come|book)|away|holiday/i.test(x))||ss[ss.length-1]||'';
+ let left=k.replace(/^(mentioned|said|says)\s+/i,'Said ').replace(/\.$/,'');if(/^(call|outbound call)\s*\d*$/i.test(left))left='Called '+(L.by?'by '+L.by+' ':'')+ovDay(L.at)+', no answer logged';
+ return [src,left].filter(Boolean).join('. ')||'Call-back'}
 function bdTile(r){const d=bdDue(r),tg=CL.tag&&CL.tag[r.id];return `<div class="tile${CL.next===r.id?' next':''}${r.check?' amber':''}" data-clstart="${esc(r.id)}" role="button" tabindex="0"><span class="dot ${d.k}" title="${esc(d.t)}"></span>
- <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(r.check?'Check with the consultant first':r.why.replace(/^New enquiry .*/,'Website enquiry').replace(/^Follow-up .*/,(r.last&&r.last.text)||'Call-back'))}</div>
+ <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(bdLine(r))}</div>
  ${tg?`<span class="tag ${tg.cls}">${esc(tg.t)}</span>`:CL.next===r.id?'<span class="tag good">Next up →</span>':''}
  <div class="ft"><span class="when${d.red?' red':''}">${esc(d.t)}</span>${r.mobile?`<a href="tel:${esc(r.mobile.replace(/\s/g,''))}" data-clstart="${esc(r.id)}" data-cltel="1" title="Call (opens the script too)">📞</a>`:''}<span class="ic" title="Email (coming later)">✉️</span></div></div>`}
 function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q)));
  const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
  let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
  for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
-  h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button></span><span class="n">${rs.length}</span>${due?`<span class="due">${due} due today</span>`:''}</div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
+  h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button><span class="n" title="${due} due today${due!==rs.length?' of '+rs.length+' in this group':''}">${due}${due!==rs.length?`<small>/${rs.length}</small>`:''}</span></span></div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
  h+=`</div><div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
 document.addEventListener('input',e=>{if(e.target.id==='bd-q'){BD.q=e.target.value;const p=e.target.selectionStart;outRender();const n=document.getElementById('bd-q');if(n){n.focus();n.setSelectionRange(p,p)}}});
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tile[data-clstart]');if(t&&e.key==='Enter')clStart(t.dataset.clstart)});
@@ -1681,7 +1721,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20261231-1015';
+const BUILD='20261231-2200';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -1714,4 +1754,77 @@ const BUILD='20261231-1015';
  const scan=()=>document.querySelectorAll(SEL).forEach(t=>{if(!t.dataset.mic)add(t)});
  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&REC)REC.stop()});})();
-</script></body></html>
+</script><script>
+// Paul 31 Dec: keep each group heading on one line; shrink a long name (e.g. "Trial members") just enough to fit.
+(function(){let t=0;function fit(){document.querySelectorAll('.board .ch .cht').forEach(c=>{const b=c.querySelector('b');if(!b)return;b.style.fontSize='';const need=()=>[...c.children].reduce((w,x)=>w+x.offsetWidth,0)+6*(c.children.length-1)+(c.querySelector('.n')?8:0);let f=22;while(need()>c.clientWidth&&f>13){f-=1;b.style.fontSize=f+'px'}})}
+ new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fit,30)}).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,60)});})();
+</script>
+<script>
+/* Extreme MMA desk: big hover photo ("photo pop"), shared piece v1, 31 Dec 2026.
+   Same behaviour as the booking sheet (Paul 31 Dec, "awesome... across the board"):
+   - Hover a small profile photo: a 280px copy floats above the whole page, beside the small one.
+   - Never cut off by a tile, a table cell or the screen edge (it is position:fixed on <body>, clamped to the window).
+   - On a tablet or phone: tap the photo to open, tap anywhere to close.
+   - Initials (no photo) do nothing.
+   Use: pasted inline here (the shared copy is desk-photo-pop.js in OneDrive).
+   Which photos: any <img> matching PHOTO_SELECTOR below. Pages can add  data-pop  to any other photo <img>.
+   Works for photos added later (event delegation), so lists that redraw keep it. */
+(function () {
+  if (window.__xmPhotoPop) return; window.__xmPhotoPop = 1;
+  var PHOTO_SELECTOR = 'img.xm-av, .xm-av img, img[data-pop], img.av, .av img, img.photo, .photo img';
+  var SIZE = 280, GAP = 12, EDGE = 8;
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#xm-pop{position:fixed;z-index:2147483000;width:' + SIZE + 'px;height:' + SIZE + 'px;border-radius:14px;' +
+    'border:3px solid #fff;box-shadow:0 12px 36px rgba(0,0,0,.28);background:#ebe8e4;object-fit:cover;' +
+    'pointer-events:none;opacity:0;transition:opacity .12s;display:block;max-width:none;max-height:none}' +
+    '#xm-pop.on{opacity:1}' +
+    /* turn off the old "grow inside the tile" effects so they don't fight the pop */
+    'img.xm-av:hover,.xm-av:hover,img.av:hover,.av:hover{transform:none!important}' +
+    PHOTO_SELECTOR.split(',').map(function (s) { return s.trim(); }).join(',') + '{cursor:zoom-in}';
+  (document.head || document.documentElement).appendChild(css);
+
+  var pop = null, shownFor = null;
+  function ensure() {
+    if (!pop) { pop = document.createElement('img'); pop.id = 'xm-pop'; pop.alt = ''; document.body.appendChild(pop); }
+    return pop;
+  }
+  function isPhoto(el) {
+    return el && el.tagName === 'IMG' && el.matches && el.matches(PHOTO_SELECTOR) &&
+      el.currentSrc && el.naturalWidth > 0;
+  }
+  function show(img) {
+    var p = ensure();
+    if (p.src !== img.currentSrc) p.src = img.currentSrc;
+    var r = img.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    var s = Math.min(SIZE, W - 2 * EDGE, H - 2 * EDGE);
+    p.style.width = p.style.height = s + 'px';
+    var x = r.right + GAP;                       // beside the small photo, to the right
+    if (x + s > W - EDGE) x = r.left - GAP - s;  // no room: to the left
+    if (x < EDGE) x = Math.max(EDGE, Math.min(W - EDGE - s, r.left + r.width / 2 - s / 2));
+    var y = r.top + r.height / 2 - s / 2;        // centred on it, kept inside the window
+    y = Math.max(EDGE, Math.min(H - EDGE - s, y));
+    p.style.left = Math.round(x) + 'px'; p.style.top = Math.round(y) + 'px';
+    p.classList.add('on'); shownFor = img;
+  }
+  function hide() { if (pop) pop.classList.remove('on'); shownFor = null; }
+
+  // Mouse: hover shows it. Touch or pen: tap shows it, the next tap anywhere hides it.
+  var lastType = 'mouse';
+  document.addEventListener('pointerdown', function (e) { lastType = e.pointerType || 'mouse'; }, true);
+  document.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse' && isPhoto(e.target)) show(e.target); }, true);
+  document.addEventListener('mouseover', function (e) { if (lastType === 'mouse' && isPhoto(e.target)) show(e.target); }, true);
+  document.addEventListener('mouseout', function (e) { if (lastType === 'mouse' && e.target === shownFor) hide(); }, true);
+  document.addEventListener('click', function (e) {
+    if (lastType === 'mouse') return;
+    if (isPhoto(e.target) && e.target !== shownFor) { show(e.target); e.preventDefault(); e.stopPropagation(); }
+    else if (shownFor) hide();
+  }, true);
+  window.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+})();
+
+</script>
+</body></html>
