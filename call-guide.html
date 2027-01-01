@@ -640,6 +640,15 @@ details.help summary{min-height:48px;display:flex;align-items:center;font-size:2
 .profile dd.nmph>.ph{width:64px;height:64px;font-size:24px}
 .profile dd.nmph>.ph>img.sm{width:64px;height:64px}
 .profile dd.nmph>span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* Paul 1 Jan: members with a Mia flag (billing etc.) sit in their own strip, not in the sales columns */
+.board .mf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;background:#f3f0ff;border-top:1px solid #dcd4f5}
+.board .mf .mft{font:700 19px var(--xm-body,inherit);color:#4b2a9a;white-space:nowrap}
+.board .mf .mfi{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #dcd4f5;border-radius:10px;padding:4px 6px 4px 8px;max-width:520px;min-width:0}
+.board .mf .mfi .ph{width:34px;height:34px;flex:none}
+.board .mf .mfi .mtx{min-width:0;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .mf .mfi button{height:40px;padding:0 14px;border-radius:8px;border:1px solid #4b2a9a;background:#4b2a9a;color:#fff;font:600 18px var(--xm-body,inherit);cursor:pointer;flex:none}
+.board .mf .mfi a.tel{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e8f0fe;color:#1a56c4;text-decoration:none;font-size:20px}
 </style>
 
 <div id="signin" class="signin" hidden></div>
@@ -1509,7 +1518,7 @@ function clHtml(){const D2=CL.data;let h=`<div class="card" style="padding:16px 
    ${(r.also||[]).length?`<div class="c meta">Also: ${esc(r.also.join(' · '))}</div>`:''}${r.last?`<div class="c meta"><b>${esc(whoDate(r.last.at))}${r.last.by?' '+esc(r.last.by):''}:</b> ${esc(r.last.text.length>160?r.last.text.slice(0,160)+'…':r.last.text)}</div>`:'<div class="c meta">No notes yet.</div>'}</div><button type="button" class="copy" style="width:auto;margin:0" data-clstart="${esc(r.id)}">Start</button></div>`).join('');
   if(k==='callback'&&old.length&&!CL.showOld)h+=`<button type="button" class="skip" data-clold="1">Show ${old.length} older overdue (2 to 4 weeks)</button>`}
  if((D2.deskFix||[]).length)h+=`<h3 class="obh" style="margin-top:14px">Desk to fix (not calls)</h3>`+D2.deskFix.map(x=>`<p class="meta">• <b>${esc(x.name)}</b>: ${esc(x.text)}</p>`).join('');
- if((D2.signedOff||[]).length)h+=`<details style="margin-top:12px"><summary class="meta"><b>Signed up, off the list (${D2.signedOff.length})</b>: never called again</summary>${D2.signedOff.map(x=>`<p class="meta">• <b>${esc(x.name||'')}</b>: ${esc(x.why||'')}</p>`).join('')}</details>`;
+ h+=mfList(D2);if((D2.signedOff||[]).length)h+=`<details style="margin-top:12px"><summary class="meta"><b>Signed up, off the list (${D2.signedOff.length})</b>: never called again</summary>${D2.signedOff.map(x=>`<p class="meta">• <b>${esc(x.name||'')}</b>: ${esc(x.why||'')}</p>`).join('')}</details>`;
  if((D2.actioned||[]).length)h+=`<details style="margin-top:12px"><summary class="meta"><b>Already actioned (${D2.actioned.length})</b>: someone added a note after they came onto the list</summary>${D2.actioned.map(x=>`<p class="meta">• <b>${esc(x.name)}</b> (${esc((CL_G[x.group]||['',''])[1])}): ${esc(x.by)} ${esc(whoDate(x.at))} ${esc(x.at.slice(11,16))}. ${esc(x.text)}</p>`).join('')}</details>`;
  if((D2.notes||[]).some(n=>/^No-shows:/.test(n)))h+=`<p class="meta" style="margin-top:8px">${esc(D2.notes.find(n=>/^No-shows:/.test(n)))}</p>`;
  return h+'</div>'}
@@ -1765,7 +1774,7 @@ function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase(
  let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
  for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
   h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button><span class="n" title="${due} due today${due!==rs.length?' of '+rs.length+' in this group':''}">${due}${due!==rs.length?`<small>/${rs.length}</small>`:''}</span></span></div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
- h+=`</div><div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
+ h+=`</div>${mfHtml(D2)}<div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
 document.addEventListener('input',e=>{if(e.target.id==='bd-q'){BD.q=e.target.value;const p=e.target.selectionStart;outRender();const n=document.getElementById('bd-q');if(n){n.focus();n.setSelectionRange(p,p)}}});
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tile[data-clstart]');if(t&&e.key==='Enter')clStart(t.dataset.clstart)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bdlist]');if(b){BD.list=b.dataset.bdlist==='1';outRender();if(!BD.list)document.body.classList.add('board-on')}});
@@ -1821,7 +1830,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270101-2000';
+const BUILD='20270101-2100';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -1945,5 +1954,21 @@ document.querySelectorAll('#menu-panel .rule,#menu-panel .draft').forEach(e=>{if
  const orig=renderProfile;renderProfile=function(){orig.apply(this,arguments);try{const dl=document.getElementById('prof');if(!dl)return;
   const dt=[...dl.querySelectorAll('dt')].find(x=>x.textContent.trim()==='Name');const dd=dt&&dt.nextElementSibling;if(!dd||dd.classList.contains('empty'))return;
   const nm=dd.textContent.trim();dd.classList.add('nmph');dd.innerHTML=phHtml(pic(),nm)+'<span>'+esc(nm)+'</span>'}catch(_){}}})();
+</script>
+<script>
+// Paul 1 Jan (Jeffrey): members never sit in the sales columns. A member with an open Mia flag (billing etc.) shows in this strip
+// with the reason and date. Done closes the flag in Mia's inbox once outbound saving is live; until then it just hides it here today.
+const MF_KEY=()=>'mfDone:'+new Date(Date.now()+11*36e5).toISOString().slice(0,10);
+function mfDone(){try{return JSON.parse(localStorage.getItem(MF_KEY())||'{}')}catch(_){return {}}}
+function mfLeft(D2){const d=mfDone();return ((D2&&D2.memberFollow)||[]).filter(x=>!d[x.flagId])}
+function mfWhen(at){const t=String(at||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return '';return new Date(t+'T12:00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
+function mfHtml(D2){const L=mfLeft(D2);if(!L.length)return '';
+ return `<div class="mf"><span class="mft">Member follow-ups (${L.length})</span>${L.map(x=>{const tel=String(x.mobile||'').replace(/[^\d+]/g,'');const why=String(x.text||'').replace(/^[A-Za-z ]+:\s*/,'');
+  return `<span class="mfi" title="${esc((x.member?x.member+'. ':'')+(x.text||''))}">${phHtml(x.photo,x.name)}<span class="mtx"><b>${esc(x.name)}</b> · ${esc(mfWhen(x.at))} · ${esc(why.slice(0,70))}</span>${tel?`<a class="tel" href="tel:${esc(tel)}" title="Call">&#9742;</a>`:''}<button type="button" data-mfdone="${esc(x.flagId)}">Done</button></span>`}).join('')}</div>`}
+function mfList(D2){const L=mfLeft(D2);if(!L.length)return '';return `<h3 class="obh" style="margin-top:14px">Member follow-ups (members, not sales calls)</h3>`+L.map(x=>`<p class="meta">• <b>${esc(x.name)}</b> (${esc(x.member||'member')}) ${esc(mfWhen(x.at))}: ${esc(x.text||'')} <button type="button" class="skip" data-mfdone="${esc(x.flagId)}">Done</button></p>`).join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mfdone]');if(!b)return;const id=b.dataset.mfdone;b.disabled=true;b.textContent='Saving…';
+ let j=null;try{j=await mbCall('/member-done',{flagId:id})}catch(_){}
+ const d=mfDone();d[id]=1;try{localStorage.setItem(MF_KEY(),JSON.stringify(d))}catch(_){}
+ outRender();if(j&&!j.cleared&&typeof undoNote!=='function')console.log('Member follow-up hidden here; the flag stays open in Mia\'s inbox until outbound saving is live.')});
 </script>
 </body></html>
