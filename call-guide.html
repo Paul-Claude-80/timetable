@@ -1403,7 +1403,7 @@ const whoDate=x=>{if(!x)return '';const d=x.slice(0,10);return `${d.slice(8,10)}
 const whoWhen=x=>{if(!x)return '';const t=new Date(x.slice(0,16)+'Z');const day=t.toLocaleDateString('en-AU',{weekday:'short',timeZone:'UTC'});let h=t.getUTCHours(),m=t.getUTCMinutes();const ap=h>=12?'pm':'am';h=h%12||12;return `${day} ${whoDate(x)} ${h}${m?':'+String(m).padStart(2,'0'):''}${ap}`};
 const whoToday=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`};
 // Pilot gate: only these sign-ins see the card ([] = everyone). Paul tests first from his mobile.
-const CALLERPOP_STAFF=['Paul'];
+const CALLERPOP_STAFF=['Paul','Mary'];
 const whoOn=()=>{if(!CALLERPOP_STAFF.length)return true;const s=SES.get();return !!s&&CALLERPOP_STAFF.includes(s.name)};
 async function whoLookup(phone,fresh){if(!phone||!SES.get()||WHO.busy||!whoOn())return;WHO.phone=phone;WHO.busy=true;WHO.err='';whoRender();
  try{WHO.res=await mbCall('/caller',{phone,fresh:!!fresh});whoApply()}catch(e){WHO.err=e.message==='Failed to fetch'?'Couldn\'t reach Mindbody. Carry on with the script.':e.message}
@@ -1846,7 +1846,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-0015';
+const BUILD='20270102-0030';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
