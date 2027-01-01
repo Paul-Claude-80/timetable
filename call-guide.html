@@ -1846,7 +1846,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270101-2200';
+const BUILD='20270101-2350';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -1995,4 +1995,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const pb=(h+12)+'px';if(f.style.paddingBottom!==pb)f.style.paddingBottom=pb}finally{busy=false}};
  new MutationObserver(()=>requestAnimationFrame(set)).observe(document.body,{childList:true,subtree:true});addEventListener('resize',set);setInterval(set,1000)})();
 </script>
-</body></html>
+<style>/* Paul 1 Jan (big8): phone script wording bigger, inbound and outbound the same size */
+body.xm-new .wrap>.grid.inb .say{font-size:38px!important;line-height:1.38!important}
+#ov .flow .say,#ov details.ovopen .say,#ov .ovsay .say{font-size:38px!important;line-height:1.38!important}
+</style></body></html>
