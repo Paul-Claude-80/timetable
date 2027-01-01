@@ -1785,10 +1785,10 @@ function bdTile(r){const d=bdDue(r),tg=CL.tag&&CL.tag[r.id];return `<div class="
  <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(bdLine(r))}</div>
  ${tg?`<span class="tag ${tg.cls}">${esc(tg.t)}</span>`:CL.next===r.id?'<span class="tag good">Next up →</span>':''}
  <div class="ft"><span class="when${d.red?' red':''}">${esc(d.t)}</span>${r.mobile?`<a href="tel:${esc(r.mobile.replace(/\s/g,''))}" data-clstart="${esc(r.id)}" data-cltel="1" title="Call (opens the script too)">📞</a>`:''}<span class="ic" title="Email (coming later)">✉️</span></div></div>`}
-function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q)));
+function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).map(r=>window.crApply?crApply(r):r).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q)));
  const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
  let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
- for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
+ for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>window.crCmp?crCmp(a,b):rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
   h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button><span class="n" title="${due} due today${due!==rs.length?' of '+rs.length+' in this group':''}">${due}${due!==rs.length?`<small>/${rs.length}</small>`:''}</span></span></div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
  h+=`</div>${mfHtml(D2)}<div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
 document.addEventListener('input',e=>{if(e.target.id==='bd-q'){BD.q=e.target.value;const p=e.target.selectionStart;outRender();const n=document.getElementById('bd-q');if(n){n.focus();n.setSelectionRange(p,p)}}});
@@ -1846,7 +1846,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270101-2350';
+const BUILD='20270102-0000';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -1998,4 +1998,83 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 <style>/* Paul 1 Jan (big8): phone script wording bigger, inbound and outbound the same size */
 body.xm-new .wrap>.grid.inb .say{font-size:38px!important;line-height:1.38!important}
 #ov .flow .say,#ov details.ovopen .say,#ov .ovsay .say{font-size:38px!important;line-height:1.38!important}
-</style></body></html>
+
+/* Paul 1 Jan CRM test: speed-to-lead clock, amber (due today, not touched) and red (overdue) tiles, move lines, move panel */
+.board .tile.due{background:#fff8e1;border-color:#f2c94c;box-shadow:inset 4px 0 0 #f2a900}
+.board .tile.over{background:#fdecec;border-color:#f1a7a7;box-shadow:inset 4px 0 0 #c8102e}
+.board .when.clk{font-weight:700;border-radius:6px;padding:1px 6px}
+.board .when.clk.g{color:#fff!important;background:#1e8e3e}.board .when.clk.a{color:#5c3b00!important;background:#f9c74f}.board .when.clk.r{color:#fff!important;background:#c8102e}
+.board .tile .mvl{display:inline-block;font-size:16px;line-height:1.3;border-radius:6px;padding:2px 6px;margin:4px 0 0;color:#6b4e00;background:#fff3cd}
+.board .tile .mvl.auto{color:#3c4043;background:#e8eaed}
+#ov .mvp{background:var(--xm-card,#fff);border:2px solid #1a56c4;border-radius:12px;padding:8px 12px;margin:0 0 8px}
+#ov .mvp .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+#ov .mvp .lb{font-weight:700;font-size:19px;min-width:96px}
+#ov .mvp button{font-family:var(--xm-body,inherit);cursor:pointer}
+#ov .mvp .mv{min-height:48px;font-weight:700;font-size:20px;padding:4px 20px;border-radius:10px;border:2px solid #ccc;background:#fff}
+#ov .mvp .mv[data-to=hot]{color:#d9480f;border-color:#f3b38f}#ov .mvp .mv[data-to=warm]{color:#a06d00;border-color:#f2d27a}#ov .mvp .mv[data-to=cold]{color:#1a73e8;border-color:#a8c7fa}
+#ov .mvp .mv.on[data-to=hot]{background:#e8710a;color:#fff}#ov .mvp .mv.on[data-to=warm]{background:#f9ab00;color:#fff}#ov .mvp .mv.on[data-to=cold]{background:#4a90d9;color:#fff}
+#ov .mvp .sg{font-size:17px;color:#6b4e00;background:#fff6dc;border-radius:8px;padding:3px 8px}
+#ov .mvp .chip{font-size:18px;min-height:42px;padding:4px 12px;border:1px solid #ccc;border-radius:999px;background:#f6f6f6}
+#ov .mvp .chip.on{background:#1a56c4;color:#fff;border-color:#1a56c4}
+#ov .mvp input[type=date]{font:600 19px var(--xm-body,inherit);padding:6px 8px;border:2px solid #ccc;border-radius:8px;min-height:44px}
+#ov .mvp .save{margin-left:auto;min-height:48px;font-weight:700;font-size:21px;padding:4px 24px;border-radius:10px;border:0;background:#c8102e;color:#fff}
+#ov .mvp .save:disabled{background:#d9a3ab}
+#ov .mvp .msg{font-size:16px;color:#5f6368;margin:2px 0 0}
+#ov .mvp.closed .more{display:none}
+.board .tile .ft .when.clk{flex:0 0 auto!important;margin-right:auto;width:auto!important}
+.board .tile .mvl{font-size:15px}
+.board .tile .ft:has(.clk){flex-wrap:nowrap!important}
+.board .tile .ft .when.clk{font-size:17px}
+#ov .mvp b{display:inline!important}#ov .mvp .sg{white-space:nowrap}
+</style><script>// Paul 1 Jan CRM test build (saving off: moves are kept as test entries, never written to Mindbody).
+const CR={NEW_RED_MIN:60,DAYS:{hot:7,warm:30,cold:60},WHY:['Keen to book','Thinking','Busy now','Price','Timing','Other'],LBL:{hot:'Hot',warm:'Warm',cold:'Cold'},mv:{}};
+function crAtMs(r){const at=r.enquiredAt||r.logAt||(r.last&&r.last.by==='Mia'&&r.last.at)||r.created||'';if(!at)return 0;const s=String(at);return new Date((s.length<=10?s+'T00:00':s.slice(0,16))+'+11:00').getTime()}
+function crClock(r){const t=crAtMs(r);if(!t)return null;const m=Math.max(0,Math.floor((Date.now()-t)/6e4));
+ const txt=m<60?m+' min':m<1440?Math.floor(m/60)+' h '+(m%60)+' m':Math.floor(m/1440)+(Math.floor(m/1440)===1?' day':' days');return {m,txt,c:m<5?'g':m<CR.NEW_RED_MIN?'a':'r'}}
+function crTouched(r){const t=whoToday();return !!(CL.done&&CL.done[r.id])||String(r.lastOut||'').slice(0,10)===t||(r.last&&String(r.last.at||'').slice(0,10)===t&&!/^(mia|sheet)$/i.test(r.last.by||''))}
+bdDue=function(r){const t=whoToday(),fu=r.followup||'';
+ if(r.group==='newlead'&&bdTemp(r)==='new'){const c=crClock(r);return c?{k:c.c==='r'?'over':'new',t:c.txt,clk:c.c,red:c.c==='r',m:c.m}:{k:'new',t:'New'}}
+ if(r.group==='noshow'||r.group==='cancelled')return {k:'due',t:'Due today'};if(!fu)return {k:'',t:''};
+ if(fu<t)return {k:'over',t:'Overdue since '+ovDay(fu),red:true,fu};if(fu===t)return {k:'due',t:'Due today'};return {k:'',t:'Due '+ovDay(fu)}};
+function crAuto(r){if(r.moved)return '';const d=x=>ovDay(String(x||'').slice(0,10));
+ if(bdCol(r)==='noshow'){const at=(r.missed&&r.missed.at)||r.clsAt;return at?'Moved automatically: no-show '+d(at):''}
+ if(r.group==='cancelled'){const at=r.cancelAt||(r.last&&r.last.at);return at?'Moved automatically: '+(r.flagId?'said N by text ':'cancelled ')+d(at):''}
+ if(r.group==='trial'&&r.firstClass)return 'Moved automatically: came in '+d(r.firstClass)+", didn't join";return ''}
+function crMovedLine(r){const m=r.moved||CR.mv[r.id];if(!m)return '';return 'Moved to '+CR.LBL[m.to]+' by '+(m.by||'?')+', '+ovDay(String(m.at||'').slice(0,10)).replace(/^\w+ /,'')+(m.test?' (test)':'')}
+const crTile0=bdTile;
+bdTile=function(r){r=crApply(r);
+ const d=bdDue(r);let h=crTile0(r);const cls=(d.k==='over'?' over':(d.k==='due'&&!crTouched(r)?' due':''));
+ h=h.replace('<div class="tile','<div class="tile'+cls);
+ if(d.clk)h=h.replace('<span class="when red">','<span class="when clk '+d.clk+'" data-clk="'+crAtMs(r)+'">').replace('<span class="when">','<span class="when clk '+d.clk+'" data-clk="'+crAtMs(r)+'">');
+ const ml=crMovedLine(r),al=crAuto(r),extra=(ml?'<span class="mvl">'+esc(ml)+'</span>':'')+(al?'<span class="mvl auto">'+esc(al)+'</span>':'');
+ if(extra)h=h.replace('<div class="ft">',extra+'<div class="ft">');return h};
+// Sort: overdue first (red New, then oldest overdue date), then other New (longest waiting), then due today, then the rest.
+function crApply(r){const m=CR.mv[r.id];return m?Object.assign({},r,{temp:m.to,followup:m.next,moved:m}):r}
+function crKey(r){const d=bdDue(r);return [d.k==='over'?0:d.k==='new'?1:d.k==='due'?2:3,d.m!=null?-d.m:0,d.fu||r.followup||'9999']}
+function crCmp(a,b){const x=crKey(a),y=crKey(b);for(let i=0;i<3;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1}return 0}
+setInterval(()=>{document.querySelectorAll('.board .when.clk[data-clk]').forEach(e=>{const t=+e.dataset.clk;if(!t)return;const c=crClock({created:'',enquiredAt:new Date(t).toISOString().slice(0,16)});
+ const m=Math.max(0,Math.floor((Date.now()-t)/6e4));const txt=m<60?m+' min':m<1440?Math.floor(m/60)+' h '+(m%60)+' m':Math.floor(m/1440)+(Math.floor(m/1440)===1?' day':' days');const k=m<5?'g':m<CR.NEW_RED_MIN?'a':'r';
+ if(e.textContent!==txt)e.textContent=txt;e.className='when clk '+k})},30000);
+// Move panel on the call card: Hot / Warm / Cold, a reason (required) and the next call date, then Save.
+function crAdd(iso,n){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function crRow(){const id=OUT.pick&&String(OUT.pick.id);return ((CL.data&&CL.data.rows)||[]).find(r=>String(r.id)===id)||null}
+function crPanel(){const f=document.getElementById('ov-flow');if(!f)return;const q=f.querySelector(':scope>.quick');if(!q)return;const id=OUT.pick&&String(OUT.pick.id);if(!id)return;
+ let p=f.querySelector(':scope>.mvp');if(p&&p.dataset.id===id)return;if(p)p.remove();
+ const r=crRow(),cur=r?bdCol(r):'',sug=['hot','warm','cold'].includes(cur)?cur:'warm',S=CR.mv[id]?{...CR.mv[id]}:{to:sug,reason:'',next:crAdd(whoToday(),CR.DAYS[sug])};
+ p=document.createElement('div');p.className='mvp closed';p.dataset.id=id;p._s=S;p._sug=sug;q.after(p);crDraw(p)}
+function crDraw(p){const S=p._s,ok=S.to&&S.reason&&S.next;const L=CR.LBL;
+ p.innerHTML=`<div class="row"><span class="lb">Move to</span>${['hot','warm','cold'].map(k=>`<button type="button" class="mv${S.to===k&&!p.classList.contains('closed')?' on':''}" data-to="${k}">${L[k]}${S.to===k&&!p.classList.contains('closed')?' ✓':''}</button>`).join('')}<span class="sg">Suggested: <b>${L[p._sug]}</b> (${p._sug==='hot'?'call within 7 days':p._sug==='warm'?'call back within a month':'call in 2 months or more'})</span></div>
+ <div class="more"><div class="row"><span class="lb">Why</span>${CR.WHY.map(w=>`<button type="button" class="chip${S.reason===w?' on':''}" data-why="${w}">${w}</button>`).join('')}</div>
+ <div class="row"><span class="lb">Next call</span><input type="date" data-mvdate value="${S.next}" min="${whoToday()}">${[['1 week',7],['2 weeks',14],['1 month',30]].map(([t,n])=>`<button type="button" class="chip${S.next===crAdd(whoToday(),n)?' on':''}" data-days="${n}">${t}</button>`).join('')}<button type="button" class="save" data-mvsave ${ok?'':'disabled'}>Save</button></div>
+ <p class="msg">${p._msg||'Test mode: the move is kept on the board only, not saved to Mindbody.'}${ok?'':' Pick a reason to save.'}</p></div>`}
+document.addEventListener('click',async e=>{const p=e.target.closest&&e.target.closest('#ov .mvp');if(!p)return;const S=p._s,b=e.target.closest('button');if(!b)return;
+ if(b.dataset.to){S.to=b.dataset.to;S.next=crAdd(whoToday(),CR.DAYS[S.to]);p.classList.remove('closed');p._msg='';crDraw(p);return}
+ if(b.dataset.why){S.reason=b.dataset.why;crDraw(p);return}
+ if(b.dataset.days){S.next=crAdd(whoToday(),+b.dataset.days);crDraw(p);return}
+ if(b.hasAttribute('data-mvsave')){if(!(S.to&&S.reason&&S.next))return;b.disabled=true;b.textContent='Saving…';let j=null;
+  try{j=await mbCall('/move',{clientId:p.dataset.id,to:S.to,reason:S.reason,next:S.next})}catch(err){j={ok:false,error:err.message}}
+  if(j&&j.ok){CR.mv[p.dataset.id]=j.move;p._msg='Saved (test): moved to '+CR.LBL[S.to]+', next call '+ovDay(S.next)+'.';try{outRender()}catch(_){}}else p._msg="Couldn't save: "+((j&&j.error)||'try again');crDraw(p)}});
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ov .mvp [data-mvdate]')){const p=e.target.closest('.mvp');p._s.next=e.target.value;crDraw(p)}});
+new MutationObserver(()=>{if(OV&&OV.open)crPanel()}).observe(document.body,{childList:true,subtree:true});
+</script>
+</body></html>
