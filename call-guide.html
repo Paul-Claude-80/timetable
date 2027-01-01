@@ -618,6 +618,12 @@ details.help summary{min-height:48px;display:flex;align-items:center;font-size:2
 .board .bh button,.board .bctl .cbtn,.board .bctl .seg button{font-size:19px;padding-left:10px;padding-right:10px}
 .board .bctl{gap:6px;margin-left:0}
 @media (max-width:1300px){.board .bh h2{font-size:26px}}
+
+/* Paul 1 Jan: round photo (or initials) beside the caller's name in the Caller profile; big pop on hover */
+.profile dd.nmph{display:flex;align-items:center;gap:10px}
+.profile dd.nmph>.ph{width:64px;height:64px;font-size:24px}
+.profile dd.nmph>.ph>img.sm{width:64px;height:64px}
+.profile dd.nmph>span:last-child{min-width:0;overflow-wrap:anywhere}
 </style>
 
 <div id="signin" class="signin" hidden></div>
@@ -1799,7 +1805,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270101-1700';
+const BUILD='20270101-1800';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -1909,5 +1915,16 @@ const BUILD='20270101-1700';
 // Paul 1 Jan v5: move the top-row controls (Home, Sign in, Reschedule, Timetable, Inbound/Outbound, pills) into the left column, above the steps.
 (function(){const g=document.querySelector('.wrap>.grid.inb'),r=document.getElementById('rail'),mp=document.getElementById('menu-panel');if(!g||!r||!mp||document.getElementById('lcol'))return;
  const L=document.createElement('div');L.className='lcol';L.id='lcol';g.insertBefore(L,r);L.appendChild(mp);L.appendChild(r);document.body.classList.add('lside')})();
+</script>
+<script>
+// Paul 1 Jan: Caller profile photo. Signed-in staff only: the Mindbody photo of the matched caller (caller pop-up "use this caller",
+// or the Mindbody check's chosen profile) as a 64px circle left of the Name; initials when there's no photo or no match.
+(function(){if(typeof renderProfile!=='function')return;
+ const pic=()=>{try{if(!SES.get())return '';const id=MB.use&&MB.use.caller;
+  const w=id&&typeof WHO!=='undefined'&&WHO.res&&(WHO.res.people||[]).find(x=>String(x.id)===String(id));if(w&&w.photo)return w.photo;
+  const r=MB.res&&MB.res.people&&MB.res.people[0];if(r&&r.chosen&&r.chosen!=='new'){const m=(r.matches||[]).find(x=>String(x.id)===String(r.chosen));if(m&&m.photo)return m.photo}}catch(_){}return ''};
+ const orig=renderProfile;renderProfile=function(){orig.apply(this,arguments);try{const dl=document.getElementById('prof');if(!dl)return;
+  const dt=[...dl.querySelectorAll('dt')].find(x=>x.textContent.trim()==='Name');const dd=dt&&dt.nextElementSibling;if(!dd||dd.classList.contains('empty'))return;
+  const nm=dd.textContent.trim();dd.classList.add('nmph');dd.innerHTML=phHtml(pic(),nm)+'<span>'+esc(nm)+'</span>'}catch(_){}}})();
 </script>
 </body></html>
