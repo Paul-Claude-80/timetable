@@ -649,6 +649,22 @@ details.help summary{min-height:48px;display:flex;align-items:center;font-size:2
 .board .mf .mfi .mtx{min-width:0;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board .mf .mfi button{height:40px;padding:0 14px;border-radius:8px;border:1px solid #4b2a9a;background:#4b2a9a;color:#fff;font:600 18px var(--xm-body,inherit);cursor:pointer;flex:none}
 .board .mf .mfi a.tel{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e8f0fe;color:#1a56c4;text-decoration:none;font-size:20px}
+
+/* Paul 1 Jan: outbound card script the same size as the inbound call flow (31px, 1.45, red bar); the card scrolls between
+   the outcome buttons (kept at the top) and Back/Next (kept at the bottom). */
+#ov .flow .say,#ov details.ovopen .say,#ov .ovsay .say{font-size:31px!important;line-height:1.45!important;font-weight:400!important;max-width:none!important;margin:0 0 6px!important}
+#ov .ovsay{columns:1!important}
+#ov .ovsay .note,#ov details.ovopen .note{font-size:19px!important;line-height:1.35!important;margin:0 0 10px 20px!important}
+#ov #ov-flow .quick{position:sticky;top:0;z-index:6;box-shadow:0 2px 0 var(--xm-bg,#f4f2ee)}
+#ov .bookwrap .rail{top:var(--qh,0px)!important}
+/* Outcome buttons: line 1 Didn't pick up? (all bold), line 2 Our list is wrong? */
+#ov .quick .qsep{flex-basis:100%;width:auto;height:0;margin:0;background:none}
+#ov .quick button.sm{font-size:20px!important;font-weight:600!important;padding:4px 12px!important}
+#ov .quick .meta{flex:1 1 160px;min-width:0}
+/* Back/Next docked to the bottom of the card's right side (JS sets left/width/top), so it shows at any scroll */
+#ov .bookwrap .nav.dock{position:fixed!important;z-index:7;margin:0!important;padding:8px 14px!important;box-sizing:border-box;background:var(--xm-card,#fff);border-top:1px solid var(--xm-line,#ddd);box-shadow:0 -4px 10px rgba(0,0,0,.06)}
+#ov .bookwrap .nav.dock{display:flex!important;align-items:center!important;justify-content:space-between;height:auto!important;max-height:76px;bottom:auto!important}
+#ov .bookwrap .nav.dock button{height:auto!important;min-height:50px;max-height:60px;flex:none!important;align-self:center!important}
 </style>
 
 <div id="signin" class="signin" hidden></div>
@@ -1830,7 +1846,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270101-2100';
+const BUILD='20270101-2200';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -1970,5 +1986,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  let j=null;try{j=await mbCall('/member-done',{flagId:id})}catch(_){}
  const d=mfDone();d[id]=1;try{localStorage.setItem(MF_KEY(),JSON.stringify(d))}catch(_){}
  outRender();if(j&&!j.cleared&&typeof undoNote!=='function')console.log('Member follow-up hidden here; the flag stays open in Mia\'s inbox until outbound saving is live.')});
+</script>
+<script>(()=>{let busy=false;const set=()=>{if(busy)return;busy=true;try{const f=document.getElementById('ov-flow');if(!f||!f.offsetParent)return;
+ const q=f.querySelector('.quick');if(q){const cs=getComputedStyle(f),pt=parseFloat(cs.paddingTop)||0,bg=cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'?cs.backgroundColor:getComputedStyle(f.closest('.box')||document.body).backgroundColor;const T=(-pt)+'px',S='0 '+(-pt-2)+'px 0 '+(pt+2)+'px '+bg+', 0 6px 0 0 '+bg;if(q.style.top!==T)q.style.top=T;if(q.style.boxShadow!==S)q.style.boxShadow=S;f.style.setProperty('--qh',(q.offsetHeight+6-pt)+'px')}
+ const n=f.querySelector('.bookwrap .nav');if(!n)return;if(!n.classList.contains('dock'))n.classList.add('dock');
+ const r=f.getBoundingClientRect(),h=n.offsetHeight;const L=r.left+'px',W=r.width+'px',T=(r.bottom-h)+'px';
+ if(n.style.left!==L)n.style.left=L;if(n.style.width!==W)n.style.width=W;if(n.style.top!==T)n.style.top=T;
+ const pb=(h+12)+'px';if(f.style.paddingBottom!==pb)f.style.paddingBottom=pb}finally{busy=false}};
+ new MutationObserver(()=>requestAnimationFrame(set)).observe(document.body,{childList:true,subtree:true});addEventListener('resize',set);setInterval(set,1000)})();
 </script>
 </body></html>
