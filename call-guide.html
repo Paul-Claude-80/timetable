@@ -1433,7 +1433,7 @@ const OB_WHY={notinterested:['Price','Timing','Found another gym','Too far','Not
 // Pilot gate for the Outbound tab: only these sign-ins see the switch ([] = everyone).
 const OUTBOUND_STAFF=['Paul','Mary'];
 // Practice mode (Paul 30 Dec): worker OUTBOUND_WRITES is off, so outbound outcomes don't save. Set false when it goes live.
-const OB_PRACTICE=true;
+const OB_PRACTICE=false; // Paul 2 Jan: "go live outbound for Mary" - outcomes now save to Mindbody
 const OB_PRACTICE_HTML='<div class="obprac"><b>Practice mode:</b> nothing saves to Mindbody yet. Log every call in Mindbody by hand (comment on their contact log + follow-up date). Booking a class still works as normal.</div>';
 const outOn=()=>{if(!OUTBOUND_STAFF.length)return true;const s=SES.get();return !!s&&OUTBOUND_STAFF.includes(s.name)};
 function outGate(){const b=document.getElementById('modebar-wrap');if(b)b.hidden=!outOn();if(!outOn()&&document.body.classList.contains('mode-out'))setMode('in')}
@@ -1846,7 +1846,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-0030';
+const BUILD='20270102-0035';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
