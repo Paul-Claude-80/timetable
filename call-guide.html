@@ -1846,7 +1846,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-0000';
+const BUILD='20270102-0015';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2077,4 +2077,24 @@ document.addEventListener('click',async e=>{const p=e.target.closest&&e.target.c
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ov .mvp [data-mvdate]')){const p=e.target.closest('.mvp');p._s.next=e.target.value;crDraw(p)}});
 new MutationObserver(()=>{if(OV&&OV.open)crPanel()}).observe(document.body,{childList:true,subtree:true});
 </script>
-</body></html>
+<style>.tile.fresh{box-shadow:0 0 0 3px #1a7f37;animation:ldfl 1.2s ease-in-out 4}
+@keyframes ldfl{50%{box-shadow:0 0 0 6px rgba(26,127,55,.35)}}
+.ldnew{display:inline-block;background:#1a7f37;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:2px}
+</style><script>// Web enquiries appear on the open board by themselves (staged 1 Jan): light poll every 15 s, no Mindbody calls per poll.
+(function(){const LD={t:Date.now()};
+async function ldPoll(){try{if(document.hidden||typeof CL==='undefined'||!CL.data||CL.busy||!SES.get())return;const el=document.querySelector('.board');if(!el||!el.getClientRects().length)return;
+ const r=await mbCall('/calllist/new-since',{t:LD.t});if(!r||r.error)return;LD.t=r.now||Date.now();
+ const have=new Set((CL.data.rows||[]).map(x=>String(x.id)));let n=0;
+ for(const x of r.rows||[]){if(have.has(String(x.id)))continue;x.fresh=Date.now();CL.data.rows.unshift(x);n++}
+ if(n)outRender()}catch(_){}}
+setInterval(ldPoll,15000);
+const _t=bdTile;bdTile=function(r){let h=_t(r);if(r.fresh&&Date.now()-r.fresh<180000)h=h.replace('class="tile','class="tile fresh').replace('<div class="nm">','<div class="nm"><span class="ldnew">New</span> ');return h};
+window.ldPoll=ldPoll;})();
+</script><script>// Referral leads (staged 1 Jan): when booking from a board card that came from a member-login referral, send its leadId
+// with the person, so the booking writes the referral alert + link and the referral line in the log. Only if the mobile matches.
+(function(){const _m=mbCall;mbCall=function(path,body){try{const r=(typeof OUT!=='undefined'&&OUT.fromList)||null;
+ if(r&&r.lead&&/^lead:ref-/.test(r.lead)&&(path==='/prepare'||path==='/book')&&body&&Array.isArray(body.people)){
+  const l9=s=>String(s||'').replace(/\D/g,'').slice(-9);
+  body={...body,people:body.people.map(p=>l9(p.mobile)&&l9(p.mobile)===l9(r.mobile)?{...p,leadId:r.lead}:p)}}}catch(_){}
+ return _m(path,body)}})();
+</script></body></html>
