@@ -1753,19 +1753,23 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 // Prospects (new leads + call-backs) are split by temperature. New = not spoken to yet. Hot = spoke, keen, wants to book within
 // 7 days or asked for times. Warm = interested but not ready (call back within 30 days). Cold = no answer after 6 tries, or call-back
 // more than 30 days out. Mindbody's Hot/Warm/Cold log types are used when the note doesn't say.
-const BD_HELP={new:'Enquired, not spoken to yet. Call within 5 minutes.',hot:'Spoke to them and they are keen to book within a week.',warm:'Interested but not ready. Call back within a month.',cold:'11 calls with no answer, or a call-back more than a month away.',noshow:"Booked but didn't come and isn't signed in. Check with the consultant if the sheet is blank.",cancelled:'Cancelled or replied N. Offer a new time.',trial:"Came in about a month ago but didn't join. Ask what held them back."};
+const BD_HELP={new:'Fresh lead. Hasn\'t been contacted yet.',hot:'Not reached yet. First week of trying, up to 5 calls. Also anyone who\'s told us they\'re keen.',warm:'Still not reached after 5 calls (weeks 2 to 4). Also anyone who asked us to call back later.',cold:'Never reached after all 11 calls.',noshow:"Booked but didn't come and isn't signed in. Check with the consultant if the sheet is blank.",cancelled:'Cancelled or replied N. Offer a new time.',trial:"Came in about a month ago but didn't join. Ask what held them back."};
 const BD_COLS=[['new','New','#d93025'],['hot','Hot','#e8710a'],['warm','Warm','#f9ab00'],['cold','Cold','#4a90d9'],['noshow','No-shows','#7b5cc4'],['cancelled','Cancelled','#5f6368'],['trial','Trial members','#1e8e3e']];
 const BD={q:'',open:{},list:false};
 // ==== Hot / Warm / Cold rules (Paul 30 Dec): change these to change the board ====
 const BD_RULES={
  hotDays:7,      // Hot = spoke, keen, call-back within this many days
  warmDays:30,    // Warm = interested, not ready, call-back within this many days (further out = Cold)
- coldTries:11,   // Cold = all 11 calls done with no answer (the worker's STEPS list)
+ coldTries:11,
+ hotUnreachedCalls:5,  // Paul 2 Jan: not reached yet = Hot for the first 5 calls (week 1 of the plan)
+ coldAfterCalls:11,    //   then Warm until all 11 calls are done with no answer, then Cold
+ coldMonthlyMaxMonths:6, // Cold (never reached): called monthly for this many months, then closed. Keep in step with COLD_MONTHLY_MAX in the worker
+ spokenRules:'warmUntilDue', // spoken to: keen = Hot, otherwise Warm until the call-back is due (never Cold). 'current' = the old rules   // Cold = all 11 calls done with no answer (the worker's STEPS list)
  hot:/keen|asked (for|about) (the )?(times|a time|timetable)|wants? to (book|start|come)|ready to (book|start)|this week|after pay ?day|send (him|her|them) (the )?times/i,
  notReady:/not ready|too busy|thinking|talk to (his|her|their|my) |away (until|till)|after (christmas|new year|the holidays)|exams|injur|sick|will (call|ring) us|ring us back|call us back|get back to us/i,
  noAnswer:/no answer|\blvm\b|left (a )?(vm|voicemail)|didn.?t (answer|pick up)|no response|not answering/i
 };
-function bdTemp(r){if(r.temp)return r.temp;if(r.group==='newlead')return 'new';
+function bdTemp(r){if(r.temp)return r.temp;if(r.group==='newlead')return 'new';const nr=bdNotReached(r);if(nr)return nr.col;if(r.spoke&&BD_RULES.spokenRules==='warmUntilDue'){const t0=String((r.last&&r.last.text)||''),dd=r.followup?Math.round((new Date(r.followup)-new Date(whoToday()))/864e5):0;return BD_RULES.hot.test(t0)&&!BD_RULES.notReady.test(t0)&&dd<=BD_RULES.hotDays?'hot':'warm'}
  const t=String((r.last&&r.last.text)||''),ty=(r.types||[]).map(x=>String(x).trim()).join(' ');
  const days=r.followup?Math.round((new Date(r.followup)-new Date(whoToday()))/864e5):0,tries=Math.max(0,(r.callN||1)-1);
  if(days>BD_RULES.warmDays)return 'cold';
@@ -1788,7 +1792,7 @@ function bdLine0(r){if(r.check)return 'Check with the consultant first';if(!/^Fo
  let left=k.replace(/^(mentioned|said|says)\s+/i,'Said ').replace(/\.$/,'');if(/^(call|outbound call)\s*\d*$/i.test(left))left='Called '+(L.by?'by '+L.by+' ':'')+ovDay(L.at)+', no answer logged';
  return [src,left].filter(Boolean).join('. ')||'Call-back'}
 function bdTile(r){const d=bdDue(r),tg=CL.tag&&CL.tag[r.id];return `<div class="tile${CL.next===r.id?' next':''}${r.check?' amber':''}" data-clstart="${esc(r.id)}" role="button" tabindex="0"><span class="dot ${d.k}" title="${esc(d.t)}"></span>
- <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(bdLine(r))}</div>${r.src&&typeof SRC_L!=="undefined"?`<span class="srcchip s-${esc(r.src)}">${esc(SRC_L[r.src]||r.src)}</span>`:""}
+ <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(bdLine(r))}</div>${typeof bdReachChip==="function"?bdReachChip(r):""}${r.src&&typeof SRC_L!=="undefined"?`<span class="srcchip s-${esc(r.src)}">${esc(SRC_L[r.src]||r.src)}</span>`:""}
  ${tg?`<span class="tag ${tg.cls}">${esc(tg.t)}</span>`:CL.next===r.id?'<span class="tag good">Next up →</span>':''}
  <div class="ft"><span class="when${d.red?' red':''}">${esc(d.t)}</span>${r.mobile?`<a href="tel:${esc(r.mobile.replace(/\s/g,''))}" data-clstart="${esc(r.id)}" data-cltel="1" title="Call (opens the script too)">📞</a>`:''}<span class="ic" title="Email (coming later)">✉️</span></div></div>`}
 function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).map(r=>window.crApply?crApply(r):r).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q))&&(!BD.src||r.src===BD.src));
@@ -1852,7 +1856,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-2020';
+const BUILD='20270102-2022';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2241,6 +2245,19 @@ document.addEventListener('change',e=>{if(e.target.id==='bd-src'){BD.src=e.targe
 const CB_WEEK='"Would it be okay if I gave you a call sometime next week?"',CB_MONTH='"Would it be okay if I checked in with you in about a month?"';
 const BD_TIPS={new:['Call within 5 minutes and book an intro.',''],hot:["They're keen, so lock in a day and time.",CB_WEEK],warm:["Find out what's holding them back.",CB_WEEK],cold:['Quick, friendly check-in. Still interested?',CB_MONTH],noshow:['"Sorry we missed you." Then rebook.',CB_WEEK],cancelled:['Offer a new day before you hang up.',CB_WEEK],trial:['Ask how they found the class, then help them get started.',CB_WEEK,1]};
 const bdTipHtml=k=>{const t=BD_TIPS[k];return t?`<div class="ctw"><div class="ctip" tabindex="0">${esc(t[0])}${t[2]?' <span class="sg">(suggested)</span>':''}${t[1]?`<small>No booking? Agree a call-back: ${esc(t[1])}</small>`:''}</div></div>`:''};
+</script>
+
+<!-- rules (Paul 2 Jan, staged) -->
+<style>
+.rchip{display:inline-block;font-size:15px;font-weight:600;padding:2px 8px;border-radius:10px;margin:2px 4px 2px 0}
+.rchip.nr{background:#fff4e5;color:#8a4b00;border:1px solid #f3c27a}.rchip.sp{background:#e6f4ea;color:#137333;border:1px solid #a8dab5}
+</style>
+<script>
+// Paul 2 Jan (staged): column rules for people we haven't reached. Change the numbers in BD_RULES.
+function bdNotReached(r){if(!r.firstOut||r.spoke)return null;const done=Math.max(1,(r.callN||2)-1),H=BD_RULES.hotUnreachedCalls||5,C=BD_RULES.coldAfterCalls||11;
+ return {done,next:Math.min(done+1,C),col:done<=H?'hot':done<C?'warm':'cold'}}
+function bdReachChip(r){if(r.group==='newlead'||r.group==='noshow'||r.group==='cancelled'||r.group==='trial')return '';const nr=bdNotReached(r);
+ if(nr)return `<span class="rchip nr">Not reached · ${nr.done>=(BD_RULES.coldAfterCalls||11)?'Cold check '+(nr.done-(BD_RULES.coldAfterCalls||11)+1)+' of '+(BD_RULES.coldMonthlyMaxMonths||6)+' (monthly)':'call '+nr.next+' of 11'}</span>`;if(!r.spoke)return '';const c=bdTemp(r);return `<span class="rchip sp">Spoken to${c==='warm'&&r.followup?' · Call back '+new Date(r.followup+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):''}</span>`}
 </script>
 
 </body></html>
