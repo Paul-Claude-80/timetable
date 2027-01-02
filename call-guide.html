@@ -1852,7 +1852,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-0105';
+const BUILD='20270102-2016';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2151,4 +2151,38 @@ ovWho=function(){const out=orig.apply(this,arguments);const p=OUT.pick||{},id=St
 window.histClear=id=>{delete HIST[id];delete HF[id]};
 })();
 </script>
+<!-- score (Paul 2 Jan, staged) -->
+<style>
+.xpanel{position:fixed;inset:0;z-index:9000;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center}
+.xpanel .in{background:#fff;border-radius:14px;width:min(1180px,96vw);max-height:94vh;overflow:auto;padding:18px 22px;font-size:18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.xpanel h2{margin:0;font-size:24px}.xpanel .hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}.xpanel .hd .sp{flex:1}
+.xpanel button{font-size:17px;padding:8px 14px;border-radius:10px;border:1px solid #c7ccd1;background:#f6f7f8;cursor:pointer}
+.xpanel button.on{background:#202124;color:#fff;border-color:#202124}
+.xpanel .note{font-size:16px;color:#5f6368;margin:10px 0 0}
+.sctab{width:100%;border-collapse:collapse}.sctab th{font-size:16px;color:#5f6368;text-align:center;font-weight:600;padding:6px 8px;border-bottom:2px solid #e3e6e8}
+.sctab td{text-align:center;padding:10px 8px;border-bottom:1px solid #eceff1;font-size:20px}.sctab td:first-child,.sctab th:first-child{text-align:left}
+.sctab td b{font-size:24px}.sctab td small{display:block;font-size:15px;color:#80868b}.sctab .who{display:flex;align-items:center;gap:10px;font-weight:600}
+.sctab .ini{width:40px;height:40px;border-radius:50%;background:#e8eaed;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#3c4043}
+.sctab .up{color:#1e8e3e}.sctab .dn{color:#c5221f}
+</style>
+<script>
+// Paul 2 Jan (staged): caller scorecard on the Outbound board. Numbers from the booking tool GET /scorecard (PIN).
+const SC={open:false,data:null,err:'',busy:false,week:''};
+const scIni=n=>String(n||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const scDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+async function scLoad(){SC.busy=true;SC.err='';scRender();try{const r=await fetch(MB_URL+'/scorecard'+(SC.week?'?week='+SC.week:''),{headers:{'X-Staff-Token':(SES.get()||{}).token||''}});const j=await r.json();if(!r.ok)throw new Error(j.error||('error '+r.status));SC.data=j}catch(e){SC.err=String(e.message||e)}SC.busy=false;scRender()}
+function scCell(a,b,k,pct){const x=a?a[k]:pct?null:0,y=b?b[k]:pct?null:0;const f=v=>v==null?'–':v+(pct?'%':'');const d=(x!=null&&y!=null)?x-y:0;return `<td><b>${f(x)}</b><small>${y==null&&!pct?'':'last wk '+f(y)}${d&&!pct?` <span class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}</span>`:''}</small></td>`}
+function scHtml(){const D=SC.data;let h=`<div class="xpanel" id="scPanel"><div class="in"><div class="hd"><h2>Caller scorecard</h2><span>${D?scDay(D.week)+' to '+scDay(D.to):''}</span><span class="sp"></span><button data-scweek="-7">◀ Week before</button><button data-scweek="0">This week</button><button data-scclose="1">Close</button></div>`;
+ if(SC.busy)h+='<p>Loading…</p>';else if(SC.err)h+=`<p class="note">Couldn't load the scorecard: ${esc(SC.err)}</p>`;
+ else if(D){const names=[...new Set([...D.thisWeek,...D.prevWeek].map(x=>x.staff))];const by=(a,n)=>a.find(x=>x.staff===n);
+  h+=names.length?`<table class="sctab"><tr><th>Caller</th><th>Calls</th><th>Reached</th><th>Booked</th><th>Showed</th><th>Joined</th><th>Reached ÷ calls</th><th>Booked ÷ reached</th></tr>${names.map(n=>{const a=by(D.thisWeek,n),b=by(D.prevWeek,n);return `<tr><td><span class="who"><span class="ini">${esc(scIni(n))}</span>${esc(n)}</span></td>${scCell(a,b,'calls')}${scCell(a,b,'reached')}${scCell(a,b,'booked')}${scCell(a,b,'showed')}${scCell(a,b,'joined')}${scCell(a,b,'reachRate',1)}${scCell(a,b,'bookRate',1)}</tr>`}).join('')}</table>`:'<p>No calls saved yet this week or last week.</p>';
+  h+=`<p class="note">Weeks run Sunday to Saturday. Reached = any outcome except voicemail, no answer or wrong number. Booked, showed and joined use the same rules as the Numbers tab, and go to whoever made the last call or booking before the class.</p>`}
+ return h+'</div></div>'}
+function scRender(){let el=document.getElementById('scPanel');if(!SC.open){if(el)el.remove();return}const w=document.createElement('div');w.innerHTML=scHtml();const n=w.firstElementChild;if(el)el.replaceWith(n);else document.body.appendChild(n)}
+(()=>{const bc=window.boardCtl;window.boardCtl=()=>(bc?bc():'')+'<button type="button" data-scopen="1">Scorecard</button>'})();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-scopen],[data-scclose],[data-scweek]');if(!t)return;
+ if(t.dataset.scopen){SC.open=true;SC.week='';scLoad();return}if(t.dataset.scclose){SC.open=false;scRender();return}
+ if(t.dataset.scweek){const base=SC.data?SC.data.week:'';SC.week=t.dataset.scweek==='0'||!base?'':(()=>{const d=new Date(base+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-7);return d.toISOString().slice(0,10)})();scLoad()}});
+</script>
+
 </body></html>
