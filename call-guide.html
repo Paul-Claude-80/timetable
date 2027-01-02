@@ -1788,12 +1788,12 @@ function bdLine0(r){if(r.check)return 'Check with the consultant first';if(!/^Fo
  let left=k.replace(/^(mentioned|said|says)\s+/i,'Said ').replace(/\.$/,'');if(/^(call|outbound call)\s*\d*$/i.test(left))left='Called '+(L.by?'by '+L.by+' ':'')+ovDay(L.at)+', no answer logged';
  return [src,left].filter(Boolean).join('. ')||'Call-back'}
 function bdTile(r){const d=bdDue(r),tg=CL.tag&&CL.tag[r.id];return `<div class="tile${CL.next===r.id?' next':''}${r.check?' amber':''}" data-clstart="${esc(r.id)}" role="button" tabindex="0"><span class="dot ${d.k}" title="${esc(d.t)}"></span>
- <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(bdLine(r))}</div>
+ <div class="top">${phHtml(r.photo,r.name)}<div class="nm">${esc(r.name)}</div></div><div class="rs">${esc(bdLine(r))}</div>${r.src&&typeof SRC_L!=="undefined"?`<span class="srcchip s-${esc(r.src)}">${esc(SRC_L[r.src]||r.src)}</span>`:""}
  ${tg?`<span class="tag ${tg.cls}">${esc(tg.t)}</span>`:CL.next===r.id?'<span class="tag good">Next up →</span>':''}
  <div class="ft"><span class="when${d.red?' red':''}">${esc(d.t)}</span>${r.mobile?`<a href="tel:${esc(r.mobile.replace(/\s/g,''))}" data-clstart="${esc(r.id)}" data-cltel="1" title="Call (opens the script too)">📞</a>`:''}<span class="ic" title="Email (coming later)">✉️</span></div></div>`}
-function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).map(r=>window.crApply?crApply(r):r).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q)));
+function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).map(r=>window.crApply?crApply(r):r).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q))&&(!BD.src||r.src===BD.src));
  const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
- let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}"><span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
+ let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}">${typeof SRC_L!=="undefined"?`<select id="bd-src" aria-label="Filter by lead source"><option value="">All sources</option>${Object.entries(SRC_L).map(([k,l])=>`<option value="${k}"${BD.src===k?" selected":""}>${l}</option>`).join("")}</select>`:""}<span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
  for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>window.crCmp?crCmp(a,b):rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
   h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button><span class="n" title="${due} due today${due!==rs.length?' of '+rs.length+' in this group':''}">${due}${due!==rs.length?`<small>/${rs.length}</small>`:''}</span></span></div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
  h+=`</div>${mfHtml(D2)}<div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
@@ -1852,7 +1852,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-2018';
+const BUILD='20270102-2019';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2211,6 +2211,19 @@ function fnHtml(){const D=FN.data;const B=(k,l)=>`<button data-fnrange="${k}" cl
 function fnRender(){let el=document.getElementById('fnPanel');if(!FN.open){if(el)el.remove();return}const w=document.createElement('div');w.innerHTML=fnHtml();const n=w.firstElementChild;if(el)el.replaceWith(n);else document.body.appendChild(n)}
 (()=>{const bc=window.boardCtl;window.boardCtl=()=>(bc?bc():'')+'<button type="button" data-fnopen="1">Funnel</button>'})();
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fnopen],[data-fnclose],[data-fnrange]');if(!t)return;if(t.dataset.fnopen){FN.open=true;fnLoad();return}if(t.dataset.fnclose){FN.open=false;fnRender();return}FN.range=t.dataset.fnrange;fnLoad()});
+</script>
+
+<!-- source (Paul 2 Jan, staged) -->
+<style>
+.srcchip{display:inline-block;font-size:15px;font-weight:600;padding:2px 8px;border-radius:10px;background:#e8eaed;color:#3c4043;margin:2px 0}
+.srcchip.s-google_ads{background:#fde7e9;color:#a50e0e}.srcchip.s-web_form{background:#e8f0fe;color:#174ea6}.srcchip.s-mia_chat,.srcchip.s-mia_text{background:#f3e8fd;color:#6a1b9a}.srcchip.s-referral{background:#e6f4ea;color:#137333}.srcchip.s-walk_in,.srcchip.s-call{background:#fef7e0;color:#8a5a00}
+#bd-src{font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #c7ccd1}
+</style>
+<script>
+// Paul 2 Jan (staged): lead source chip on each card, a board filter, and a by-source split in the funnel.
+const SRC_L={google_ads:'Google Ads',web_form:'Website form',mia_chat:'Mia chat',mia_text:'Mia text',referral:'Referral',walk_in:'Walk-in',call:'Phone',email:'Email',other:'Other'};
+window.fnSourceHtml=D=>!(D.bySource||[]).length?'':`<h3>By source</h3><table class="fnsrc"><tr><th>Source</th><th>Leads</th><th>Bkd</th><th>Shw</th><th>Jnd</th></tr>${D.bySource.map(s=>`<tr><td><span class="srcchip s-${esc(s.src)}">${esc(SRC_L[s.src]||s.label)}</span></td><td>${s.leads}</td><td>${s.booked}</td><td>${s.showed}</td><td>${s.joined}</td></tr>`).join('')}</table>`;
+document.addEventListener('change',e=>{if(e.target.id==='bd-src'){BD.src=e.target.value;outRender()}});
 </script>
 
 </body></html>
