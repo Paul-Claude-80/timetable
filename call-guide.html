@@ -1797,7 +1797,7 @@ function bdTile(r){const d=bdDue(r),tg=CL.tag&&CL.tag[r.id];return `<div class="
  <div class="ft"><span class="when${d.red?' red':''}">${esc(d.t)}</span>${r.mobile?`<a href="tel:${esc(r.mobile.replace(/\s/g,''))}" data-clstart="${esc(r.id)}" data-cltel="1" title="Call (opens the script too)">📞</a>`:''}<span class="ic" title="Email (coming later)">✉️</span></div></div>`}
 function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase();const rows=(D2.rows||[]).map(r=>window.crApply?crApply(r):r).filter(r=>!CL.done[r.id]&&(!q||(r.name+' '+r.mobile).toLowerCase().includes(q))&&(!BD.src||r.src===BD.src));
  const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
- let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}">${typeof SRC_L!=="undefined"?`<select id="bd-src" aria-label="Filter by lead source"><option value="">All sources</option>${Object.entries(SRC_L).map(([k,l])=>`<option value="${k}"${BD.src===k?" selected":""}>${l}</option>`).join("")}</select>`:""}<span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
+ let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}">${typeof SRC_L!=="undefined"?`<select id="bd-src" aria-label="Filter by lead source"><option value="">All sources</option>${Object.entries(SRC_L).map(([k,l])=>`<option value="${k}"${BD.src===k?" selected":""}>${l}</option>`).join("")}</select>`:""}<span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div>${typeof msPanel==="function"?msPanel(rows,rank):""}<div class="cols">`;
  for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>window.crCmp?crCmp(a,b):rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
   h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button><span class="n" title="${due} due today${due!==rs.length?' of '+rs.length+' in this group':''}">${due}${due!==rs.length?`<small>/${rs.length}</small>`:''}</span></span>${typeof bdTipHtml==="function"?bdTipHtml(k):""}</div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
  h+=`</div>${mfHtml(D2)}<div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
@@ -1856,7 +1856,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-2022';
+const BUILD='20270102-2040';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2258,6 +2258,40 @@ function bdNotReached(r){if(!r.firstOut||r.spoke)return null;const done=Math.max
  return {done,next:Math.min(done+1,C),col:done<=H?'hot':done<C?'warm':'cold'}}
 function bdReachChip(r){if(r.group==='newlead'||r.group==='noshow'||r.group==='cancelled'||r.group==='trial')return '';const nr=bdNotReached(r);
  if(nr)return `<span class="rchip nr">Not reached · ${nr.done>=(BD_RULES.coldAfterCalls||11)?'Cold check '+(nr.done-(BD_RULES.coldAfterCalls||11)+1)+' of '+(BD_RULES.coldMonthlyMaxMonths||6)+' (monthly)':'call '+nr.next+' of 11'}</span>`;if(!r.spoke)return '';const c=bdTemp(r);return `<span class="rchip sp">Spoken to${c==='warm'&&r.followup?' · Call back '+new Date(r.followup+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):''}</span>`}
+</script>
+
+<!-- morning (Paul 2 Jan, staged) -->
+<style>
+.ms{margin:0 0 10px;background:#fff;border:1px solid #dadce0;border-radius:12px;padding:0}
+.ms>summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:700;font-size:18px;display:flex;gap:10px;align-items:center}
+.ms>summary::-webkit-details-marker{display:none}
+.ms>summary:before{content:'▸';color:#5f6368}.ms[open]>summary:before{content:'▾'}
+.ms .st{font-weight:400;font-size:14px;color:#5f6368;margin-left:auto}
+.ms .g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:0 14px 12px}
+.ms .c{background:#f8f9fa;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;min-width:0}
+.ms .c h4{margin:0 0 2px;font-size:13px;color:#5f6368;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.ms .big{font-size:24px;font-weight:800}.ms .red{color:#c5221f}.ms .mu{color:#5f6368}
+.ms .c div.l{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){.ms .g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<script>
+// Morning summary (Paul 2 Jan): a fold-away panel at the top of Today's calls, for Paul only (the booking tool checks the PIN).
+const MS={data:null,busy:false,tried:false,open:localStorage.getItem('ms-open')!=='0'};
+async function msLoad(){if(MS.busy)return;MS.busy=true;MS.tried=true;try{const r=await fetch(MB_URL+'/morning',{headers:{'X-Staff-Token':(SES.get()||{}).token||''}});MS.data=r.ok?await r.json():null}catch(_){MS.data=null}MS.busy=false;try{outRender()}catch(_){}}
+function msTime(iso){const t=String(iso||'').slice(11,16);if(!t)return '';let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+ap}
+function msPanel(rows,rank){const s=SES.get()||{};if(s.staff!=='Paul'&&s.name!=='Paul')return '';if(!MS.tried){setTimeout(msLoad,0);return ''}const D=MS.data;if(!D)return '';
+ const ini=r=>{const p=String(r.name||'').split(/\s+/).filter(w=>/^[a-z]/i.test(w));return p.length?(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase():'?'};
+ const due={};let dueN=0;for(const [k,l] of BD_COLS){const n=rows.filter(r=>bdCol(r)===k&&rank(r)<=2).length;if(n){due[l]=n;dueN+=n}}
+ const ov=rows.filter(r=>bdDue(r).k==='over').sort((a,b)=>String(a.followup).localeCompare(String(b.followup)));
+ const sp=D.speed||{},med=sp.medianMin,spT=med==null?'–':med<60?med+' min':med<1440?Math.round(med/6)/10+' h':Math.round(med/144)/10+' days';
+ const card=(t,b)=>`<div class="c"><h4>${t}</h4>${b}</div>`,L=(a,b)=>`<div class="l"><span>${a}</span><b>${b}</b></div>`;
+ const g=[card('Calls due today',`<div class="big">${dueN}</div>`+Object.entries(due).map(([l,n])=>L(esc(l),n)).join('')),
+  card('Overdue call-backs',`<div class="big${ov.length?' red':''}">${ov.length}</div>`+ov.slice(0,5).map(r=>L(esc(ini(r)),'since '+esc(ovDay(r.followup)))).join('')+(ov.length>5?`<div class="mu">+${ov.length-5} more</div>`:'')),
+  card('Calls since '+esc(ovDay(D.since)),((D.callers||[]).length?D.callers.map(c=>`<div><b>${esc(c.ini)}</b> ${c.calls} calls, ${c.reached} reached, ${c.booked} booked</div>`).join(''):'<div class="mu">None saved yet.</div>')+`<div class="mu">Today so far: ${D.todaySoFar||0}</div>`),
+  card('New leads since '+esc(ovDay(D.since)),`<div class="big">${(D.leads||{}).n||0}</div>`+((D.leads||{}).bySource||[]).map(x=>L(esc(x.label),x.n)).join('')),
+  card('Speed to lead',`<div class="big">${spT}</div><div class="mu">Median enquiry to first call, last ${sp.days||7} days (${sp.called||0} called${sp.notCalled?`, ${sp.notCalled} not yet`:''})</div>`),
+  card('No-shows '+esc(ovDay(D.noShowsDay)),`<div class="big">${D.noShows==null?'–':D.noShows}</div><div class="mu">1st or 2nd trial class, from the booking sheet</div>`)];
+ return `<details class="ms"${MS.open?' open':''} ontoggle="MS.open=this.open;localStorage.setItem('ms-open',this.open?'1':'0')"><summary>Morning summary<span class="st">As of ${msTime(D.asOf)} · refreshes each time you open the board</span></summary><div class="g">${g.join('')}</div></details>`}
 </script>
 
 </body></html>
