@@ -1852,7 +1852,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-0100';
+const BUILD='20270102-0105';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2086,6 +2086,20 @@ new MutationObserver(()=>{if(OV&&OV.open)crPanel()}).observe(document.body,{chil
 <style>.tile.fresh{box-shadow:0 0 0 3px #1a7f37;animation:ldfl 1.2s ease-in-out 4}
 @keyframes ldfl{50%{box-shadow:0 0 0 6px rgba(26,127,55,.35)}}
 .ldnew{display:inline-block;background:#1a7f37;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:2px}
+
+/* One history per person (staged 2 Jan) */
+.hist{margin-top:6px}
+.hist ol{list-style:none;margin:4px 0 0;padding:0}
+.hist ol>li{padding:6px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.35}
+.hist .hh{display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.hist ol>li:first-child{border-top:0}
+.hist time{color:var(--muted);font-size:14px;white-space:nowrap}
+.hist .hk{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 6px;text-align:center;}
+.hist .k-note{background:#eef2f7;color:#334155}.hist .k-in{background:#e7f6ec;color:#166534}.hist .k-out{background:#e8f0fe;color:#1d4ed8}
+.hist .k-miss{background:#fdecec;color:#b91c1c}.hist .k-mia{background:#f3e8ff;color:#6b21a8}
+.hist .hb{color:var(--muted)}.hist .hp{font-size:13px;color:var(--muted)}
+.hist .hs{font-size:13px;color:var(--muted);margin:4px 0 0}
+.hist .hmore{border:0;background:none;color:var(--accent,#c8102e);font-weight:600;padding:6px 0;cursor:pointer;font-size:15px}
 </style><script>// Web enquiries appear on the open board by themselves (staged 1 Jan): light poll every 15 s, no Mindbody calls per poll.
 (function(){const LD={t:Date.now()};
 async function ldPoll(){try{if(document.hidden||typeof CL==='undefined'||!CL.data||CL.busy||!SES.get())return;const el=document.querySelector('.board');if(!el||!el.getClientRects().length)return;
@@ -2103,4 +2117,38 @@ window.ldPoll=ldPoll;})();
   const l9=s=>String(s||'').replace(/\D/g,'').slice(-9);
   body={...body,people:body.people.map(p=>l9(p.mobile)&&l9(p.mobile)===l9(r.mobile)?{...p,leadId:r.lead}:p)}}}catch(_){}
  return _m(path,body)}})();
-</script></body></html>
+</script><script>/* One history per person (Paul 2 Jan, staged): one timeline on the outbound card, newest first, real dates.
+   Mindbody notes + phone calls (Yeastar) + Mia texts and chats, from GET /history/<id> on the booking tool. */
+(function(){
+const HIST={},HF={};const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const yr=()=>+new Date().toLocaleDateString('en-CA',{timeZone:'Australia/Melbourne'}).slice(0,4);
+function hDate(at){const y=+at.slice(0,4),m=+at.slice(5,7),d=+at.slice(8,10),wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();let h=+at.slice(11,13),mi=at.slice(14,16);const ap=h>=12?'pm':'am';h=h%12||12;
+  return `${WD[wd]} ${d} ${MON[m-1]}${old(y,m,d)?' '+y:''}, ${h}${mi!=='00'?':'+mi:''}${ap}`}
+const old=(y,m,d)=>{const n=new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Australia/Melbourne'})+'T00:00:00Z');return (n-Date.UTC(y,m-1,d))/864e5>300};
+const dur=s=>!s?'':s<60?s+'s':Math.floor(s/60)+'m'+(s%60?' '+(s%60)+'s':'');
+function line(x){let k,kc,t;
+  if(x.src==='call'){const miss=/missed|no answer|voicemail/.test(x.result);k=x.dir==='out'?'Call out':'Call in';kc=miss&&x.dir==='in'?'k-miss':x.dir==='out'?'k-out':'k-in';
+    t=`${x.result==='answered'?'Answered'+(x.secs?', '+dur(x.secs):''):x.result.charAt(0).toUpperCase()+x.result.slice(1)}${x.by?` <span class="hb">· ${esc(x.by)}</span>`:''}`}
+  else if(x.src==='mia'){k=x.kind==='text'?'Text':'Chat';kc='k-mia';t=`${esc(x.text||'')} <span class="hb">· Mia${x.channel&&x.kind!=='text'?', '+esc(x.channel):''}</span>`}
+  else{k=x.kind==='log'?'Log':'Note';kc='k-note';t=`${esc(x.text||'')}${x.by?` <span class="hb">· ${esc(x.by)}</span>`:''}${x.phone?`<div class="hp">Phone: ${esc(x.phone)}</div>`:''}`}
+  return `<li><div class="hh"><span class="hk ${kc}">${k}</span><time>${esc(hDate(x.at))}</time></div><div>${t}</div></li>`}
+function html(id){const h=HIST[id];if(!h)return '';if(h.error)return `<p class="meta">History didn't load: ${esc(h.error)}</p>`;
+  const it=h.items||[],all=HF[id+':all'],show=all?it:it.slice(0,12);
+  const S=h.sources||{};const miss=[S.calls!=='ok'&&S.calls!=='no mobile'?'phone calls':'',!/^(ok|mock)$/.test(S.mia)?'Mia chats':''].filter(Boolean);
+  return `<b class="nh">History</b>${it.length?`<ol>${show.map(line).join('')}</ol>`:'<p class="meta">Nothing yet.</p>'}${it.length>show.length?`<button type="button" class="hmore" data-hmore="${esc(id)}">Show all ${it.length}</button>`:''}${miss.length?`<p class="hs">Not included yet: ${miss.join(' and ')}.</p>`:''}${S.mia==='mock'?'<p class="hs">Mia lines are made up (test build).</p>':''}`}
+async function load(id){if(HF[id])return;HF[id]=1;
+  try{const r=await fetch(MB_URL+'/history/'+encodeURIComponent(id),{headers:{'X-Staff-Token':(SES.get()||{}).token||''}});const j=await r.json().catch(()=>({error:'Unexpected reply ('+r.status+')'}));
+    if(j.signin){SES.clear();siOpen('Your sign-in has ended. Please sign in again.')}HIST[id]=r.ok&&!j.error?j:{error:j.error||('Error '+r.status)}}
+  catch(e){HIST[id]={error:'No connection'}}
+  const el=document.getElementById('ov-hist');if(el&&el.dataset.id===String(id)){el.innerHTML=html(id);el.closest('.notes')&&el.closest('.notes').classList.add('has-hist')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hmore]');if(!b)return;const id=b.dataset.hmore;HF[id+':all']=1;const el=document.getElementById('ov-hist');if(el)el.innerHTML=html(id)});
+const orig=ovWho;
+ovWho=function(){const out=orig.apply(this,arguments);const p=OUT.pick||{},id=String(p.id||p.clientId||(OUT.fromList||{}).clientId||'');if(!id||!/^\d+$/.test(id))return out;
+  const cut=out.indexOf('<b class="nh">Since then</b>');if(cut<0)return out;
+  if(!HIST[id])setTimeout(()=>load(id),0);
+  const body=HIST[id]?html(id):out.slice(cut,out.lastIndexOf('</div>'))+'<p class="hs">Loading calls and chats…</p>';
+  return out.slice(0,cut)+`<div id="ov-hist" class="hist" data-id="${esc(id)}">${body}</div></div>`};
+window.histClear=id=>{delete HIST[id];delete HF[id]};
+})();
+</script>
+</body></html>
