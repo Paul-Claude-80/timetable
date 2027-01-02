@@ -1795,7 +1795,7 @@ function boardHtml(){const D2=CL.data;if(!D2)return '';const q=BD.q.toLowerCase(
  const rank=r=>{const d=bdDue(r);return d.k==='new'?0:d.k==='over'?1:d.k==='due'?2:3};
  let h=`<div class="board${OB_PRACTICE?' practice':''}">${OB_PRACTICE?OB_PRACTICE_HTML:''}<div class="bh"><h2>Today's calls</h2><input id="bd-q" placeholder="Search name or mobile" value="${esc(BD.q)}">${typeof SRC_L!=="undefined"?`<select id="bd-src" aria-label="Filter by lead source"><option value="">All sources</option>${Object.entries(SRC_L).map(([k,l])=>`<option value="${k}"${BD.src===k?" selected":""}>${l}</option>`).join("")}</select>`:""}<span class="sp"></span><span class="meta">${rows.length} to call</span><button type="button" data-clload="fresh">Refresh</button>${window.boardCtl?boardCtl():""}</div><div class="cols">`;
  for(const [k,l,c] of BD_COLS){const rs=rows.filter(r=>bdCol(r)===k).sort((a,b)=>window.crCmp?crCmp(a,b):rank(a)-rank(b));const due=rs.filter(r=>rank(r)<=2).length;
-  h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button><span class="n" title="${due} due today${due!==rs.length?' of '+rs.length+' in this group':''}">${due}${due!==rs.length?`<small>/${rs.length}</small>`:''}</span></span></div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
+  h+=`<div class="col"><div class="ch" style="--c:${c}"><span class="cht"><b>${l}</b><button type="button" class="qh" aria-label="What is ${l}?" data-tip="${BD_HELP[k]||''}">?</button><span class="n" title="${due} due today${due!==rs.length?' of '+rs.length+' in this group':''}">${due}${due!==rs.length?`<small>/${rs.length}</small>`:''}</span></span>${typeof bdTipHtml==="function"?bdTipHtml(k):""}</div><div class="tiles">${rs.map(bdTile).join('')||'<p class="meta" style="text-align:center">No one</p>'}</div></div>`}
  h+=`</div>${mfHtml(D2)}<div class="bf"><span><b>Desk to fix:</b> ${(D2.deskFix||[]).length}</span><span><b>Already actioned:</b> ${(D2.actioned||[]).length}</span><span><b>Signed up, off the list:</b> ${(D2.signedOff||[]).length}</span><span class="sp"></span><span>Click a card to open the phone script.</span><button type="button" data-bdlist="1">List view (desk to fix, actioned, signed up)</button></div></div>`;return h}
 document.addEventListener('input',e=>{if(e.target.id==='bd-q'){BD.q=e.target.value;const p=e.target.selectionStart;outRender();const n=document.getElementById('bd-q');if(n){n.focus();n.setSelectionRange(p,p)}}});
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tile[data-clstart]');if(t&&e.key==='Enter')clStart(t.dataset.clstart)});
@@ -1852,7 +1852,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-2019';
+const BUILD='20270102-2020';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2224,6 +2224,23 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 const SRC_L={google_ads:'Google Ads',web_form:'Website form',mia_chat:'Mia chat',mia_text:'Mia text',referral:'Referral',walk_in:'Walk-in',call:'Phone',email:'Email',other:'Other'};
 window.fnSourceHtml=D=>!(D.bySource||[]).length?'':`<h3>By source</h3><table class="fnsrc"><tr><th>Source</th><th>Leads</th><th>Bkd</th><th>Shw</th><th>Jnd</th></tr>${D.bySource.map(s=>`<tr><td><span class="srcchip s-${esc(s.src)}">${esc(SRC_L[s.src]||s.label)}</span></td><td>${s.leads}</td><td>${s.booked}</td><td>${s.showed}</td><td>${s.joined}</td></tr>`).join('')}</table>`;
 document.addEventListener('change',e=>{if(e.target.id==='bd-src'){BD.src=e.target.value;outRender()}});
+</script>
+
+<!-- tips (Paul 2 Jan, staged) -->
+<style>
+.ch{position:relative}
+.ctw{position:relative;height:46px;margin-top:4px}
+.ctip{position:absolute;left:0;right:0;top:0;z-index:5;background:#fff;border:1px solid #dadce0;border-radius:8px;padding:5px 8px;font-size:14px;line-height:1.3;font-weight:700;color:#3c4043;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:46px;box-sizing:border-box;cursor:default;outline:none}
+.ctip small{display:none;font-weight:400;font-size:15px;color:#3c4043;margin-top:4px}
+.ctip:hover,.ctip:focus,.ctip.open{display:block;max-height:none;overflow:visible;z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.18);border-color:#9aa0a6}
+.ctip:hover small,.ctip:focus small,.ctip.open small{display:block}
+.ctip .sg{font-weight:400;color:#80868b}
+</style>
+<script>
+// Paul 2 Jan (staged): one tip under each column heading. Change the wording here only.
+const CB_WEEK='"Would it be okay if I gave you a call sometime next week?"',CB_MONTH='"Would it be okay if I checked in with you in about a month?"';
+const BD_TIPS={new:['Call within 5 minutes and book an intro.',''],hot:["They're keen, so lock in a day and time.",CB_WEEK],warm:["Find out what's holding them back.",CB_WEEK],cold:['Quick, friendly check-in. Still interested?',CB_MONTH],noshow:['"Sorry we missed you." Then rebook.',CB_WEEK],cancelled:['Offer a new day before you hang up.',CB_WEEK],trial:['Ask how they found the class, then help them get started.',CB_WEEK,1]};
+const bdTipHtml=k=>{const t=BD_TIPS[k];return t?`<div class="ctw"><div class="ctip" tabindex="0">${esc(t[0])}${t[2]?' <span class="sg">(suggested)</span>':''}${t[1]?`<small>No booking? Agree a call-back: ${esc(t[1])}</small>`:''}</div></div>`:''};
 </script>
 
 </body></html>
