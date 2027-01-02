@@ -1852,7 +1852,7 @@ const NEWLOOK_STAFF='all';
  on();window.addEventListener('storage',on);setInterval(on,2000);document.addEventListener('click',()=>setTimeout(on,300),true)})();
 </script><script>
 // Self-update (30 Dec): every 5 min and on focus, check for a newer copy. Reload only when no call is in progress.
-const BUILD='20270102-2016';
+const BUILD='20270102-2018';
 (function(){let ready=null,ban=null;
  const busy=()=>{try{return !!(OV.open||MB.busy||CB.busy||CB.open||cur>0||D.first||D.last||D.mobile||D.email||D.who||(D.source||[]).length||(D.styles||[]).length)}catch(_){return true}};
  const go=()=>{const u=new URL(location.href);u.searchParams.set('v',ready);location.replace(u.toString())};
@@ -2183,6 +2183,34 @@ function scRender(){let el=document.getElementById('scPanel');if(!SC.open){if(el
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-scopen],[data-scclose],[data-scweek]');if(!t)return;
  if(t.dataset.scopen){SC.open=true;SC.week='';scLoad();return}if(t.dataset.scclose){SC.open=false;scRender();return}
  if(t.dataset.scweek){const base=SC.data?SC.data.week:'';SC.week=t.dataset.scweek==='0'||!base?'':(()=>{const d=new Date(base+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-7);return d.toISOString().slice(0,10)})();scLoad()}});
+</script>
+
+<!-- funnel (Paul 2 Jan, staged) -->
+<style>
+.fnbars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 12px}
+.fnbar{background:#f1f3f4;border-radius:12px;padding:10px 12px;text-align:center}.fnbar b{display:block;font-size:26px}.fnbar span{font-size:17px;color:#3c4043}
+.fnbar small{display:block;font-size:15px;color:#5f6368}.fnbar .fill{height:8px;border-radius:4px;background:#d93025;margin-top:6px}
+.fngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.fngrid h3{font-size:18px;margin:0 0 6px}
+.fngrid ul{margin:0;padding:0;list-style:none;font-size:17px}.fngrid li{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #eceff1}
+.fnsrc{width:100%;border-collapse:collapse;font-size:17px}.fnsrc td,.fnsrc th{padding:4px 6px;text-align:center;border-bottom:1px solid #eceff1}.fnsrc td:first-child,.fnsrc th:first-child{text-align:left}.fnsrc th{font-size:15px;color:#5f6368}
+</style>
+<script>
+// Paul 2 Jan (staged): outbound funnel. GET /funnel?from&to (PIN).
+const FN={open:false,data:null,err:'',busy:false,range:'4w'};
+const FN_COL={new:'New',hot:'Hot',warm:'Warm',cold:'Cold',noshow:'No-shows',cancelled:'Cancelled',trial:'Trial'};
+function fnRange(k){const t=new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const to=iso(t);if(k==='wk'){const f=new Date(t);f.setDate(t.getDate()-t.getDay());return [iso(f),to]}if(k==='mo')return [to.slice(0,8)+'01',to];const f=new Date(t);f.setDate(t.getDate()-27);return [iso(f),to]}
+async function fnLoad(){FN.busy=true;FN.err='';fnRender();const [f,t]=fnRange(FN.range);try{const r=await fetch(MB_URL+'/funnel?from='+f+'&to='+t,{headers:{'X-Staff-Token':(SES.get()||{}).token||''}});const j=await r.json();if(!r.ok)throw new Error(j.error||('error '+r.status));FN.data=j}catch(e){FN.err=String(e.message||e)}FN.busy=false;fnRender()}
+function fnHtml(){const D=FN.data;const B=(k,l)=>`<button data-fnrange="${k}" class="${FN.range===k?'on':''}">${l}</button>`;
+ let h=`<div class="xpanel" id="fnPanel"><div class="in"><div class="hd"><h2>Outbound funnel</h2><span>${D?scDay(D.from)+' to '+scDay(D.to):''}</span><span class="sp"></span>${B('wk','This week')}${B('4w','Last 4 weeks')}${B('mo','This month')}<button data-fnclose="1">Close</button></div>`;
+ if(FN.busy)return h+'<p>Loading…</p></div></div>';if(FN.err)return h+`<p class="note">Couldn't load the funnel: ${esc(FN.err)}</p></div></div>`;if(!D)return h+'</div></div>';
+ const T=D.total,st=[['leads','Leads'],['reached','Reached'],['booked','Booked'],['showed','Showed'],['joined','Joined']];
+ h+=`<div class="fnbars">${st.map(([k,l],i)=>`<div class="fnbar"><span>${l}</span><b>${T[k]}</b><small>${i?(T[st[i-1][0]]?Math.round(100*T[k]/T[st[i-1][0]])+'% of '+st[i-1][1].toLowerCase():'–'):'came in'}</small><div class="fill" style="width:${T.leads?Math.max(4,Math.round(100*T[k]/T.leads)):0}%"></div></div>`).join('')}</div>`;
+ const dr=Object.entries(D.drops||{}).sort((a,b)=>b[1]-a[1]),co=Object.entries(D.cols||{});
+ h+=`<div class="fngrid"><div><h3>Where they dropped out</h3><ul>${dr.map(([k,v])=>`<li><span>${esc(k)}</span><b>${v}</b></li>`).join('')||'<li>None yet</li>'}</ul></div><div><h3>Days in each column (median)</h3><ul>${co.map(([k,v])=>`<li><span>${esc(FN_COL[k]||k)}</span><b>${v.medianDays==null?'–':v.medianDays<1?Math.max(1,Math.round(v.medianDays*24))+' hours':Math.round(v.medianDays*10)/10+' days'}</b></li>`).join('')||'<li>Starts counting from go-live</li>'}</ul></div>${window.fnSourceHtml?'<div>'+fnSourceHtml(D)+'</div>':''}</div>`;
+ return h+`<p class="note">Leads are people who first got in touch in this range. Booked, showed and joined use the Numbers tab rules.</p></div></div>`}
+function fnRender(){let el=document.getElementById('fnPanel');if(!FN.open){if(el)el.remove();return}const w=document.createElement('div');w.innerHTML=fnHtml();const n=w.firstElementChild;if(el)el.replaceWith(n);else document.body.appendChild(n)}
+(()=>{const bc=window.boardCtl;window.boardCtl=()=>(bc?bc():'')+'<button type="button" data-fnopen="1">Funnel</button>'})();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fnopen],[data-fnclose],[data-fnrange]');if(!t)return;if(t.dataset.fnopen){FN.open=true;fnLoad();return}if(t.dataset.fnclose){FN.open=false;fnRender();return}FN.range=t.dataset.fnrange;fnLoad()});
 </script>
 
 </body></html>
